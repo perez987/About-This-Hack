@@ -1,8 +1,13 @@
 #!/bin/zsh
 # Builds a signed, notarized DMG of About This Hack that opens without Gatekeeper warnings
 # on any Mac:
-#   <repo>/Distribute/About.This.Hack.<version>.dmg
-# Then publish.sh uploads it to a GitHub Release and updates the Sparkle feed (appcast-6.xml).
+#   <repo>/Distribute/About.This.Hack.<version>.dmg              (About-This-Hack)
+#   <repo>/Distribute/About.This.Hack-glass.<version>.dmg        (About-This-Hack-glass)
+# Then publish.sh uploads it to the GitHub Release and updates its Sparkle feed
+# (appcast-6.xml, or appcast-6glass.xml for the glass variant).
+#
+# The same script is used in both repositories: it tells the translucent-window variant by
+# its app target, "About This Hack-glass", in the Xcode project.
 #
 # Usage:
 #   ./release.sh                    full run: archive, export, notarize app, DMG
@@ -12,10 +17,10 @@
 #   ALLOW_DIRTY=1 ./release.sh      build even with uncommitted changes (test DMG only:
 #                                   publish.sh refuses to publish it)
 #
-# Before building, it stops if release <version> already exists on GitHub, if appcast-6.xml
-# announces a higher build, or if there are uncommitted changes. Next to the DMG it writes
-# About.This.Hack.<version>.dmg.commit with the commit it was built from; publish.sh tags the
-# release on that commit.
+# Before building, it stops if the DMG is already on release <version> on GitHub (for the
+# normal variant: if the release exists at all), if the feed announces a higher build, or if
+# there are uncommitted changes. Next to the DMG it writes <dmg>.commit with the commit it was
+# built from; publish.sh checks it and tags the release on it.
 #
 # DMG_TOOL:
 #   appdmg (default)  appdmg (npm) with our own background (Xcode-project/Backgrounds/background.png and
@@ -42,30 +47,43 @@ set -euo pipefail
 SCRIPT_DIR="${0:A:h}"                 # .../About-This-Hack/Scripts
 REPO_ROOT="${SCRIPT_DIR:h}"           # .../About-This-Hack (git repository root)
 XCODE_DIR="$REPO_ROOT/Xcode-project"  # where "About This Hack.xcodeproj" lives
-SCHEME="About This Hack"              # project, scheme and app target name
-APP="About This Hack"                 # PRODUCT_NAME: the .app and the DMG volume name
-ASSET_BASE="About.This.Hack"          # DMG file name used by earlier releases (no spaces)
-ARCHIVE_NAME="AboutThisHack"          # archive/zip names in the cache (no spaces)
+SCHEME="About This Hack"              # project and scheme name
 PROJECT="$XCODE_DIR/$SCHEME.xcodeproj"
+REPO=perez987/About-This-Hack         # GitHub repository that holds the releases
+if grep -q 'name = "About This Hack-glass";' "$PROJECT/project.pbxproj"; then
+  VARIANT=glass
+  APP="About This Hack-glass"         # app target and PRODUCT_NAME: the .app and the DMG volume
+  ASSET_BASE="About.This.Hack-glass"  # DMG file name (no spaces)
+  ARCHIVE_NAME="AboutThisHack-glass"  # archive/zip names in the cache (no spaces)
+  FEED=appcast-6glass.xml             # its SUFeedURL, in the About-This-Hack repository
+  FEED_ROOT="${REPO_ROOT:h}/About-This-Hack"   # checkout of the About-This-Hack repository
+else
+  VARIANT=normal
+  APP="About This Hack"
+  ASSET_BASE="About.This.Hack"
+  ARCHIVE_NAME="AboutThisHack"
+  FEED=appcast-6.xml
+  FEED_ROOT="$REPO_ROOT"
+fi
 TEAM=ER43ZD2S4U
 IDENTITY="Developer ID Application"
 NOTARY_PROFILE=notary-profile
 # Built outside the repository and outside synced folders (iCloud/Dropbox add extended
 # attributes that make code signing fail).
 WORK="$HOME/Library/Caches/AboutThisHackRelease"
+[[ "$VARIANT" == glass ]] && WORK+="-glass"   # its own cache, so the two builds don't mix
 DIST="$REPO_ROOT/Distribute"
 APP_PATH="$WORK/export/$APP.app"
 DMG_TOOL="${DMG_TOOL:-appdmg}"
 DMG_ONLY="${DMG_ONLY:-0}"
 ALLOW_DIRTY="${ALLOW_DIRTY:-0}"
-REPO=perez987/About-This-Hack
-FEED=appcast-6.xml                    # Sparkle feed at the repository root (SUFeedURL)
 APP_COMMIT="$WORK/app.commit"         # commit the cached app was built from (for DMG_ONLY)
 BG="$XCODE_DIR/Backgrounds/background.png"         # 600 × 380
 BG2="$XCODE_DIR/Backgrounds/background@2x.png"     # 1200 × 760
 
 # --- Checks ---------------------------------------------------------------------------------
-security find-identity -v -p codesigning | grep -q "$IDENTITY" \
+identities=$(security find-identity -v -p codesigning)
+grep -qF "$IDENTITY" <<< "$identities" \
   || { echo "No \"$IDENTITY\" certificate in the keychain."; exit 1; }
 
 # Finds the DMG tool before the long build, so a missing tool fails at once.
@@ -107,7 +125,7 @@ notarize() {
 # Reads a build setting of the app target only (the scheme also lists the test target).
 # xcodebuild quotes target names with spaces: Build settings for action build and target "About This Hack":
 setting() {
-  print -r -- "$settings" | awk -F' = ' -v key="$1" -v target="$SCHEME" '
+  print -r -- "$settings" | awk -F' = ' -v key="$1" -v target="$APP" '
     { sub(/\r$/, "") }
     /^Build settings for action / {
       name = $0; sub(/.* and target /, "", name); sub(/:[ \t]*$/, "", name); gsub(/"/, "", name)
@@ -126,8 +144,17 @@ BUILD=$(setting CURRENT_PROJECT_VERSION)
 echo "==> $APP $VERSION ($BUILD), DMG made with $DMG_TOOL"
 
 # --- Is this version still unpublished? (checked now, before the long build) ----------------
+DMG_NAME="$ASSET_BASE.$VERSION.dmg"
 if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
-  if gh release view "$VERSION" --repo "$REPO" >/dev/null 2>&1; then
+  if [[ "$VARIANT" == glass ]]; then
+    # The glass DMG is added to the release that the normal variant created.
+    # Read the list first: with pipefail, "gh … | grep -q" can fail when grep stops early.
+    uploaded=$(gh release view "$VERSION" --repo "$REPO" --json assets -q '.assets[].name' 2>/dev/null || true)
+    if grep -qxF "$DMG_NAME" <<< "$uploaded"; then
+      echo "$DMG_NAME is already on release $VERSION. Raise MARKETING_VERSION and CURRENT_PROJECT_VERSION first."
+      exit 1
+    fi
+  elif gh release view "$VERSION" --repo "$REPO" >/dev/null 2>&1; then
     echo "Release $VERSION already exists on GitHub. Raise MARKETING_VERSION and CURRENT_PROJECT_VERSION first."
     exit 1
   fi
@@ -135,7 +162,7 @@ else
   echo "    (gh missing or not signed in: can't check whether release $VERSION already exists)"
 fi
 # Sparkle only offers a build number higher than the one installed, so the feed's must not be higher.
-feed_build=$(sed -n 's:.*<sparkle\:version>\([0-9]*\)</sparkle\:version>.*:\1:p' "$REPO_ROOT/$FEED" 2>/dev/null | head -1)
+feed_build=$(sed -n 's:.*<sparkle\:version>\([0-9]*\)</sparkle\:version>.*:\1:p' "$FEED_ROOT/$FEED" 2>/dev/null | head -1)
 if [[ -n "$feed_build" ]] && (( feed_build > BUILD )); then
   echo "$FEED already announces build $feed_build, higher than this build $BUILD. Raise CURRENT_PROJECT_VERSION."
   exit 1
@@ -213,7 +240,7 @@ fi
 
 # --- DMG ------------------------------------------------------------------------------------
 echo "==> Building the DMG"
-DMG="$DIST/$ASSET_BASE.$VERSION.dmg"
+DMG="$DIST/$DMG_NAME"
 rm -f "$DMG" "$DMG.commit"
 
 case "$DMG_TOOL" in

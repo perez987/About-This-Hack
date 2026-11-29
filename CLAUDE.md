@@ -9,7 +9,7 @@
 - Storyboard-free (AppDelegate bootstraps everything manually)
 - Auto-updater via Sparkle framework (SPM dependency)
 - Localized into: English (`en`), Spanish (`es`), German (`de`), French (`fr`), Italian (`it`), Russian (`ru`)
-- Opaque windows on `main`; a translucent/liquid-glass variant (`About This Hack-glass`) is built by uncommenting the transparent-window code (see Common Pitfalls)
+- Opaque windows in this repository; the translucent/liquid-glass variant (`About This Hack-glass`) lives in the sibling repository `About-This-Hack-glass` (see Common Pitfalls)
 
 ## Tech Stack
 
@@ -40,7 +40,8 @@ About-This-Hack/
 ├── Images/                            ← README screenshots (not bundled)
 ├── Releases-changelog.md
 ├── appcast-6.xml                      ← Sparkle feed read by SUFeedURL (updated by Scripts/publish.sh)
-├── appcast.xml, appcast-6glass*.xml   ← other/older feeds, not touched by the scripts
+├── appcast-6glass.xml                 ← Sparkle feed of the glass variant (updated by publish.sh run in About-This-Hack-glass)
+├── appcast.xml, appcast-6glass-beta.xml ← older feeds, not touched by the scripts
 ├── Scripts/                           ← release.sh and publish.sh (see Releasing)
 ├── Distribute/                        ← DMGs built by release.sh (git-ignored)
 └── Xcode-project/
@@ -209,7 +210,7 @@ Assets are in `Assets.xcassets`. Notable image sets:
 - `UpdaterController` wraps `SPUStandardUpdaterController` from the Sparkle SPM package (minimum 2.9.4; `Package.resolved` currently pins 2.10.1).
 - It publishes `canCheckForUpdates` so `AppDelegate.validateMenuItem` can enable/disable the menu item.
 - The "Check for Updates…" menu item (`⌘U`) calls `updaterController?.checkForUpdates()`.
-- `SUFeedURL` in `Info.plist` points to `appcast-6.xml` on `main` (raw.githubusercontent.com); `publish.sh` keeps it up to date.
+- `SUFeedURL` in `Info.plist` points to `appcast-6.xml` on `main` of About-This-Hack (raw.githubusercontent.com); in About-This-Hack-glass it points to `appcast-6glass.xml` in that same place. `publish.sh` keeps both up to date.
 
 ## Building
 
@@ -237,7 +238,7 @@ Conventions the scripts follow, keep them if you change the scripts:
 
 - Tags and GitHub Release titles are the plain version (`5.1.5`), without a `v` prefix.
 - `appcast-6.xml` is the feed in `SUFeedURL`; it has a single `<item>` pointing at `About.This.Hack.<version>.dmg`, whose description keeps the "What's New" history, newest first. Don't edit the enclosure or version fields by hand; `publish.sh` rewrites them.
-- An `About.This.Hack-glass.<version>.dmg` placed in `Distribute/` is uploaded to the same release, but isn't put in any feed.
+- The glass variant: after publishing `<version>` here, run `./Scripts/release.sh` and then `RELEASE_NOTES=… ./Scripts/publish.sh` in About-This-Hack-glass (same version and build). The scripts are the same files in both repositories and detect the glass project by its `About This Hack-glass` target. They build `About.This.Hack-glass.<version>.dmg` (cache `~/Library/Caches/AboutThisHackRelease-glass`), add it to the existing release `<version>` of perez987/About-This-Hack, and update `appcast-6glass.xml` in the About-This-Hack checkout next to it (`../About-This-Hack`), which must also be clean and in step with `origin/main`. No changelog entry for glass.
 
 ## Agent Quickstart (for new tasks)
 
@@ -279,6 +280,7 @@ Paths are relative to `Xcode-project/`.
 - **Sidebar toggle animation** uses `withAnimation(.easeInOut(duration: 0.25))`. The sidebar and divider use `.transition(.move(edge: .leading))` / `.transition(.opacity)`.
 - **`run()` does not call `waitUntilExit()`** by design (see `Shell.swift` comment). `readDataToEndOfFile()` already provides the necessary blocking; adding `waitUntilExit()` would spin the RunLoop. This is intentional and must not be reverted.
 - **Opaque vs. translucent windows**: on `main` the windows are opaque. The transparent/liquid-glass setup (`NSWindow.isOpaque = false`, `backgroundColor = .clear`, `titlebarAppearsTransparent = true`, plus some `.ultraThinMaterial` backgrounds) is kept commented out, marked `transparent window` / `TRANSPARENT WINDOW`, in `AppDelegate.swift`, `SettingsWindowController.swift`, `LanguageSelectorWindowController.swift`, `SettingsView.swift` and `ContentView.swift`. Uncommenting it gives the `About This Hack-glass` variant, distributed as `About.This.Hack-glass.<version>.dmg`.
+- **Keep About-This-Hack and About-This-Hack-glass identical** except for the glass-specific bits: that transparent-window code, the app target/product name `About This Hack-glass` (project file and scheme), `@testable import About_This_Hack_glass` in the tests, and `SUFeedURL` (`appcast-6glass.xml`). Everything else, including the version numbers, the scripts and this file, is copied over from About-This-Hack.
 - **`AppSection.audio`** is filtered out of the sidebar list when `shouldShowAudioTab` is false.
 
 ## Where to Look for Things
