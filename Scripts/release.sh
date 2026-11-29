@@ -9,6 +9,13 @@
 #   DMG_ONLY=1 ./release.sh         reuse the app already notarized in the cache
 #                                   and only rebuild, sign and notarize the DMG
 #   DMG_TOOL=node ./release.sh      choose how the DMG is made (see below)
+#   ALLOW_DIRTY=1 ./release.sh      build even with uncommitted changes (test DMG only:
+#                                   publish.sh refuses to publish it)
+#
+# Before building, it stops if release <version> already exists on GitHub, if appcast-6.xml
+# announces a higher build, or if there are uncommitted changes. Next to the DMG it writes
+# About.This.Hack.<version>.dmg.commit with the commit it was built from; publish.sh tags the
+# release on that commit.
 #
 # DMG_TOOL:
 #   appdmg (default)  appdmg (npm) with our own background (Xcode-project/Backgrounds/background.png and
@@ -50,6 +57,10 @@ DIST="$REPO_ROOT/Distribute"
 APP_PATH="$WORK/export/$APP.app"
 DMG_TOOL="${DMG_TOOL:-appdmg}"
 DMG_ONLY="${DMG_ONLY:-0}"
+ALLOW_DIRTY="${ALLOW_DIRTY:-0}"
+REPO=perez987/About-This-Hack
+FEED=appcast-6.xml                    # Sparkle feed at the repository root (SUFeedURL)
+APP_COMMIT="$WORK/app.commit"         # commit the cached app was built from (for DMG_ONLY)
 BG="$XCODE_DIR/Backgrounds/background.png"         # 600 × 380
 BG2="$XCODE_DIR/Backgrounds/background@2x.png"     # 1200 × 760
 
@@ -113,6 +124,36 @@ BUILD=$(setting CURRENT_PROJECT_VERSION)
 [[ -n "$VERSION" && -n "$BUILD" ]] || { print -r -- "$settings" | grep -E "^Build settings for action|MARKETING_VERSION|CURRENT_PROJECT_VERSION" | head -10
      echo "Couldn't read the version from $PROJECT"; exit 1; }
 echo "==> $APP $VERSION ($BUILD), DMG made with $DMG_TOOL"
+
+# --- Is this version still unpublished? (checked now, before the long build) ----------------
+if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
+  if gh release view "$VERSION" --repo "$REPO" >/dev/null 2>&1; then
+    echo "Release $VERSION already exists on GitHub. Raise MARKETING_VERSION and CURRENT_PROJECT_VERSION first."
+    exit 1
+  fi
+else
+  echo "    (gh missing or not signed in: can't check whether release $VERSION already exists)"
+fi
+# Sparkle only offers a build number higher than the one installed, so the feed's must not be higher.
+feed_build=$(sed -n 's:.*<sparkle\:version>\([0-9]*\)</sparkle\:version>.*:\1:p' "$REPO_ROOT/$FEED" 2>/dev/null | head -1)
+if [[ -n "$feed_build" ]] && (( feed_build > BUILD )); then
+  echo "$FEED already announces build $feed_build, higher than this build $BUILD. Raise CURRENT_PROJECT_VERSION."
+  exit 1
+fi
+
+# --- Which commit is being built ------------------------------------------------------------
+# publish.sh tags the release on this commit, so the DMG must come from committed code.
+# ALLOW_DIRTY=1 builds anyway (for a test DMG); publish.sh then refuses to publish it.
+if git -C "$REPO_ROOT" diff --quiet HEAD --; then
+  SOURCE_COMMIT=$(git -C "$REPO_ROOT" rev-parse HEAD)
+elif [[ "$ALLOW_DIRTY" == 1 ]]; then
+  echo "    Uncommitted changes are built in (ALLOW_DIRTY=1): this DMG can't be published."
+  SOURCE_COMMIT=dirty
+else
+  git -C "$REPO_ROOT" status --short --untracked-files=no
+  echo "Uncommitted changes: commit them first (or ALLOW_DIRTY=1 for a test DMG that won't be published)."
+  exit 1
+fi
 mkdir -p "$WORK" "$DIST"
 
 if [[ "$DMG_ONLY" == 1 ]]; then
@@ -123,9 +164,15 @@ if [[ "$DMG_ONLY" == 1 ]]; then
     || { echo "The cached app is build $built, the project is $BUILD: run without DMG_ONLY=1."; exit 1; }
   xcrun stapler validate "$APP_PATH" >/dev/null \
     || { echo "The cached app isn't notarized: run without DMG_ONLY=1."; exit 1; }
+  cached_commit=$(cat "$APP_COMMIT" 2>/dev/null || echo unknown)
+  if [[ "$cached_commit" != "$SOURCE_COMMIT" ]]; then
+    echo "    The cached app was built from $cached_commit, not from $SOURCE_COMMIT."
+    [[ "$ALLOW_DIRTY" == 1 ]] || { echo "Run without DMG_ONLY=1 to rebuild it."; exit 1; }
+    SOURCE_COMMIT=dirty
+  fi
   echo "==> Reusing the notarized app in $APP_PATH"
 else
-  rm -rf "$WORK/export" "$WORK/$ARCHIVE_NAME.xcarchive" "$WORK/$ARCHIVE_NAME.zip"
+  rm -rf "$WORK/export" "$WORK/$ARCHIVE_NAME.xcarchive" "$WORK/$ARCHIVE_NAME.zip" "$APP_COMMIT"
 
   # --- Archive and export -------------------------------------------------------------------
   echo "==> Archiving a Release build"
@@ -161,12 +208,13 @@ PLIST
   ditto -c -k --keepParent "$APP_PATH" "$WORK/$ARCHIVE_NAME.zip"
   notarize "$WORK/$ARCHIVE_NAME.zip"
   xcrun stapler staple "$APP_PATH"
+  print -r -- "$SOURCE_COMMIT" > "$APP_COMMIT"
 fi
 
 # --- DMG ------------------------------------------------------------------------------------
 echo "==> Building the DMG"
 DMG="$DIST/$ASSET_BASE.$VERSION.dmg"
-rm -f "$DMG"
+rm -f "$DMG" "$DMG.commit"
 
 case "$DMG_TOOL" in
   appdmg)
@@ -208,5 +256,6 @@ xcrun stapler staple "$DMG"
 echo "==> What Gatekeeper will say on another Mac"
 spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG"
 spctl --assess --type execute --verbose=2 "$APP_PATH"
-echo "==> Done: $DMG"
+print -r -- "$SOURCE_COMMIT" > "$DMG.commit"
+echo "==> Done: $DMG (built from ${SOURCE_COMMIT:0:7})"
 echo "    Next: RELEASE_NOTES=\$'First line of the release notes\\nSecond line of the release notes' ./Scripts/publish.sh"

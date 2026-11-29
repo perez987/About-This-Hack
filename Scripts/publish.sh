@@ -2,20 +2,28 @@
 # Publishes the DMG that release.sh built:
 #   1. a GitHub Release (tag and title <version>, e.g. 5.1.5, no "v" as in earlier releases) in
 #      perez987/About-This-Hack holding About.This.Hack.<version>.dmg (and, if it is also in
-#      Distribute/, the translucent-window variant About.This.Hack-glass.<version>.dmg)
+#      Distribute/, the translucent-window variant About.This.Hack-glass.<version>.dmg), tagged on
+#      the commit the DMG was built from
 #   2. the Sparkle update feed (appcast-6.xml at the repository root, on main) pointing at
 #      About.This.Hack.<version>.dmg. This is the feed SUFeedURL in Info.plist reads.
+#   3. a "## <version> - <date>" entry at the top of Releases-changelog.md
+# Then it checks that the DMG URL in the feed can be downloaded.
 #
 # Usage (from anywhere), one change per line:
 #   RELEASE_NOTES=$'First change\nSecond change' ./Scripts/publish.sh
-# The notes are listed on the GitHub Release and added at the top of the appcast-6.xml
+#   RELEASE_TITLE='Short summary' RELEASE_NOTES=$'…' ./Scripts/publish.sh
+# The notes are listed on the GitHub Release, added at the top of the appcast-6.xml
 # description as "What's New in About This Hack <version>" (any earlier history in the
-# description is kept). HTML such as <i>…</i> is allowed.
+# description is kept) and in Releases-changelog.md. HTML such as <i>…</i> is allowed.
+# RELEASE_TITLE (optional) is the bold line of the changelog entry.
 #
-# Needs: release.sh run first; `gh` installed and signed in (gh auth login); the Sparkle EdDSA
-# private key in the login keychain (the one matching SUPublicEDKey in Info.plist). Sparkle's
-# generate_keys stores it under the account "ed25519" unless --account was used; if you used
-# another account, run with SPARKLE_ACCOUNT=<name>.
+# If an earlier run stopped half way (the GitHub Release exists but the feed wasn't updated),
+# running it again finishes the job instead of creating the release a second time.
+#
+# Needs: release.sh run first on committed code; main in step with origin/main; `gh` installed
+# and signed in (gh auth login); the Sparkle EdDSA private key in the login keychain (the one
+# matching SUPublicEDKey in Info.plist). Sparkle's generate_keys stores it under the account
+# "ed25519" unless --account was used; if you used another account, run with SPARKLE_ACCOUNT=<name>.
 
 # This script uses zsh syntax: if started with sh/bash, run it again under zsh.
 [ -n "${ZSH_VERSION:-}" ] || exec /bin/zsh "$0" "$@"
@@ -33,9 +41,11 @@ PROJECT="$XCODE_DIR/$SCHEME.xcodeproj"
 REPO=perez987/About-This-Hack
 BRANCH=main                           # SUFeedURL reads appcast-6.xml from this branch
 FEED=appcast-6.xml
+CHANGELOG=Releases-changelog.md
 SPARKLE_ACCOUNT="${SPARKLE_ACCOUNT:-ed25519}"
 WORK="$HOME/Library/Caches/AboutThisHackRelease"
 APPCAST="$REPO_ROOT/$FEED"
+git=(git -C "$REPO_ROOT")
 
 # --- Checks ---------------------------------------------------------------------------------
 command -v gh >/dev/null || { echo "gh is missing: brew install gh && gh auth login"; exit 1; }
@@ -45,10 +55,19 @@ SIGN_UPDATE="$WORK/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/sign
 [[ -x "$SIGN_UPDATE" ]] || { echo "Sparkle's sign_update isn't there — run release.sh first."; exit 1; }
 
 [[ -f "$APPCAST" ]] || { echo "No $APPCAST"; exit 1; }
-current_branch=$(git -C "$REPO_ROOT" rev-parse --abbrev-ref HEAD)
+[[ -f "$REPO_ROOT/$CHANGELOG" ]] || { echo "No $REPO_ROOT/$CHANGELOG"; exit 1; }
+current_branch=$($git rev-parse --abbrev-ref HEAD)
 [[ "$current_branch" == "$BRANCH" ]] || { echo "Switch to $BRANCH first (now on $current_branch)."; exit 1; }
-git -C "$REPO_ROOT" diff --quiet -- "$FEED" \
-  || { echo "$FEED has uncommitted changes; commit or discard them first."; exit 1; }
+
+# The push at the end must carry only the feed and changelog commit, and the release tag must
+# point at code that is on GitHub: no uncommitted changes, and main the same as origin/main.
+$git diff --quiet HEAD -- || { $git status --short --untracked-files=no
+  echo "Uncommitted changes: commit or discard them first."; exit 1; }
+$git fetch -q origin "$BRANCH"
+HEAD_COMMIT=$($git rev-parse HEAD)
+[[ "$HEAD_COMMIT" == "$($git rev-parse "origin/$BRANCH")" ]] || {
+  $git status -sb | head -1
+  echo "$BRANCH isn't the same as origin/$BRANCH: push (or pull) first."; exit 1; }
 
 # Reads a build setting of the app target only (the scheme also lists the test target).
 # xcodebuild quotes target names with spaces: Build settings for action build and target "About This Hack":
@@ -73,15 +92,61 @@ TAG="$VERSION"
 ASSET="$ASSET_BASE.$VERSION.dmg"
 DMG="$REPO_ROOT/Distribute/$ASSET"
 GLASS_DMG="$REPO_ROOT/Distribute/$GLASS_BASE.$VERSION.dmg"
+URL="https://github.com/$REPO/releases/download/$TAG/$ASSET"
 
 [[ -f "$DMG" ]] || { echo "No $DMG — run release.sh first."; exit 1; }
-if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-  echo "Release $TAG already exists. Raise the version (and build number) first."
-  exit 1
+
+# The commit release.sh built the DMG from; the release is tagged on it.
+SOURCE_COMMIT=$(cat "$DMG.commit" 2>/dev/null || true)
+case "$SOURCE_COMMIT" in
+  "") echo "No $DMG.commit: rebuild the DMG with release.sh."; exit 1 ;;
+  dirty) echo "$ASSET was built with uncommitted changes (ALLOW_DIRTY=1): rebuild it from committed code."; exit 1 ;;
+esac
+$git merge-base --is-ancestor "$SOURCE_COMMIT" "origin/$BRANCH" 2>/dev/null \
+  || { echo "$ASSET was built from ${SOURCE_COMMIT:0:7}, which isn't on origin/$BRANCH."; exit 1; }
+[[ "$SOURCE_COMMIT" == "$HEAD_COMMIT" ]] \
+  || echo "    Note: $ASSET was built from ${SOURCE_COMMIT:0:7}; $BRANCH has moved on to ${HEAD_COMMIT:0:7}."
+
+# Checks that a URL downloads (following GitHub's redirect), trying a few times.
+url_ok() {
+  local code
+  for attempt in 1 2 3 4 5; do
+    code=$(curl -sIL -o /dev/null -w '%{http_code}' "$1" || true)
+    [[ "$code" == 200 ]] && return 0
+    sleep 3
+  done
+  echo "    $1 answered HTTP $code"
+  return 1
+}
+
+# --- What is already published (an earlier run may have stopped half way) ------------------
+release_exists=0
+gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 && release_exists=1
+feed_version=$(sed -n 's:.*<sparkle\:shortVersionString>\(.*\)</sparkle\:shortVersionString>.*:\1:p' "$APPCAST" | head -1)
+feed_url=$(sed -n 's:.*url="\([^"]*\)".*:\1:p' "$APPCAST" | head -1)
+
+if (( release_exists )) && [[ "$feed_version" == "$VERSION" && "$feed_url" == "$URL" ]]; then
+  echo "$VERSION is already published (GitHub Release and $FEED)."
+  url_ok "$URL" && echo "    $URL downloads." || exit 1
+  echo "    For a new release raise MARKETING_VERSION and CURRENT_PROJECT_VERSION first."
+  exit 0
 fi
 
 assets=("$DMG")
 [[ -f "$GLASS_DMG" ]] && assets+=("$GLASS_DMG")
+
+if (( release_exists )); then
+  echo "==> Release $TAG already exists but $FEED doesn't point at it yet: finishing the job."
+  # The feed's signature is made from the local DMG, so the uploaded one must be the same file.
+  remote_size=$(gh release view "$TAG" --repo "$REPO" --json assets \
+    -q ".assets[] | select(.name == \"$ASSET\") | .size")
+  local_size=$(stat -f %z "$DMG")
+  if [[ -n "$remote_size" && "$remote_size" != "$local_size" ]]; then
+    echo "The $ASSET on release $TAG ($remote_size bytes) isn't the one in Distribute/ ($local_size bytes)."
+    echo "Replace it with: gh release upload $TAG \"$DMG\" --clobber --repo $REPO, then run again."
+    exit 1
+  fi
+fi
 
 # --- Release notes --------------------------------------------------------------------------
 [[ "${RELEASE_NOTES:-}" != *']]>'* ]] || { echo "The release notes can't contain ]]>."; exit 1; }
@@ -91,7 +156,7 @@ changes=(${changes:#})                       # drop empty lines
 (( ${#changes} )) || { echo "Set RELEASE_NOTES, e.g. RELEASE_NOTES=\$'First change\\nSecond change' $0"; exit 1; }
 notes=$(printf -- '- %s\n' "${changes[@]}")
 
-echo "==> $APP $VERSION ($BUILD) → $REPO $TAG"
+echo "==> $APP $VERSION ($BUILD) → $REPO $TAG on ${SOURCE_COMMIT:0:7}"
 
 # --- Sparkle signature ----------------------------------------------------------------------
 echo "==> Signing the update for Sparkle (keychain account: $SPARKLE_ACCOUNT)"
@@ -100,16 +165,28 @@ signature=$("$SIGN_UPDATE" --account "$SPARKLE_ACCOUNT" "$DMG")
 [[ "$signature" == *edSignature=* && "$signature" == *length=* ]] || { echo "sign_update failed: $signature"; exit 1; }
 
 # --- GitHub Release -------------------------------------------------------------------------
-echo "==> Creating GitHub Release $TAG with: ${assets[*]:t}"
-gh release create "$TAG" "${assets[@]}" --repo "$REPO" --target "$BRANCH" \
-  --title "$VERSION" --notes "$notes"
+if (( release_exists )); then
+  # Upload only the files the release is missing.
+  have=("${(@f)$(gh release view "$TAG" --repo "$REPO" --json assets -q '.assets[].name')}")
+  missing=()
+  for a in "${assets[@]}"; do (( ${have[(Ie)${a:t}]} )) || missing+=("$a"); done
+  if (( ${#missing} )); then
+    echo "==> Uploading to release $TAG: ${missing[*]:t}"
+    gh release upload "$TAG" "${missing[@]}" --repo "$REPO"
+  fi
+else
+  echo "==> Creating GitHub Release $TAG with: ${assets[*]:t}"
+  gh release create "$TAG" "${assets[@]}" --repo "$REPO" --target "$SOURCE_COMMIT" \
+    --title "$VERSION" --notes "$notes"
+fi
 
-# --- Update feed ----------------------------------------------------------------------------
-echo "==> Updating $FEED"
-APPCAST="$APPCAST" APPNAME="$APP" VERSION="$VERSION" BUILD="$BUILD" MINIMUM="$MINIMUM" \
-SIGNATURE="$signature" PUBDATE="$(LC_ALL=C date "+%a, %d %b %Y %H:%M:%S %z")" \
-URL="https://github.com/$REPO/releases/download/$TAG/$ASSET" \
-CHANGES="${(pj:\n:)changes}" \
+# --- Update feed and changelog --------------------------------------------------------------
+echo "==> Updating $FEED and $CHANGELOG"
+APPCAST="$APPCAST" CHANGELOG="$REPO_ROOT/$CHANGELOG" APPNAME="$APP" VERSION="$VERSION" \
+BUILD="$BUILD" MINIMUM="$MINIMUM" SIGNATURE="$signature" \
+PUBDATE="$(LC_ALL=C date "+%a, %d %b %Y %H:%M:%S %z")" \
+LOGDATE="$(LC_ALL=C date "+%b %-d, %Y")" \
+URL="$URL" CHANGES="${(pj:\n:)changes}" TITLE="${RELEASE_TITLE:-}" \
 /usr/bin/python3 - <<'PY'
 import os, re, sys
 
@@ -153,25 +230,57 @@ replace(r"<enclosure\b.*?/>",
         "            />")
 
 changes = [c.strip() for c in e.get("CHANGES", "").split("\n") if c.strip()]
-block = (f"\n\t\t\t\t<h3>What's New in {name} {v}</h3>\n\t\t\t\t<ul>\n"
-         + "".join(f"\t\t\t\t\t<li>{c}</li>\n" for c in changes)
-         + "\t\t\t\t</ul>")
-# Add on top of an existing CDATA history, or turn an empty/plain <description> into one.
-item, n = re.subn(r"(<description[^>]*><!\[CDATA\[)", lambda m: m.group(1) + block, item, count=1)
-if n != 1:
-    item, n = re.subn(r"<description\b[^>]*?(?:/>|>.*?</description>)",
-                      lambda m: f'<description xml:lang="en"><![CDATA[{block}\n\t\t\t]]></description>',
-                      item, count=1, flags=re.S)
-if n != 1:
-    sys.exit(f"{feed}: no <description> found in <item>")
+heading = f"<h3>What's New in {name} {v}</h3>"
+if heading in item:
+    # An earlier run already listed this version's changes: don't list them twice.
+    print(f"    {feed} already has \"What's New in {name} {v}\"; its list is kept as it is.")
+else:
+    block = (f"\n\t\t\t\t{heading}\n\t\t\t\t<ul>\n"
+             + "".join(f"\t\t\t\t\t<li>{c}</li>\n" for c in changes)
+             + "\t\t\t\t</ul>")
+    # Add on top of an existing CDATA history, or turn an empty/plain <description> into one.
+    item, n = re.subn(r"(<description[^>]*><!\[CDATA\[)", lambda m: m.group(1) + block, item, count=1)
+    if n != 1:
+        item, n = re.subn(r"<description\b[^>]*?(?:/>|>.*?</description>)",
+                          lambda m: f'<description xml:lang="en"><![CDATA[{block}\n\t\t\t]]></description>',
+                          item, count=1, flags=re.S)
+    if n != 1:
+        sys.exit(f"{feed}: no <description> found in <item>")
 
 with open(path, "w", encoding="utf-8") as f:
     f.write(xml[:start] + item + xml[end:])
+
+# Releases-changelog.md: newest entry first, right under the "# …" heading.
+log_path = e["CHANGELOG"]
+with open(log_path, encoding="utf-8") as f:
+    log = f.read()
+if re.search(rf"^## {re.escape(v)}\b", log, flags=re.M):
+    print(f"    {os.path.basename(log_path)} already has an entry for {v}; left as it is.")
+else:
+    entry = f"## {v} - {e['LOGDATE']}\n\n"
+    if e.get("TITLE", "").strip():
+        entry += f"**{e['TITLE'].strip()}**\n\n"
+    entry += "".join(f"- {c}\n" for c in changes) + "\n"
+    m = re.search(r"^## ", log, flags=re.M)
+    if m:
+        log = log[:m.start()] + entry + log[m.start():]
+    else:
+        log = log.rstrip("\n") + "\n\n" + entry
+    with open(log_path, "w", encoding="utf-8") as f:
+        f.write(log)
 PY
 
-git -C "$REPO_ROOT" add "$FEED"
-git -C "$REPO_ROOT" commit -q -m "Publish update feed for $APP $VERSION"
-git -C "$REPO_ROOT" push -q origin "$BRANCH"
+$git add "$FEED" "$CHANGELOG"
+if $git diff --cached --quiet; then
+  echo "    $FEED and $CHANGELOG were already up to date."
+else
+  $git commit -q -m "Publish update feed for $APP $VERSION"
+  $git push -q origin "$BRANCH"
+fi
+
+# --- Check the download -------------------------------------------------------------------
+echo "==> Checking that the DMG in the feed downloads"
+url_ok "$URL" || { echo "The feed points at a DMG that can't be downloaded: check release $TAG."; exit 1; }
 echo "==> Done: https://github.com/$REPO/releases/tag/$TAG"
+echo "    (raw.githubusercontent.com may serve the old $FEED for a few minutes)"
 [[ -f "$GLASS_DMG" ]] || echo "    No $GLASS_BASE.$VERSION.dmg in Distribute/: upload it later with gh release upload $TAG <dmg> --repo $REPO"
-echo "    Remember to add the changes to Releases-changelog.md."

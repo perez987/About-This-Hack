@@ -230,8 +230,8 @@ Assets are in `Assets.xcassets`. Notable image sets:
 ## Releasing
 
 1. Raise `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` (plain build number, e.g. `1665`) in the project.
-2. `./Scripts/release.sh` archives, signs with Developer ID, notarizes, and builds `Distribute/About.This.Hack.<version>.dmg` (signed, notarized, stapled) with appdmg (default) or `DMG_TOOL=node` (npm create-dmg). `Distribute/` is git-ignored.
-3. `RELEASE_NOTES=$'First change\nSecond change' ./Scripts/publish.sh` creates the GitHub Release, signs the DMG for Sparkle, adds a "What's New in About This Hack <version>" list to `appcast-6.xml`, and commits and pushes it to `main`.
+2. Commit and push. `./Scripts/release.sh` first stops if release `<version>` already exists on GitHub, if `appcast-6.xml` announces a higher build, or if there are uncommitted changes (`ALLOW_DIRTY=1` builds a test DMG that can't be published). It then archives, signs with Developer ID, notarizes, and builds `Distribute/About.This.Hack.<version>.dmg` (signed, notarized, stapled) with appdmg (default) or `DMG_TOOL=node` (npm create-dmg), plus `About.This.Hack.<version>.dmg.commit` holding the commit it was built from. `Distribute/` is git-ignored.
+3. `RELEASE_TITLE='Summary' RELEASE_NOTES=$'First change\nSecond change' ./Scripts/publish.sh` requires a clean `main` equal to `origin/main`, creates the GitHub Release tagged on the DMG's commit, signs the DMG for Sparkle, adds a "What's New in About This Hack <version>" list to `appcast-6.xml` and an entry to `Releases-changelog.md` (`RELEASE_TITLE` is optional), commits and pushes both to `main`, and checks that the feed's DMG URL downloads. Run again after a failure half way, it finishes the job instead of creating the release twice.
 
 Conventions the scripts follow, keep them if you change the scripts:
 
