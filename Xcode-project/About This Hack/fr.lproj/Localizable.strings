@@ -66,6 +66,15 @@
 /* Onglet Écrans */
 "displays.preferences" = "Préférences des écrans…";
 "displays.none" = "Aucun écran détecté";
+"displays.connection.builtin" = "Écran intégré";
+"displays.connection.hdmi" = "HDMI";
+"displays.connection.displayport" = "DisplayPort";
+"displays.connection.dvi" = "DVI";
+"displays.connection.vga" = "VGA";
+"displays.connection.svideo" = "S-Video";
+"displays.connection.thunderbolt" = "Thunderbolt";
+"displays.connection.airplay" = "AirPlay";
+"displays.connection.sidecar" = "Sidecar";
 
 /* Onglet Audio */
 "audio.none" = "Aucune information sur le codec audio disponible";

@@ -67,6 +67,15 @@
 /* Scheda Display */
 "displays.preferences" = "Preferenze display…";
 "displays.none" = "Nessun display rilevato";
+"displays.connection.builtin" = "Display integrato";
+"displays.connection.hdmi" = "HDMI";
+"displays.connection.displayport" = "DisplayPort";
+"displays.connection.dvi" = "DVI";
+"displays.connection.vga" = "VGA";
+"displays.connection.svideo" = "S-Video";
+"displays.connection.thunderbolt" = "Thunderbolt";
+"displays.connection.airplay" = "AirPlay";
+"displays.connection.sidecar" = "Sidecar";
 
 /* Scheda Audio */
 "audio.none" = "Nessuna informazione sul codec audio disponibile";

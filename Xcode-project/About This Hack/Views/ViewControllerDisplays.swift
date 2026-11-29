@@ -76,7 +76,7 @@ struct DisplaysView: View {
                     .scrollIndicators(.hidden)
                 }
             }
-            .frame(height: 310)
+            .frame(height: 330)
         }
     }
 
@@ -153,6 +153,15 @@ private struct DisplayCard: View {
                     .lineLimit(1)
                     .frame(maxWidth: 120)
             }
+
+            if !info.connection.isEmpty {
+                Text(info.connection)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(1)
+                    .frame(maxWidth: 140)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
@@ -168,6 +177,8 @@ struct DisplayInfo: Identifiable {
     let name: String
     let resolution: String
     let refreshRate: String
+    /// Localized connection type ("HDMI", "Built-in Display"…), empty when unknown.
+    let connection: String
     let image: NSImage
 
     init(
@@ -175,12 +186,14 @@ struct DisplayInfo: Identifiable {
         name: String,
         resolution: String,
         refreshRate: String,
+        connection: String = "",
         image: NSImage
     ) {
         self.id = id
         self.name = name
         self.resolution = resolution
         self.refreshRate = refreshRate
+        self.connection = connection
         self.image = image
     }
 }
@@ -237,6 +250,10 @@ enum DisplaysViewModel {
                 rawRefreshRate = ""
             }
 
+            let connectionToken = collector.displayConnections.indices.contains(i)
+                ? collector.displayConnections[i]
+                : ""
+
             let trimName = trimDisplayName(rawName)
             let trimRes = removeParentheses(rawRes)
             let image = displayImage(for: trimName, rawName: rawName, index: i, hasBuiltIn: collector.hasBuiltInDisplay)
@@ -245,6 +262,7 @@ enum DisplaysViewModel {
                 name: trimName,
                 resolution: trimRes,
                 refreshRate: rawRefreshRate,
+                connection: localizedConnection(connectionToken),
                 image: image
             )
             result.append(display)
@@ -276,6 +294,32 @@ extension DisplaysViewModel {
             return String(substring).trimmingCharacters(in: .whitespacesAndNewlines)
         }
         return cleanName
+    }
+
+    /// Turns a connection token from HardwareCollector into a localized label.
+    private static func localizedConnection(_ token: String) -> String {
+        switch token {
+        case "builtin":
+            NSLocalizedString("displays.connection.builtin", comment: "Built-in display connection")
+        case "hdmi":
+            NSLocalizedString("displays.connection.hdmi", comment: "HDMI connection")
+        case "displayport":
+            NSLocalizedString("displays.connection.displayport", comment: "DisplayPort connection")
+        case "dvi":
+            NSLocalizedString("displays.connection.dvi", comment: "DVI connection")
+        case "vga":
+            NSLocalizedString("displays.connection.vga", comment: "VGA connection")
+        case "svideo":
+            NSLocalizedString("displays.connection.svideo", comment: "S-Video connection")
+        case "thunderbolt":
+            NSLocalizedString("displays.connection.thunderbolt", comment: "Thunderbolt connection")
+        case "airplay":
+            NSLocalizedString("displays.connection.airplay", comment: "AirPlay connection")
+        case "sidecar":
+            NSLocalizedString("displays.connection.sidecar", comment: "Sidecar connection")
+        default:
+            ""
+        }
     }
 
     private static func removeParentheses(_ text: String) -> String {

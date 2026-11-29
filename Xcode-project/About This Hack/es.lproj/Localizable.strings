@@ -66,6 +66,15 @@
 /* Pestaña Pantallas */
 "displays.preferences" = "Preferencias de pantallas…";
 "displays.none" = "No se detectaron pantallas";
+"displays.connection.builtin" = "Pantalla integrada";
+"displays.connection.hdmi" = "HDMI";
+"displays.connection.displayport" = "DisplayPort";
+"displays.connection.dvi" = "DVI";
+"displays.connection.vga" = "VGA";
+"displays.connection.svideo" = "S-Video";
+"displays.connection.thunderbolt" = "Thunderbolt";
+"displays.connection.airplay" = "AirPlay";
+"displays.connection.sidecar" = "Sidecar";
 
 /* Pestaña Audio */
 "audio.none" = "No hay información disponible de codec de audio";

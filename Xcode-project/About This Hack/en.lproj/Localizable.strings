@@ -66,6 +66,15 @@
 /* Displays tab */
 "displays.preferences" = "Display Preferences…";
 "displays.none" = "No displays detected";
+"displays.connection.builtin" = "Built-in Display";
+"displays.connection.hdmi" = "HDMI";
+"displays.connection.displayport" = "DisplayPort";
+"displays.connection.dvi" = "DVI";
+"displays.connection.vga" = "VGA";
+"displays.connection.svideo" = "S-Video";
+"displays.connection.thunderbolt" = "Thunderbolt";
+"displays.connection.airplay" = "AirPlay";
+"displays.connection.sidecar" = "Sidecar";
 
 /* Audio tab */
 "audio.none" = "No audio codec information available";
