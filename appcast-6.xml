@@ -7,12 +7,7 @@
 				<h3>What's New in About This Hack 5.1.7</h3>
 				<ul>
 					<li>Show the display connection type (HDMI, DisplayPort, built-in, etc.) in the Displays tab cards</li>
-					<li>Release scripts check the version, the source commit and the download before publishing</li>
-				</ul>
-				<h3>What's New in About This Hack 5.1.6</h3>
-				<ul>
-					<li>Add scripts to automate the creation and publishing of DMG files, as well as their upload to GitHub.</li>
-					<li>There are no changes to the app code.</li>
+					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
             <sparkle:version>1667</sparkle:version>
