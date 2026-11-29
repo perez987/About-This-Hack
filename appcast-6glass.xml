@@ -2,16 +2,21 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.1.4</title>
-            <description></description>
-            <sparkle:version>1664</sparkle:version>
-            <sparkle:shortVersionString>5.1.4</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>13</sparkle:minimumSystemVersion>
-            <pubDate>Sat, 28 Mar 2026 21:24:31 +0000</pubDate>
+            <title>Version 5.1.7</title>
+            <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack-glass 5.1.7</h3>
+				<ul>
+					<li>Show the display connection type (HDMI, DisplayPort, built-in, etc.) in the Displays tab cards</li>
+				</ul>
+			]]></description>
+            <sparkle:version>1667</sparkle:version>
+            <sparkle:shortVersionString>5.1.7</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
+            <pubDate>Sun, 29 Nov 2026 20:16:27 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.1.4/About.This.Hack-glass.5.1.4.dmg"
-                length="7864255"
-                sparkle:edSignature="5yTI2xiRjVHgJ/1uh1pXkvxZOq5pyGd1sHKqlHzBGyB6DzbORKdRz49/ncQSe8/v93S4qmLKpSDO6oj/sEUgAA=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.1.7/About.This.Hack-glass.5.1.7.dmg"
+                length="6780151"
+                sparkle:edSignature="/caYMpLmvzKMjIUlqJtD2M+it4AqmqNLOQqCvEnnCcNPY+HRn6+7BKzuMz6barY6O864C+dZ4RG7nEErSkOmBQ=="
                 type="application/octet-stream"
             />
         </item>
