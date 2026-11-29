@@ -1,5 +1,12 @@
 # Releases Changelog
 
+## 5.1.7 - Nov 29, 2026
+
+**Display connection type**
+
+- Show the display connection type (HDMI, DisplayPort, built-in, etc.) in the Displays tab cards
+- Release scripts check the version, the source commit and the download before publishing
+
 ## 5.1.4 - Nov 1, 2026
 
 **Add ALC S1220A support**

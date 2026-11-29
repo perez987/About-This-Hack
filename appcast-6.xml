@@ -2,22 +2,27 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.1.6</title>
+            <title>Version 5.1.7</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.1.7</h3>
+				<ul>
+					<li>Show the display connection type (HDMI, DisplayPort, built-in, etc.) in the Displays tab cards</li>
+					<li>Release scripts check the version, the source commit and the download before publishing</li>
+				</ul>
 				<h3>What's New in About This Hack 5.1.6</h3>
 				<ul>
 					<li>Add scripts to automate the creation and publishing of DMG files, as well as their upload to GitHub.</li>
 					<li>There are no changes to the app code.</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1666</sparkle:version>
-            <sparkle:shortVersionString>5.1.6</sparkle:shortVersionString>
+            <sparkle:version>1667</sparkle:version>
+            <sparkle:shortVersionString>5.1.7</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Fri, 27 Nov 2026 22:40:27 +0100</pubDate>
+            <pubDate>Sun, 29 Nov 2026 19:54:57 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.1.6/About.This.Hack.5.1.6.dmg"
-                length="7261617"
-                sparkle:edSignature="C/+NDULpg0IcbFzEnHM86T1eBDhnGUP5Eab6I6SUyczpS8x+OfZ27wVTOccPl40My6D8xGz+zzfmv5QO7gGLBQ=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.1.7/About.This.Hack.5.1.7.dmg"
+                length="6780875"
+                sparkle:edSignature="Dia94qvgN1E8MvRGqlxhI9YvOq0Fvn6dNWuSxCyUENjmIwoVEscqcnvwlKJkBegBOXNaG1takz5Y4H7RjgFtAw=="
                 type="application/octet-stream"
             />
         </item>
