@@ -246,7 +246,7 @@ rm -f "$DMG" "$DMG.commit"
 case "$DMG_TOOL" in
   appdmg)
     # Window 600 × 380, the size of the background. 148-point icons at 160 and 440 across
-    # (even about the 300-point middle) and 205 down, level with the arrow in the background.
+    # (even about the 300-point middle) and 165 down, level with the arrow in the background.
     # appdmg picks up background@2x.png next to background.png for Retina displays.
     cat > "$WORK/appdmg.json" <<JSON
 {
@@ -256,8 +256,8 @@ case "$DMG_TOOL" in
   "window": { "size": { "width": 600, "height": 380 } },
   "format": "UDZO",
   "contents": [
-    { "x": 160, "y": 205, "type": "file", "path": "$APP_PATH" },
-    { "x": 440, "y": 205, "type": "link", "path": "/Applications" }
+    { "x": 160, "y": 165, "type": "file", "path": "$APP_PATH" },
+    { "x": 440, "y": 165, "type": "link", "path": "/Applications" }
   ]
 }
 JSON
