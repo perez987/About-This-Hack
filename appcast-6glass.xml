@@ -9,11 +9,6 @@
 					<li>Show the display connection type (HDMI, DisplayPort, built-in, etc.) in the Displays tab cards (WIP)</li>
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
-				<h3>What's New in About This Hack-glass 5.1.7</h3>
-				<ul>
-				    <li>Show the display connection type (HDMI, DisplayPort, built-in, etc.) in the Displays tab cards (it's a work in progress)</li>
-					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
-				</ul>
 			]]></description>
             <sparkle:version>1668</sparkle:version>
             <sparkle:shortVersionString>5.1.8</sparkle:shortVersionString>
