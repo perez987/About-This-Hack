@@ -1,5 +1,10 @@
 # Releases Changelog
 
+## 5.1.8 - Nov 30, 2026
+
+- Show the display connection type (HDMI, DisplayPort, built-in, etc.) in the Displays tab cards (WIP)
+- Add scripts to create and publish release and DMG, updating appcast.xml file
+
 ## 5.1.7 - Nov 29, 2026
 
 **Display connection type**
