@@ -3,15 +3,8 @@
 ## 5.1.8 - Nov 30, 2026
 
 - Show the display connection type (HDMI, DisplayPort, built-in, etc.) in the Displays tab cards (WIP)
-- Add scripts to create and publish release and DMG, updating appcast.xml file
-
-## 5.1.7 - Nov 29, 2026
-
-**Display connection type**
-
-- Show the display connection type (HDMI, DisplayPort, built-in, etc.) in the Displays tab cards
    - It's a work in progress, feedback are very welcome
-- Add scripts to automate building, notarizing and publishing the DMGs, for both the opaque and the glass (translucent) app
+- Add scripts to create and publish release and DMG, updating appcast.xml file
 - The glass app gets its updates from its own feed (`appcast-6glass.xml`)
 
 ## 5.1.4 - Nov 1, 2026
