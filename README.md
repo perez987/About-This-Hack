@@ -152,7 +152,7 @@ What they need, all kept out of the repository:
 
 - A *Developer ID Application* certificate in the login keychain.
 - Notarization credentials saved once with `xcrun notarytool store-credentials "notary-profile" --apple-id <Apple ID> --team-id <team>` (the app-specific password is typed at the prompt, never stored in a file).
-- `appdmg` or `create-dmg` from npm (`npm install -g create-dmg` brings both).
+- `appdmg` from npm (`npm install -g appdmg`; the copy inside npm's `create-dmg` also works).
 - The Sparkle EdDSA private key in the keychain, and `gh` signed in (`gh auth login`).
 
 Steps:
@@ -163,8 +163,7 @@ Steps:
 
 Options for `release.sh`:
 
-- `DMG_TOOL=appdmg` (default) uses the window background in `Xcode-project/Backgrounds/`; `DMG_TOOL=node` uses the standard design of `create-dmg`.
-- `DMG_ONLY=1` reuses the app notarized in the last full run and only rebuilds the DMG, which is handy for trying DMG layouts.
+- `DMG_ONLY=1` reuses the app notarized in the last full run and only rebuilds the DMG, which is handy for trying DMG layouts (the window background is in `Xcode-project/Backgrounds/`).
 
 ## Credits
 

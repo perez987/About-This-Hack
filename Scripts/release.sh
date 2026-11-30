@@ -13,7 +13,6 @@
 #   ./release.sh                    full run: archive, export, notarize app, DMG
 #   DMG_ONLY=1 ./release.sh         reuse the app already notarized in the cache
 #                                   and only rebuild, sign and notarize the DMG
-#   DMG_TOOL=node ./release.sh      choose how the DMG is made (see below)
 #   ALLOW_DIRTY=1 ./release.sh      build even with uncommitted changes (test DMG only:
 #                                   publish.sh refuses to publish it)
 #
@@ -22,18 +21,16 @@
 # there are uncommitted changes. Next to the DMG it writes <dmg>.commit with the commit it was
 # built from; publish.sh checks it and tags the release on it.
 #
-# DMG_TOOL:
-#   appdmg (default)  appdmg (npm) with our own background (Xcode-project/Backgrounds/background.png and
-#                     background@2x.png) and icon layout. Writes the window layout (.DS_Store)
-#                     directly, without scripting Finder, so it works on Tahoe on Intel.
-#   node              sindresorhus' create-dmg (npm) with its own standard design.
+# The DMG is made with appdmg (npm), with our own background (Xcode-project/Backgrounds/
+# background.png and background@2x.png) and icon layout. appdmg writes the window layout
+# (.DS_Store) directly, without scripting Finder, so it works on Tahoe on Intel.
 #
 # Needs, all kept OUT of this repository:
 #   - a "Developer ID Application" certificate (team ER43ZD2S4U) in the login keychain
 #   - notarization credentials stored once in the keychain (the app-specific password is typed
 #     at the prompt, never written in a file):
 #       xcrun notarytool store-credentials "notary-profile" --apple-id <your Apple ID> --team-id ER43ZD2S4U
-#   - the DMG tool: npm install -g appdmg   (or npm install -g create-dmg for DMG_TOOL=node)
+#   - appdmg: npm install -g appdmg   (the copy that npm's create-dmg brings with it also works)
 #
 # Before each release raise MARKETING_VERSION (e.g. 5.1.5) and CURRENT_PROJECT_VERSION
 # (e.g. 1665) in the project: Sparkle compares the build number.
@@ -74,7 +71,6 @@ WORK="$HOME/Library/Caches/AboutThisHackRelease"
 [[ "$VARIANT" == glass ]] && WORK+="-glass"   # its own cache, so the two builds don't mix
 DIST="$REPO_ROOT/Distribute"
 APP_PATH="$WORK/export/$APP.app"
-DMG_TOOL="${DMG_TOOL:-appdmg}"
 DMG_ONLY="${DMG_ONLY:-0}"
 ALLOW_DIRTY="${ALLOW_DIRTY:-0}"
 APP_COMMIT="$WORK/app.commit"         # commit the cached app was built from (for DMG_ONLY)
@@ -86,28 +82,19 @@ identities=$(security find-identity -v -p codesigning)
 grep -qF "$IDENTITY" <<< "$identities" \
   || { echo "No \"$IDENTITY\" certificate in the keychain."; exit 1; }
 
-# Finds the DMG tool before the long build, so a missing tool fails at once.
-case "$DMG_TOOL" in
-  appdmg)
-    # A global appdmg, or the copy that the npm create-dmg already brings with it.
-    APPDMG=()
-    if command -v appdmg >/dev/null; then
-      APPDMG=("$(command -v appdmg)")
-    elif command -v npm >/dev/null; then
-      npm_root="$(npm root -g 2>/dev/null)"
-      for js in "$npm_root/appdmg/bin/appdmg.js" "$npm_root/create-dmg/node_modules/appdmg/bin/appdmg.js"; do
-        if [[ -f "$js" ]]; then APPDMG=(node "$js"); break; fi
-      done
-    fi
-    (( ${#APPDMG} )) || { echo "appdmg is missing: npm install -g appdmg"; exit 1; }
-    [[ -f "$BG" && -f "$BG2" ]] || { echo "Missing $BG or $BG2"; exit 1; }
-    ;;
-  node)
-    command -v create-dmg >/dev/null \
-      || { echo "The npm create-dmg is missing: npm install -g create-dmg"; exit 1; }
-    ;;
-  *) echo "Unknown DMG_TOOL=$DMG_TOOL (use appdmg or node)"; exit 1 ;;
-esac
+# Finds appdmg before the long build, so a missing tool fails at once: the appdmg command, or
+# else the package in npm's global folder (its own, or the copy inside npm's create-dmg).
+APPDMG=()
+if command -v appdmg >/dev/null; then
+  APPDMG=("$(command -v appdmg)")
+elif command -v npm >/dev/null; then
+  npm_root="$(npm root -g 2>/dev/null)"
+  for js in "$npm_root/appdmg/bin/appdmg.js" "$npm_root/create-dmg/node_modules/appdmg/bin/appdmg.js"; do
+    if [[ -f "$js" ]]; then APPDMG=(node "$js"); break; fi
+  done
+fi
+(( ${#APPDMG} )) || { echo "appdmg is missing: npm install -g appdmg"; exit 1; }
+[[ -f "$BG" && -f "$BG2" ]] || { echo "Missing $BG or $BG2"; exit 1; }
 
 # Submits a file to Apple's notary service and fails if it isn't accepted.
 notarize() {
@@ -141,7 +128,7 @@ VERSION=$(setting MARKETING_VERSION)
 BUILD=$(setting CURRENT_PROJECT_VERSION)
 [[ -n "$VERSION" && -n "$BUILD" ]] || { print -r -- "$settings" | grep -E "^Build settings for action|MARKETING_VERSION|CURRENT_PROJECT_VERSION" | head -10
      echo "Couldn't read the version from $PROJECT"; exit 1; }
-echo "==> $APP $VERSION ($BUILD), DMG made with $DMG_TOOL"
+echo "==> $APP $VERSION ($BUILD)"
 
 # --- Is this version still unpublished? (checked now, before the long build) ----------------
 DMG_NAME="$ASSET_BASE.$VERSION.dmg"
@@ -243,12 +230,10 @@ echo "==> Building the DMG"
 DMG="$DIST/$DMG_NAME"
 rm -f "$DMG" "$DMG.commit"
 
-case "$DMG_TOOL" in
-  appdmg)
-    # Window 600 × 380, the size of the background. 148-point icons at 160 and 440 across
-    # (even about the 300-point middle) and 165 down, level with the arrow in the background.
-    # appdmg picks up background@2x.png next to background.png for Retina displays.
-    cat > "$WORK/appdmg.json" <<JSON
+# Window 600 × 380, the size of the background. 148-point icons at 160 and 440 across
+# (even about the 300-point middle) and 165 down, level with the arrow in the background.
+# appdmg picks up background@2x.png next to background.png for Retina displays.
+cat > "$WORK/appdmg.json" <<JSON
 {
   "title": "$APP",
   "background": "$BG",
@@ -261,18 +246,7 @@ case "$DMG_TOOL" in
   ]
 }
 JSON
-    "${APPDMG[@]}" "$WORK/appdmg.json" "$DMG"
-    ;;
-  node)
-    # Its own design (app icon on a disk image, standard background). We sign the DMG below.
-    rm -rf "$WORK/node-dmg"
-    mkdir -p "$WORK/node-dmg"
-    create-dmg "$APP_PATH" "$WORK/node-dmg" --overwrite --no-code-sign --dmg-title="$APP"
-    made=("$WORK"/node-dmg/*.dmg(N))
-    (( ${#made} == 1 )) || { echo "create-dmg didn't leave one DMG in $WORK/node-dmg"; exit 1; }
-    mv "$made[1]" "$DMG"
-    ;;
-esac
+"${APPDMG[@]}" "$WORK/appdmg.json" "$DMG"
 [[ -f "$DMG" ]] || { echo "No DMG was made at $DMG"; exit 1; }
 
 echo "==> Signing and notarizing the DMG"
