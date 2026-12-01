@@ -141,3 +141,28 @@
 
 /* About window */
 "about.version" = "Версия %@ (сборка %@)";
+
+/* Network tab */
+"segment.title.network" = "Сеть";
+"segment.tooltip.network" = "Активное сетевое подключение";
+"menu.window.network" = "Сеть";
+"network.none" = "Нет активного сетевого подключения";
+"network.type.ethernet" = "Ethernet";
+"network.type.wifi" = "Wi-Fi";
+"network.type.iphone" = "iPhone (USB)";
+"network.type.bluetooth" = "Bluetooth PAN";
+"network.type.thunderbolt" = "Мост Thunderbolt";
+"network.spec.type" = "Подключение";
+"network.spec.interface" = "Имя BSD";
+"network.spec.controller" = "Контроллер";
+"network.spec.driver" = "Драйвер";
+"network.spec.ssid" = "Имя сети";
+"network.spec.phymode" = "Режим PHY";
+"network.spec.channel" = "Канал";
+"network.spec.txrate" = "Скорость передачи";
+"network.spec.media" = "Скорость соединения";
+"network.spec.ipv4" = "Адрес IPv4";
+"network.spec.router" = "Маршрутизатор";
+"network.spec.dns" = "DNS-серверы";
+"network.spec.ipv6" = "Адрес IPv6";
+"network.spec.mac" = "MAC-адрес";

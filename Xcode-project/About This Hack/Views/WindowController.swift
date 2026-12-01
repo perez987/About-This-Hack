@@ -15,6 +15,7 @@ enum AppSection: String, CaseIterable, Identifiable {
     case displays
     case storage
     case audio
+    case network
     case support
 
     var id: String {
@@ -27,6 +28,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .displays: NSLocalizedString("segment.title.displays", comment: "Displays")
         case .storage: NSLocalizedString("segment.title.storage", comment: "Storage")
         case .audio: NSLocalizedString("segment.title.audio", comment: "Audio")
+        case .network: NSLocalizedString("segment.title.network", comment: "Network")
         case .support: NSLocalizedString("segment.title.support", comment: "Support")
         }
     }
@@ -37,6 +39,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .displays: "display"
         case .storage: "internaldrive"
         case .audio: "waveform.circle"
+        case .network: "network"
         case .support: "questionmark.circle"
         }
     }
@@ -47,6 +50,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .displays: NSLocalizedString("segment.tooltip.displays", comment: "Displays tooltip")
         case .storage: NSLocalizedString("segment.tooltip.storage", comment: "Storage tooltip")
         case .audio: NSLocalizedString("segment.tooltip.audio", comment: "Audio tooltip")
+        case .network: NSLocalizedString("segment.tooltip.network", comment: "Network tooltip")
         case .support: NSLocalizedString("segment.tooltip.support", comment: "Support tooltip")
         }
     }
@@ -67,6 +71,7 @@ class AppState: ObservableObject {
             case .displays: "Displays"
             case .storage: "Storage"
             case .audio: "Audio"
+            case .network: "Network"
             case .support: "Support"
             case .none: "Unknown"
             }

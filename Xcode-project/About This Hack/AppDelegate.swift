@@ -159,6 +159,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         bringMainWindowToFront()
     }
 
+    @IBAction func showNetwork(_: Any) {
+        AppState.shared.selectedSection = .network
+        bringMainWindowToFront()
+    }
+
     @IBAction func showHelp(_: Any) {
         AppState.shared.selectedSection = .support
         bringMainWindowToFront()
@@ -406,10 +411,18 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         audioItem.target = self
         windowMenu.addItem(audioItem)
 
+        let networkItem = NSMenuItem(
+            title: NSLocalizedString("menu.window.network", comment: "Network"),
+            action: #selector(showNetwork(_:)),
+            keyEquivalent: "5"
+        )
+        networkItem.target = self
+        windowMenu.addItem(networkItem)
+
         let supportItem = NSMenuItem(
             title: NSLocalizedString("menu.window.support", comment: "Support"),
             action: #selector(showHelp(_:)),
-            keyEquivalent: "5"
+            keyEquivalent: "6"
         )
         supportItem.target = self
         windowMenu.addItem(supportItem)

@@ -26,6 +26,7 @@
 		C1LOADIND000000000000001 /* LoadingIndicatorController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1LOADIND000000000000002 /* LoadingIndicatorController.swift */; };
 		CV0000000000001 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CV0000000000002 /* ContentView.swift */; };
 		D903343B2F7F00AE000528E8 /* HCAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = D903343A2F7F00AE000528E8 /* HCAudio.swift */; };
+		HCNETWORK00000000000001 /* HCNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCNETWORK00000000000002 /* HCNetwork.swift */; };
 		D99B37092F1010F400B71FAE /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D99B37082F1010F400B71FAE /* SettingsWindowController.swift */; };
 		D99B370B2F10110C00B71FAE /* CustomLogoConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = D99B370A2F10110C00B71FAE /* CustomLogoConstants.swift */; };
 		D9A1F94B301CFEDB00CAC1F6 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = D9A1F94A301CFEDB00CAC1F6 /* Sparkle */; };
@@ -45,6 +46,7 @@
 		LANGWC000000000000001 /* LanguageSelectorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGWC000000000000002 /* LanguageSelectorWindowController.swift */; };
 		LOCBUILD000000000000001 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = LOCVAR00000000000000001 /* Localizable.strings */; };
 		VCAUDIO0000000000000001 /* ViewControllerAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCAUDIO0000000000000002 /* ViewControllerAudio.swift */; };
+		VCNETWORK00000000000001 /* ViewControllerNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCNETWORK00000000000002 /* ViewControllerNetwork.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -94,6 +96,7 @@
 		C1LOADIND000000000000002 /* LoadingIndicatorController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingIndicatorController.swift; sourceTree = "<group>"; };
 		CV0000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		D903343A2F7F00AE000528E8 /* HCAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCAudio.swift; sourceTree = "<group>"; };
+		HCNETWORK00000000000002 /* HCNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCNetwork.swift; sourceTree = "<group>"; };
 		D9423A102FB91655008C2265 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		D99B37082F1010F400B71FAE /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
 		D99B370A2F10110C00B71FAE /* CustomLogoConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomLogoConstants.swift; sourceTree = "<group>"; };
@@ -117,6 +120,7 @@
 		LOCFR00000000000000000001 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		LOCIT00000000000000000001 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
 		VCAUDIO0000000000000002 /* ViewControllerAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerAudio.swift; sourceTree = "<group>"; };
+		VCNETWORK00000000000002 /* ViewControllerNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerNetwork.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -206,6 +210,7 @@
 				D99B37082F1010F400B71FAE /* SettingsWindowController.swift */,
 				115D921326D6F65500F5DF35 /* ViewController.swift */,
 				VCAUDIO0000000000000002 /* ViewControllerAudio.swift */,
+				VCNETWORK00000000000002 /* ViewControllerNetwork.swift */,
 				58B988D326D7ABFE0092EC5B /* ViewControllerDisplays.swift */,
 				58B988D626D7ACD70092EC5B /* ViewControllerStorage.swift */,
 				58B988D726D7ACD80092EC5B /* ViewControllerSupport.swift */,
@@ -237,6 +242,7 @@
 			isa = PBXGroup;
 			children = (
 				D903343A2F7F00AE000528E8 /* HCAudio.swift */,
+				HCNETWORK00000000000002 /* HCNetwork.swift */,
 				DC6870592A6473F000CAD908 /* HCBootloader.swift */,
 				DC68704B2A6341E700CAD908 /* HCCPU.swift */,
 				DC68705B2A6474B600CAD908 /* HCDisplay.swift */,
@@ -369,6 +375,8 @@
 				58B988D426D7ABFE0092EC5B /* ViewControllerDisplays.swift in Sources */,
 				D903343B2F7F00AE000528E8 /* HCAudio.swift in Sources */,
 				VCAUDIO0000000000000001 /* ViewControllerAudio.swift in Sources */,
+				HCNETWORK00000000000001 /* HCNetwork.swift in Sources */,
+				VCNETWORK00000000000001 /* ViewControllerNetwork.swift in Sources */,
 				D9E195DA2F1184F5009E9F91 /* SettingsView.swift in Sources */,
 				DC6870562A6473AE00CAD908 /* HCGPU.swift in Sources */,
 				DC6870462A63334400CAD908 /* HCVersion.swift in Sources */,
@@ -566,7 +574,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1668;
+				CURRENT_PROJECT_VERSION = 1669;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
@@ -583,7 +591,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 5.1.8;
+				MARKETING_VERSION = 5.1.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.0xCUBE.About-This-Hack";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -603,7 +611,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1668;
+				CURRENT_PROJECT_VERSION = 1669;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
@@ -620,7 +628,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 5.1.8;
+				MARKETING_VERSION = 5.1.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.0xCUBE.About-This-Hack";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

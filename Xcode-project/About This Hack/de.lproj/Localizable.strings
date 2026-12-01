@@ -141,3 +141,28 @@
 
 /* About window */
 "about.version" = "Version %@ (Build %@)";
+
+/* Network tab */
+"segment.title.network" = "Netzwerk";
+"segment.tooltip.network" = "Aktive Netzwerkverbindung";
+"menu.window.network" = "Netzwerk";
+"network.none" = "Keine aktive Netzwerkverbindung";
+"network.type.ethernet" = "Ethernet";
+"network.type.wifi" = "Wi-Fi";
+"network.type.iphone" = "iPhone (USB)";
+"network.type.bluetooth" = "Bluetooth PAN";
+"network.type.thunderbolt" = "Thunderbolt-Bridge";
+"network.spec.type" = "Verbindung";
+"network.spec.interface" = "BSD-Name";
+"network.spec.controller" = "Controller";
+"network.spec.driver" = "Treiber";
+"network.spec.ssid" = "Netzwerkname";
+"network.spec.phymode" = "PHY-Modus";
+"network.spec.channel" = "Kanal";
+"network.spec.txrate" = "Übertragungsrate";
+"network.spec.media" = "Verbindungsgeschwindigkeit";
+"network.spec.ipv4" = "IPv4-Adresse";
+"network.spec.router" = "Router";
+"network.spec.dns" = "DNS-Server";
+"network.spec.ipv6" = "IPv6-Adresse";
+"network.spec.mac" = "MAC-Adresse";

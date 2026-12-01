@@ -162,6 +162,12 @@ private struct FakeSidebarLayout: View {
             } else {
                 OverviewView()
             }
+        case .network:
+            if appState.isDataLoaded {
+                NetworkView()
+            } else {
+                LoadingView()
+            }
         case .support:
             SupportView()
         }

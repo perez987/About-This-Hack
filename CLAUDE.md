@@ -61,6 +61,7 @@ About-This-Hack/
         │   ├── HCDisplay.swift
         │   ├── HCGPU.swift
         │   ├── HCMacModel.swift
+        │   ├── HCNetwork.swift
         │   ├── HCRAM.swift
         │   ├── HCSerialNumber.swift
         │   ├── HCStartupDisk.swift
@@ -83,6 +84,7 @@ About-This-Hack/
         │   ├── ViewControllerDisplays.swift ← DisplaysView + DisplaysViewModel
         │   ├── ViewControllerStorage.swift  ← StorageView + StorageViewModel
         │   ├── ViewControllerAudio.swift    ← AudioView + AudioViewModel
+        │   ├── ViewControllerNetwork.swift  ← NetworkView (active network connection)
         │   ├── ViewControllerSupport.swift  ← SupportView
         │   ├── SettingsView.swift           ← Settings window (custom logo)
         │   ├── SettingsWindowController.swift
@@ -132,11 +134,12 @@ AppState receives DataFilesCreatedNotification
 | `HCStartupDisk.shared` | Boot volume name + info. |
 | `HCBootloader.shared` | Bootloader string (OpenCore/Clover/Apple iBoot/Apple UEFI) + boot-args. Both are `lazy var`. |
 | `HCAudio.shared` | Audio codec info (driver, codec, vendor, device, layout). |
+| `HCNetwork.shared` | Active network connection: primary interface from SystemConfiguration, details from `SPNetworkDataType`, `SPEthernetDataType`, `SPAirPortDataType`, `ifconfig` and the IORegistry (controller/driver fallback, itlwm shown as Wi-Fi). Pre-warmed in `getAllData()`, refreshed in the background each time the tab appears. |
 | `Tooltips.shared` | Lazy tooltip strings used by OverviewViewModel. |
 
 ### Navigation
 
-`AppSection` enum (`.overview`, `.displays`, `.storage`, `.audio`, `.support`) is the navigation token. It lives in `AppState.selectedSection`. `ContentView` (via `FakeSidebarLayout`) switches the detail panel by reading this value. The macOS `Window` menu items call `AppDelegate` actions that write to `AppState.selectedSection` directly.
+`AppSection` enum (`.overview`, `.displays`, `.storage`, `.audio`, `.network`, `.support`) is the navigation token. It lives in `AppState.selectedSection`. `ContentView` (via `FakeSidebarLayout`) switches the detail panel by reading this value. The macOS `Window` menu items call `AppDelegate` actions that write to `AppState.selectedSection` directly.
 
 The sidebar is a plain `HStack` (not `NavigationSplitView`), to avoid tap-event reliability issues on macOS Tahoe.
 
@@ -267,6 +270,7 @@ Paths are relative to `Xcode-project/`.
 - Displays tab: `About This Hack/Views/ViewControllerDisplays.swift`
 - Storage tab: `About This Hack/Views/ViewControllerStorage.swift`
 - Audio tab: `About This Hack/Views/ViewControllerAudio.swift`
+- Network tab: `About This Hack/Views/ViewControllerNetwork.swift` + `HardwareCollectors/HCNetwork.swift`
 - Support tab: `About This Hack/Views/ViewControllerSupport.swift`
 - Settings + custom logo flow: `About This Hack/Views/SettingsView.swift`
 - Language picker window: `About This Hack/Views/LanguageSelectorView.swift`
