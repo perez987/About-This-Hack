@@ -1,5 +1,10 @@
 # Releases Changelog
 
+## 5.2.0 - Dec 1, 2026
+
+- Faster data loading of the network tab info
+- MAC address is hidden by default
+
 ## 5.1.9 - Dec 1, 2026
 
 **Network tab**

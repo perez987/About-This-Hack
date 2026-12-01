@@ -2,8 +2,13 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.1.9</title>
+            <title>Version 5.2.0</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.2.0</h3>
+				<ul>
+					<li>Faster data loading of the network tab info</li>
+					<li>MAC address is hidden by default</li>
+				</ul>
 				<h3>What's New in About This Hack 5.1.9</h3>
 				<ul>
 					<li>Add Network tab showing the active connection</li>
@@ -14,14 +19,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1669</sparkle:version>
-            <sparkle:shortVersionString>5.1.9</sparkle:shortVersionString>
+            <sparkle:version>1670</sparkle:version>
+            <sparkle:shortVersionString>5.2.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Tue, 01 Dec 2026 13:20:28 +0100</pubDate>
+            <pubDate>Tue, 01 Dec 2026 18:47:21 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.1.9/About.This.Hack.5.1.9.dmg"
-                length="6833596"
-                sparkle:edSignature="ATJOaJ0dE9jy/U5P5ndnBvlE9pO2wgNIQZ7v0mR4NxiHZ/J2Rj9+rcfpovbaSVh1QdcPPfAlKTlFlYSNYFKgCg=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.2.0/About.This.Hack.5.2.0.dmg"
+                length="6834730"
+                sparkle:edSignature="vjl6LkuQC20QgAuaDS3YqKTb/5AU2s3rpuVtYCADR+irBgEsNderl3tPmdedgCpwb9mEiItTkxLMdW63NjyiAA=="
                 type="application/octet-stream"
             />
         </item>
