@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.1.9 - Dec 1, 2026
+
+- Add Network tab showing the active connection
+
 ## 5.1.8 - Nov 30, 2026
 
 - Show the display connection type (HDMI, DisplayPort, built-in, etc.) in the Displays tab cards (WIP)
