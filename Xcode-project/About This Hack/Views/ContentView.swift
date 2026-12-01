@@ -163,11 +163,9 @@ private struct FakeSidebarLayout: View {
                 OverviewView()
             }
         case .network:
-            if appState.isDataLoaded {
-                NetworkView()
-            } else {
-                LoadingView()
-            }
+            // Not gated on isDataLoaded: HCNetwork is collected on its own background
+            // thread at launch, and NetworkView shows LoadingView until it is ready.
+            NetworkView()
         case .support:
             SupportView()
         }

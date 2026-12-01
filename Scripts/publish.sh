@@ -40,8 +40,7 @@ set -euo pipefail
 SCRIPT_DIR="${0:A:h}"                 # .../<repository>/Scripts
 REPO_ROOT="${SCRIPT_DIR:h}"           # .../<repository> (git repository root)
 XCODE_DIR="$REPO_ROOT/Xcode-project"  # where "About This Hack.xcodeproj" lives
-SCHEME="About This Hack"              # project and scheme name
-PROJECT="$XCODE_DIR/$SCHEME.xcodeproj"
+PROJECT="$XCODE_DIR/About This Hack.xcodeproj"   # same project name in both repositories
 REPO=perez987/About-This-Hack         # GitHub repository that holds the releases and feeds
 BRANCH=main                           # SUFeedURL reads the feeds from this branch
 CHANGELOG=Releases-changelog.md
@@ -50,6 +49,7 @@ WORK="$HOME/Library/Caches/AboutThisHackRelease"
 if grep -q 'name = "About This Hack-glass";' "$PROJECT/project.pbxproj"; then
   VARIANT=glass
   APP="About This Hack-glass"         # app target and PRODUCT_NAME
+  SCHEME="About This Hack-glass"      # shared scheme (xcshareddata/xcschemes)
   ASSET_BASE="About.This.Hack-glass"
   FEED=appcast-6glass.xml
   FEED_ROOT="${REPO_ROOT:h}/About-This-Hack"   # checkout of the About-This-Hack repository
@@ -57,6 +57,7 @@ if grep -q 'name = "About This Hack-glass";' "$PROJECT/project.pbxproj"; then
 else
   VARIANT=normal
   APP="About This Hack"
+  SCHEME="About This Hack"            # shared scheme (xcshareddata/xcschemes)
   ASSET_BASE="About.This.Hack"
   FEED=appcast-6.xml
   FEED_ROOT="$REPO_ROOT"

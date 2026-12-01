@@ -5,9 +5,11 @@
 //  Collects information about the active (primary) network connection.
 //  The primary interface comes from SystemConfiguration (the same source macOS
 //  uses for routing); details come from `system_profiler SPNetworkDataType`,
-//  `SPEthernetDataType` (controller name), `SPAirPortDataType` (Wi-Fi) and `ifconfig`.
+//  `SPEthernetDataType` (controller name), CoreWLAN (Wi-Fi; `SPAirPortDataType` only as
+//  a fallback because it takes several seconds) and `ifconfig`.
 //
 
+import CoreWLAN
 import Foundation
 import IOKit
 import SystemConfiguration
@@ -59,27 +61,58 @@ struct NetworkInfo: Sendable, Equatable {
 final class HCNetwork: @unchecked Sendable {
     static let shared = HCNetwork()
 
-    private let lock = NSLock()
+    /// Placeholder macOS returns instead of the current Wi-Fi MAC address.
+    static let redactedMAC = "02:00:00:00:00:00"
+
+    private let condition = NSCondition()
     private var cached: NetworkInfo?
+    private var isComputing = false
 
     private init() {}
 
-    /// Cached info. The first call computes it (pre-warmed on a background thread
-    /// in HardwareCollector.getAllData()); never call it first from the main thread.
-    func getNetworkInfo() -> NetworkInfo {
-        lock.lock()
-        let value = cached
-        lock.unlock()
-        return value ?? refresh()
+    /// Cached info, or nil while the first collection is still running. Never blocks:
+    /// safe on the main thread.
+    func cachedNetworkInfo() -> NetworkInfo? {
+        condition.lock()
+        defer { condition.unlock() }
+        return cached
     }
 
-    /// Recomputes the info (runs shell commands: background threads only).
+    /// Cached info. The first call computes it; never call it first from the main thread.
+    func getNetworkInfo() -> NetworkInfo {
+        cachedNetworkInfo() ?? refresh()
+    }
+
+    /// Starts the first collection on a background thread (called at app launch,
+    /// in parallel with the data files, so the Network tab is ready when selected).
+    func prewarmInBackground() {
+        DispatchQueue.global(qos: .userInitiated).async {
+            _ = self.getNetworkInfo()
+        }
+    }
+
+    /// Recomputes the info (runs shell commands: background threads only). When a
+    /// collection is already running, waits for it and returns its result instead
+    /// of starting a second one.
     @discardableResult
     func refresh() -> NetworkInfo {
+        condition.lock()
+        if isComputing {
+            while isComputing { condition.wait() }
+            let value = cached ?? NetworkInfo()
+            condition.unlock()
+            return value
+        }
+        isComputing = true
+        condition.unlock()
+
         let info = compute()
-        lock.lock()
+
+        condition.lock()
         cached = info
-        lock.unlock()
+        isComputing = false
+        condition.broadcast()
+        condition.unlock()
         return info
     }
 
@@ -131,9 +164,17 @@ final class HCNetwork: @unchecked Sendable {
                 }
             }
         }
-        if info.macAddress.isEmpty {
+        // Without Location Services permission macOS hides the current Wi-Fi address
+        // from apps (ifconfig/getifaddrs return 02:00:00:00:00:00). system_profiler still
+        // reports the hardware (factory) address: show that one instead.
+        if info.macAddress.isEmpty || info.macAddress == Self.redactedMAC {
             let ethernet = service["Ethernet"] as? [String: Any] ?? [:]
-            info.macAddress = ethernet["MAC Address"] as? String ?? ""
+            let hardware = ethernet["MAC Address"] as? String ?? ""
+            if !hardware.isEmpty, hardware != Self.redactedMAC {
+                info.macAddress = hardware
+            } else if info.macAddress == Self.redactedMAC {
+                info.macAddress = ""
+            }
         }
 
         switch info.kind {
@@ -171,7 +212,7 @@ final class HCNetwork: @unchecked Sendable {
 
         var className = [CChar](repeating: 0, count: 128)
         IOObjectGetClass(controller, &className)
-        let driver = String(cString: className)
+        let driver = String(decoding: className.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
         let model = IORegistryEntryCreateCFProperty(controller, "IOModel" as CFString, kCFAllocatorDefault, 0)?
             .takeRetainedValue() as? String ?? ""
 
@@ -206,6 +247,10 @@ final class HCNetwork: @unchecked Sendable {
     }
 
     private func addWiFiDetails(to info: inout NetworkInfo) {
+        // CoreWLAN answers in milliseconds; SPAirPortDataType takes several seconds
+        // (it scans nearby networks), so it is only the fallback.
+        if addCoreWLANDetails(to: &info) { return }
+
         let root = jsonArray(run("system_profiler SPAirPortDataType -json 2>/dev/null"), key: "SPAirPortDataType")
         let interfaces = root.flatMap { $0["spairport_airport_interfaces"] as? [[String: Any]] ?? [] }
         guard let iface = interfaces.first(where: { ($0["_name"] as? String) == info.bsdName }),
@@ -219,6 +264,37 @@ final class HCNetwork: @unchecked Sendable {
         if let rate = current["spairport_network_rate"] {
             info.txRate = "\(rate) Mbps"
         }
+    }
+
+    /// Wi-Fi details from CoreWLAN, formatted like system_profiler
+    /// ("802.11ac", "116 (5GHz, 80MHz)", "585 Mbps"). False when CoreWLAN does not
+    /// know the interface or reports no channel (e.g. some Hackintosh Wi-Fi kexts).
+    private func addCoreWLANDetails(to info: inout NetworkInfo) -> Bool {
+        guard !info.bsdName.isEmpty,
+              let iface = CWWiFiClient.shared().interface(withName: info.bsdName),
+              let wlan = iface.wlanChannel(), wlan.channelNumber > 0
+        else { return false }
+
+        // nil without Location Services permission.
+        if let ssid = iface.ssid(), !ssid.isEmpty {
+            info.ssid = ssid
+        }
+
+        // Raw values so newer modes (802.11be) need no availability checks.
+        let phy: [Int: String] = [1: "802.11a", 2: "802.11b", 3: "802.11g", 4: "802.11n",
+                                  5: "802.11ac", 6: "802.11ax", 7: "802.11be"]
+        info.phyMode = phy[iface.activePHYMode().rawValue] ?? ""
+
+        let band: [Int: String] = [1: "2GHz", 2: "5GHz", 3: "6GHz"]
+        let width: [Int: String] = [1: "20MHz", 2: "40MHz", 3: "80MHz", 4: "160MHz", 5: "320MHz"]
+        let details = [band[wlan.channelBand.rawValue], width[wlan.channelWidth.rawValue]].compactMap { $0 }
+        info.channel = details.isEmpty ? "\(wlan.channelNumber)" : "\(wlan.channelNumber) (\(details.joined(separator: ", ")))"
+
+        let rate = iface.transmitRate()
+        if rate > 0 {
+            info.txRate = "\(Int(rate.rounded())) Mbps"
+        }
+        return true
     }
 
     // MARK: - Helpers

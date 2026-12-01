@@ -134,7 +134,7 @@ AppState receives DataFilesCreatedNotification
 | `HCStartupDisk.shared` | Boot volume name + info. |
 | `HCBootloader.shared` | Bootloader string (OpenCore/Clover/Apple iBoot/Apple UEFI) + boot-args. Both are `lazy var`. |
 | `HCAudio.shared` | Audio codec info (driver, codec, vendor, device, layout). |
-| `HCNetwork.shared` | Active network connection: primary interface from SystemConfiguration, details from `SPNetworkDataType`, `SPEthernetDataType`, `SPAirPortDataType`, `ifconfig` and the IORegistry (controller/driver fallback, itlwm shown as Wi-Fi). Pre-warmed in `getAllData()`, refreshed in the background each time the tab appears. |
+| `HCNetwork.shared` | Active network connection: primary interface from SystemConfiguration, details from `SPNetworkDataType`, `SPEthernetDataType`, CoreWLAN for Wi-Fi (`SPAirPortDataType` only as fallback: it takes several seconds), `ifconfig` and the IORegistry (controller/driver fallback, itlwm shown as Wi-Fi). Without Location Services permission macOS returns `02:00:00:00:00:00` as the Wi-Fi MAC; the factory MAC from `SPNetworkDataType` is shown instead. Pre-warmed by `prewarmInBackground()` at launch (`AppState.startLoading()`), in parallel and outside `getAllData()`, so the Network tab does not wait for `isDataLoaded`; refreshed in the background each time the tab appears (`refresh()` joins a collection already running). |
 | `Tooltips.shared` | Lazy tooltip strings used by OverviewViewModel. |
 
 ### Navigation
@@ -229,6 +229,10 @@ Assets are in `Assets.xcassets`. Notable image sets:
   ```sh
   xcodebuild test -project "About This Hack.xcodeproj" -scheme "About This Hack" -destination platform=macOS
   ```
+  In About-This-Hack-glass the scheme is `About This Hack-glass`:
+  ```sh
+  xcodebuild test -project "About This Hack.xcodeproj" -scheme "About This Hack-glass" -destination platform=macOS
+  ```
 - The app is storyboard-free: `NSPrincipalClass` points to `AppDelegate`, and `AppDelegate.main()` is the entry point (marked `@main`).
 
 ## Releasing
@@ -284,7 +288,7 @@ Paths are relative to `Xcode-project/`.
 - **Sidebar toggle animation** uses `withAnimation(.easeInOut(duration: 0.25))`. The sidebar and divider use `.transition(.move(edge: .leading))` / `.transition(.opacity)`.
 - **`run()` does not call `waitUntilExit()`** by design (see `Shell.swift` comment). `readDataToEndOfFile()` already provides the necessary blocking; adding `waitUntilExit()` would spin the RunLoop. This is intentional and must not be reverted.
 - **Opaque vs. translucent windows**: on `main` the windows are opaque. The transparent/liquid-glass setup (`NSWindow.isOpaque = false`, `backgroundColor = .clear`, `titlebarAppearsTransparent = true`, plus some `.ultraThinMaterial` backgrounds) is kept commented out, marked `transparent window` / `TRANSPARENT WINDOW`, in `AppDelegate.swift`, `SettingsWindowController.swift`, `LanguageSelectorWindowController.swift`, `SettingsView.swift` and `ContentView.swift`. Uncommenting it gives the `About This Hack-glass` variant, distributed as `About.This.Hack-glass.<version>.dmg`.
-- **Keep About-This-Hack and About-This-Hack-glass identical** except for the glass-specific bits: that transparent-window code, the app target/product name `About This Hack-glass` (project file and scheme), `@testable import About_This_Hack_glass` in the tests, and `SUFeedURL` (`appcast-6glass.xml`). Everything else, including the version numbers, the scripts and this file, is copied over from About-This-Hack.
+- **Keep About-This-Hack and About-This-Hack-glass identical** except for the glass-specific bits: that transparent-window code, the app target/product name `About This Hack-glass` (project file) and its shared scheme `About This Hack-glass` (`xcshareddata/xcschemes/About This Hack-glass.xcscheme`, same contents as `About This Hack.xcscheme`; the project file keeps the name `About This Hack.xcodeproj` in both), `@testable import About_This_Hack_glass` in the tests, and `SUFeedURL` (`appcast-6glass.xml`). Everything else, including the version numbers, the scripts and this file, is copied over from About-This-Hack.
 - **`AppSection.audio`** is filtered out of the sidebar list when `shouldShowAudioTab` is false.
 
 ## Where to Look for Things

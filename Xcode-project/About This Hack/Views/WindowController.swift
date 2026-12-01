@@ -173,6 +173,8 @@ class AppState: ObservableObject {
         guard !didStartLoading else { return }
         didStartLoading = true
         let displaySummary = OverviewSnapshot.screenSummary()
+        // The Network tab does not depend on the data files: collect it in parallel.
+        HCNetwork.shared.prewarmInBackground()
         DispatchQueue.global(qos: .userInitiated).async {
             // Fast path, as upstream commit 064d609: Graphics and Display come from native
             // APIs and Memory only needs the quick SPMemoryDataType report, so the Overview

@@ -176,8 +176,8 @@ class HardwareCollector {
         // Pre-warm HCAudio on the background thread for the same reasons.
         _ = HCAudio.shared.getAudioInfo()
 
-        // Pre-warm HCNetwork (shell calls) on the background thread.
-        _ = HCNetwork.shared.getNetworkInfo()
+        // HCNetwork is pre-warmed separately (HCNetwork.prewarmInBackground(), started in
+        // AppState.startLoading()) so it never delays isDataLoaded.
 
         dataHasBeenSet = true
     }

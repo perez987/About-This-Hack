@@ -44,12 +44,12 @@ set -euo pipefail
 SCRIPT_DIR="${0:A:h}"                 # .../About-This-Hack/Scripts
 REPO_ROOT="${SCRIPT_DIR:h}"           # .../About-This-Hack (git repository root)
 XCODE_DIR="$REPO_ROOT/Xcode-project"  # where "About This Hack.xcodeproj" lives
-SCHEME="About This Hack"              # project and scheme name
-PROJECT="$XCODE_DIR/$SCHEME.xcodeproj"
+PROJECT="$XCODE_DIR/About This Hack.xcodeproj"   # same project name in both repositories
 REPO=perez987/About-This-Hack         # GitHub repository that holds the releases
 if grep -q 'name = "About This Hack-glass";' "$PROJECT/project.pbxproj"; then
   VARIANT=glass
   APP="About This Hack-glass"         # app target and PRODUCT_NAME: the .app and the DMG volume
+  SCHEME="About This Hack-glass"      # shared scheme (xcshareddata/xcschemes)
   ASSET_BASE="About.This.Hack-glass"  # DMG file name (no spaces)
   ARCHIVE_NAME="AboutThisHack-glass"  # archive/zip names in the cache (no spaces)
   FEED=appcast-6glass.xml             # its SUFeedURL, in the About-This-Hack repository
@@ -57,6 +57,7 @@ if grep -q 'name = "About This Hack-glass";' "$PROJECT/project.pbxproj"; then
 else
   VARIANT=normal
   APP="About This Hack"
+  SCHEME="About This Hack"            # shared scheme (xcshareddata/xcschemes)
   ASSET_BASE="About.This.Hack"
   ARCHIVE_NAME="AboutThisHack"
   FEED=appcast-6.xml
