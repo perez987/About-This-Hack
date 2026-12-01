@@ -43,10 +43,15 @@ struct StorageView: View {
                         .help(info.storageValueTooltip)
                     HStack {
                         Spacer()
-                        Text(String(format: "%.0f%%", min(info.storagePercent * 100, 100)))
-                            .font(.system(size: 14, weight: .regular))
-//                            .foregroundColor(tintColor)
-                            .foregroundColor(.primary)
+                        Text(
+                            String(
+                                format: "%.0f%%",
+                                min(info.storagePercent * 100, 100)
+                            )
+                        )
+                        .font(.system(size: 14, weight: .regular))
+                        //                            .foregroundColor(tintColor)
+                        .foregroundColor(.primary)
                     }
                     .frame(maxWidth: 260)
                 }

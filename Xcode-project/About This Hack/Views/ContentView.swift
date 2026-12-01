@@ -101,7 +101,7 @@ private struct FakeSidebarLayout: View {
                 .padding(.horizontal, 8)
                 .frame(width: 185)
                 .frame(maxHeight: .infinity)
-                .background(Color(NSColor.controlBackgroundColor)) // opaque window
+                .background(Color(NSColor.controlBackgroundColor))  // opaque window
                 //                .background(.ultraThinMaterial)  // transparent window
                 .transition(.move(edge: .leading))
                 //                Divider()

@@ -11,20 +11,31 @@ struct SettingsView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Title
-            Text(NSLocalizedString("settings.title", comment: "Custom logo settings"))
-                .font(.system(size: 16, weight: .bold))
-                .padding(.top, 10)
-                .padding(.horizontal, 20)
+            Text(
+                NSLocalizedString(
+                    "settings.title",
+                    comment: "Custom logo settings"
+                )
+            )
+            .font(.system(size: 16, weight: .bold))
+            .padding(.top, 10)
+            .padding(.horizontal, 20)
 
             // Info label
-            Text(NSLocalizedString("settings.logo.info", comment: "Drag and drop a PNG image (1024x1024 pixels) to customize the macOS logo in the Overview tab."))
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(height: 40)
-                .padding(.top, 4)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 4)
+            Text(
+                NSLocalizedString(
+                    "settings.logo.info",
+                    comment:
+                        "Drag and drop a PNG image (1024x1024 pixels) to customize the macOS logo in the Overview tab."
+                )
+            )
+            .font(.system(size: 12))
+            .foregroundColor(.secondary)
+            .multilineTextAlignment(.center)
+            .frame(height: 40)
+            .padding(.top, 4)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 4)
 
             // Logo image with drag and drop
             ZStack {
@@ -36,9 +47,13 @@ struct SettingsView: View {
                     .cornerRadius(8)
                     .overlay(
                         RoundedRectangle(cornerRadius: 8)
-                            .stroke(viewModel.isDragging ? Color.blue : Color.gray, lineWidth: 2)
+                            .stroke(
+                                viewModel.isDragging ? Color.blue : Color.gray,
+                                lineWidth: 2
+                            )
                     )
-                    .onDrop(of: [.fileURL], isTargeted: $viewModel.isDragging) { providers in
+                    .onDrop(of: [.fileURL], isTargeted: $viewModel.isDragging) {
+                        providers in
                         viewModel.handleDrop(providers: providers)
                         return true
                     }
@@ -57,14 +72,19 @@ struct SettingsView: View {
             Button {
                 viewModel.resetToDefault()
             } label: {
-                Text(NSLocalizedString("settings.logo.reset", comment: "Reset to Default"))
-                    .font(.system(size: 12, weight: .semibold))
+                Text(
+                    NSLocalizedString(
+                        "settings.logo.reset",
+                        comment: "Reset to Default"
+                    )
+                )
+                .font(.system(size: 12, weight: .semibold))
             }
             .padding(.top, 8)
             .padding(.bottom, 10)
         }
         .frame(width: 422, height: 334)
-//        .background(.ultraThinMaterial) // transparent window
+        //        .background(.ultraThinMaterial) // transparent window
         .onAppear {
             viewModel.loadCustomLogo()
         }
@@ -91,16 +111,25 @@ class SettingsViewModel: ObservableObject {
     }
 
     func loadCustomLogo() {
-        if let logoPath = defaults.string(forKey: CustomLogoConstants.customLogoPathKey),
-           let image = NSImage(contentsOfFile: logoPath)
+        if let logoPath = defaults.string(
+            forKey: CustomLogoConstants.customLogoPathKey
+        ),
+            let image = NSImage(contentsOfFile: logoPath)
         {
             logoImage = image
-            statusMessage = NSLocalizedString("settings.logo.custom_active", comment: "Custom logo active")
+            statusMessage = NSLocalizedString(
+                "settings.logo.custom_active",
+                comment: "Custom logo active"
+            )
             statusColor = .secondary
         } else {
             // Show default OS logo
-            logoImage = NSImage(named: HCVersion.shared.getOSImageName()) ?? NSImage()
-            statusMessage = NSLocalizedString("settings.logo.default_active", comment: "Default logo active")
+            logoImage =
+                NSImage(named: HCVersion.shared.getOSImageName()) ?? NSImage()
+            statusMessage = NSLocalizedString(
+                "settings.logo.default_active",
+                comment: "Default logo active"
+            )
             statusColor = .secondary
         }
     }
@@ -108,9 +137,10 @@ class SettingsViewModel: ObservableObject {
     func handleDrop(providers: [NSItemProvider]) {
         guard let provider = providers.first else { return }
 
-        provider.loadItem(forTypeIdentifier: "public.file-url", options: nil) { [weak self] urlData, _ in
+        provider.loadItem(forTypeIdentifier: "public.file-url", options: nil) {
+            [weak self] urlData, _ in
             guard let urlData = urlData as? Data,
-                  let url = URL(dataRepresentation: urlData, relativeTo: nil)
+                let url = URL(dataRepresentation: urlData, relativeTo: nil)
             else {
                 Task { @MainActor [weak self] in
                     self?.isDragging = false
@@ -128,19 +158,34 @@ class SettingsViewModel: ObservableObject {
     func handleDroppedImage(at path: String) {
         // Validate image
         guard let image = NSImage(contentsOfFile: path) else {
-            showError(NSLocalizedString("settings.logo.error.invalid", comment: "Invalid image file"))
+            showError(
+                NSLocalizedString(
+                    "settings.logo.error.invalid",
+                    comment: "Invalid image file"
+                )
+            )
             return
         }
 
         // Check if it's a PNG
         guard path.lowercased().hasSuffix(".png") else {
-            showError(NSLocalizedString("settings.logo.error.not_png", comment: "Image must be in PNG format"))
+            showError(
+                NSLocalizedString(
+                    "settings.logo.error.not_png",
+                    comment: "Image must be in PNG format"
+                )
+            )
             return
         }
 
         // Check dimensions
         guard let imageRep = image.representations.first else {
-            showError(NSLocalizedString("settings.logo.error.no_rep", comment: "Cannot read image dimensions"))
+            showError(
+                NSLocalizedString(
+                    "settings.logo.error.no_rep",
+                    comment: "Cannot read image dimensions"
+                )
+            )
             return
         }
 
@@ -148,40 +193,67 @@ class SettingsViewModel: ObservableObject {
         let height = imageRep.pixelsHigh
 
         guard width == 1024, height == 1024 else {
-            showError(String(format: NSLocalizedString("settings.logo.error.wrong_size",
-                                                       comment: "Image must be 1024x1024 pixels. Current size: %dx%d"), width, height))
+            showError(
+                String(
+                    format: NSLocalizedString(
+                        "settings.logo.error.wrong_size",
+                        comment:
+                            "Image must be 1024x1024 pixels. Current size: %dx%d"
+                    ),
+                    width,
+                    height
+                )
+            )
             return
         }
 
         // Copy the image into the app's Application Support folder so it
         // remains accessible after the app restarts within the sandbox.
         guard let destinationURL = CustomLogoConstants.savedLogoURL else {
-            showError(NSLocalizedString("settings.logo.error.save_failed",
-                                        comment: "Could not determine storage location"))
+            showError(
+                NSLocalizedString(
+                    "settings.logo.error.save_failed",
+                    comment: "Could not determine storage location"
+                )
+            )
             return
         }
         do {
             let fm = FileManager.default
             // Create the directory if it doesn't exist yet.
-            try fm.createDirectory(at: destinationURL.deletingLastPathComponent(),
-                                   withIntermediateDirectories: true)
+            try fm.createDirectory(
+                at: destinationURL.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
             if fm.fileExists(atPath: destinationURL.path) {
                 try fm.removeItem(at: destinationURL)
             }
             try fm.copyItem(at: URL(fileURLWithPath: path), to: destinationURL)
         } catch {
-            showError(String(format: NSLocalizedString("settings.logo.error.copy_failed",
-                                                       comment: "Could not save logo: %@"),
-                             error.localizedDescription))
+            showError(
+                String(
+                    format: NSLocalizedString(
+                        "settings.logo.error.copy_failed",
+                        comment: "Could not save logo: %@"
+                    ),
+                    error.localizedDescription
+                )
+            )
             return
         }
 
         // Save the path to the copy inside the container.
-        defaults.set(destinationURL.path, forKey: CustomLogoConstants.customLogoPathKey)
+        defaults.set(
+            destinationURL.path,
+            forKey: CustomLogoConstants.customLogoPathKey
+        )
 
         // Update display
         logoImage = image
-        statusMessage = NSLocalizedString("settings.logo.success", comment: "Custom logo applied successfully")
+        statusMessage = NSLocalizedString(
+            "settings.logo.success",
+            comment: "Custom logo applied successfully"
+        )
         statusColor = .primary
 
         // Post notification to update the Overview tab
@@ -191,7 +263,7 @@ class SettingsViewModel: ObservableObject {
     func resetToDefault() {
         // Remove the saved copy from the sandbox container.
         if let savedURL = CustomLogoConstants.savedLogoURL,
-           FileManager.default.fileExists(atPath: savedURL.path)
+            FileManager.default.fileExists(atPath: savedURL.path)
         {
             try? FileManager.default.removeItem(at: savedURL)
         }
@@ -201,7 +273,10 @@ class SettingsViewModel: ObservableObject {
         // Post notification to update the Overview tab
         NotificationCenter.default.post(name: .customLogoDidChange, object: nil)
 
-        statusMessage = NSLocalizedString("settings.logo.reset_success", comment: "Logo reset to default")
+        statusMessage = NSLocalizedString(
+            "settings.logo.reset_success",
+            comment: "Logo reset to default"
+        )
         statusColor = .secondary
     }
 

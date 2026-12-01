@@ -27,25 +27,31 @@ class LanguageSelectorWindowController: NSWindowController, NSWindowDelegate {
 
     convenience init() {
         let contentRect = NSRect(
-            x: 0, y: 0,
+            x: 0,
+            y: 0,
             width: Self.windowWidth,
             height: Self.windowHeight
         )
-        let styleMask: NSWindow.StyleMask = [.titled, .closable, .fullSizeContentView]
+        let styleMask: NSWindow.StyleMask = [
+            .titled, .closable, .fullSizeContentView,
+        ]
         let window = NSWindow(
             contentRect: contentRect,
             styleMask: styleMask,
             backing: .buffered,
             defer: false
         )
-        window.title = NSLocalizedString("Language selector title", comment: "Language selector title")
+        window.title = NSLocalizedString(
+            "Language selector title",
+            comment: "Language selector title"
+        )
         window.isReleasedWhenClosed = false
 
         // MARK: transparent window
 
-//        window.isOpaque = false
-//        window.backgroundColor = .clear
-//        window.titlebarAppearsTransparent = true
+        //        window.isOpaque = false
+        //        window.backgroundColor = .clear
+        //        window.titlebarAppearsTransparent = true
 
         self.init(window: window)
         performSetupIfNeeded()
@@ -68,7 +74,10 @@ class LanguageSelectorWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func setupWindowProperties() {
-        let contentSize = NSSize(width: Self.windowWidth, height: Self.windowHeight)
+        let contentSize = NSSize(
+            width: Self.windowWidth,
+            height: Self.windowHeight
+        )
         window?.setContentSize(contentSize)
         window?.delegate = self
         // Use the actual frame size (content area + title bar) for min/max constraints
@@ -96,14 +105,19 @@ class LanguageSelectorWindowController: NSWindowController, NSWindowDelegate {
         guard let win = window else { return }
 
         // Use the explicitly set parentWindow if available, otherwise search by title.
-        let target = parentWindow ?? NSApplication.shared.windows.first { w in
-            w != win && w.isVisible && w.title == "About This Hack"
-        }
+        let target =
+            parentWindow
+            ?? NSApplication.shared.windows.first { w in
+                w != win && w.isVisible && w.title == "About This Hack"
+            }
 
         // Compute the real frame size (content + title bar) from known constants so
         // centering is correct even before the window has been laid out on-screen.
         let frameSize = NSWindow.frameRect(
-            forContentRect: NSRect(origin: .zero, size: NSSize(width: Self.windowWidth, height: Self.windowHeight)),
+            forContentRect: NSRect(
+                origin: .zero,
+                size: NSSize(width: Self.windowWidth, height: Self.windowHeight)
+            ),
             styleMask: [.titled, .closable]
         ).size
 

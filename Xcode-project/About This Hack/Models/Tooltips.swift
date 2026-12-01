@@ -30,8 +30,12 @@ final class Tooltips: @unchecked Sendable {
             return cached
         }
 
-        let pciData = run("system_profiler SPPCIDataType 2>/dev/null | grep \":$\" | sed 's/://g'")
-        let computed = HCMacModel.shared.macName + " - " + HCMacModel.shared.getModelIdentifier() + "\n" + pciData
+        let pciData = run(
+            "system_profiler SPPCIDataType 2>/dev/null | grep \":$\" | sed 's/://g'"
+        )
+        let computed =
+            HCMacModel.shared.macName + " - "
+            + HCMacModel.shared.getModelIdentifier() + "\n" + pciData
         _macModeltoolTip = computed
         return computed
     }
@@ -41,7 +45,9 @@ final class Tooltips: @unchecked Sendable {
     }
 
     var ramtoolTip: String {
-        HardwareCollector.shared.getCachedFileContent(InitGlobVar.sysmemFilePath) ?? ""
+        HardwareCollector.shared.getCachedFileContent(
+            InitGlobVar.sysmemFilePath
+        ) ?? ""
     }
 
     var startupDisktoolTip: String {
@@ -61,7 +67,9 @@ final class Tooltips: @unchecked Sendable {
     }
 
     var startupDiskImagetoolTip: String {
-        HardwareCollector.shared.getCachedFileContent(InitGlobVar.bootvollistFilePath) ?? ""
+        HardwareCollector.shared.getCachedFileContent(
+            InitGlobVar.bootvollistFilePath
+        ) ?? ""
     }
 
     var storageValuetoolTip: String {
@@ -69,16 +77,27 @@ final class Tooltips: @unchecked Sendable {
     }
 
     var blVersiontoolTip: String {
-        String(format: NSLocalizedString("tooltip.bootloader", comment: "Bootloader tooltip format"),
-               HCBootloader.shared.getBootloader(),
-               HCBootloader.shared.getBootargs())
+        String(
+            format: NSLocalizedString(
+                "tooltip.bootloader",
+                comment: "Bootloader tooltip format"
+            ),
+            HCBootloader.shared.getBootloader(),
+            HCBootloader.shared.getBootargs()
+        )
     }
 
     var btSysInfotoolTip: String {
-        NSLocalizedString("tooltip.sysinfo", comment: "System Info button tooltip")
+        NSLocalizedString(
+            "tooltip.sysinfo",
+            comment: "System Info button tooltip"
+        )
     }
 
     var btSoftUpdtoolTip: String {
-        NSLocalizedString("tooltip.softupd", comment: "Software Update button tooltip")
+        NSLocalizedString(
+            "tooltip.softupd",
+            comment: "Software Update button tooltip"
+        )
     }
 }

@@ -11,12 +11,40 @@ import SwiftUI
 
 struct SupportView: View {
     private let links: [(title: String, url: String)] = [
-        (NSLocalizedString("support.macos_user_guide", comment: "macOS User Guide"), InitGlobVar.macOSUserGuideURL),
-        (NSLocalizedString("support.whats_new", comment: "What's New in macOS"), InitGlobVar.whatsNewInMacOSURL),
-        (NSLocalizedString("support.apple_support", comment: "Apple Support"), InitGlobVar.AppleSupportURL),
-        (NSLocalizedString("support.hackintosh_guide", comment: "Hackintosh Guide"), InitGlobVar.HackintoshInstallURL),
-        (NSLocalizedString("support.mac_basics", comment: "Mac Basics"), InitGlobVar.MacBasicsURL),
-        (NSLocalizedString("support.mac_user_guide", comment: "Mac User Guide"), InitGlobVar.MacUserGuideURL),
+        (
+            NSLocalizedString(
+                "support.macos_user_guide",
+                comment: "macOS User Guide"
+            ), InitGlobVar.macOSUserGuideURL
+        ),
+        (
+            NSLocalizedString(
+                "support.whats_new",
+                comment: "What's New in macOS"
+            ), InitGlobVar.whatsNewInMacOSURL
+        ),
+        (
+            NSLocalizedString(
+                "support.apple_support",
+                comment: "Apple Support"
+            ), InitGlobVar.AppleSupportURL
+        ),
+        (
+            NSLocalizedString(
+                "support.hackintosh_guide",
+                comment: "Hackintosh Guide"
+            ), InitGlobVar.HackintoshInstallURL
+        ),
+        (
+            NSLocalizedString("support.mac_basics", comment: "Mac Basics"),
+            InitGlobVar.MacBasicsURL
+        ),
+        (
+            NSLocalizedString(
+                "support.mac_user_guide",
+                comment: "Mac User Guide"
+            ), InitGlobVar.MacUserGuideURL
+        ),
     ]
 
     var body: some View {
@@ -29,10 +57,12 @@ struct SupportView: View {
             }
             .padding(.horizontal, 40)
             Spacer()
-            Text(NSLocalizedString("support.credits", comment: "Support credits"))
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
-                .padding(.bottom, 14)
+            Text(
+                NSLocalizedString("support.credits", comment: "Support credits")
+            )
+            .font(.system(size: 12))
+            .foregroundColor(.secondary)
+            .padding(.bottom, 14)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -60,10 +90,12 @@ private struct SupportLinkButton: View {
             .padding(.vertical, 8)
             .background(
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(isHovered
-                        ? Color.accentColor.opacity(0.3)
-//                        : Color(NSColor.controlBackgroundColor))
-                        : Color.primary.opacity(0.05))
+                    .fill(
+                        isHovered
+                            ? Color.accentColor.opacity(0.3)
+                            //                        : Color(NSColor.controlBackgroundColor))
+                            : Color.primary.opacity(0.05)
+                    )
             )
         }
         .buttonStyle(.plain)

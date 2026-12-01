@@ -21,7 +21,9 @@ class HCMacModel {
     func getModelIdentifier() -> String {
         if let fullIdentifier = getSysctlValueByKey(inputKey: "hw.model") {
             let parts = fullIdentifier.components(separatedBy: ":")
-            let modelId = parts.last?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let modelId = parts.last?.trimmingCharacters(
+                in: .whitespacesAndNewlines
+            )
             return modelId?.nilIfEmpty ?? "Unknown"
         }
         print("Warning: Failed to get Model Identifier from hw.model")
@@ -74,8 +76,8 @@ class HCMacModel {
         "iMac21,2": "iMac (24-inch, M1, 2021)",
         "Mac15,4": "iMac (24-inch, M3, 2023)",
         "Mac15,5": "iMac (24-inch, M3, 2023)",
-        "Mac16,2": "iMac (24-inch, M4, 2024)", // two ports
-        "Mac16,3": "iMac (24-inch, M4, 2024)", // four ports
+        "Mac16,2": "iMac (24-inch, M4, 2024)",  // two ports
+        "Mac16,3": "iMac (24-inch, M4, 2024)",  // four ports
 
         // iMac Pros
         "iMacPro1,1": "iMac Pro (2017)",
@@ -200,9 +202,9 @@ class HCMacModel {
         "Mac15,6": "MacBook Pro (14-inch, M3 Pro, Late 2023)",
         "Mac15,10": "MacBook Pro (14-inch, M3 Max, Late 2023)",
         "Mac15,8": "MacBook Pro (14-inch, M3 Max, Late 2023)",
-        "Mac16,1": "MacBook Pro (14-inch, Nov 2024)", // M4
-        "Mac16,6": "MacBook Pro (14-inch, Nov 2024)", // M4 Pro/Max
-        "Mac16,8": "MacBook Pro (14-inch, Nov 2024)", // M4 Pro/Max
+        "Mac16,1": "MacBook Pro (14-inch, Nov 2024)",  // M4
+        "Mac16,6": "MacBook Pro (14-inch, Nov 2024)",  // M4 Pro/Max
+        "Mac16,8": "MacBook Pro (14-inch, Nov 2024)",  // M4 Pro/Max
         "Mac17,2": "MacBook Pro (14-inch, M5, 2025)",
         "Mac17,7": "MacBook Pro (14-inch, M5 Max, 2026)",
         "Mac17,9": "MacBook Pro (14-inch, M5 Pro, 2026)",

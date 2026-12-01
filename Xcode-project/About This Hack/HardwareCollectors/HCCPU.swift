@@ -9,17 +9,25 @@ final class HCCPU: @unchecked Sendable {
     static let shared = HCCPU()
     private init() {}
 
-    private lazy var cpuInfo: (brand: String, coreCount: Int, isAppleSilicon: Bool) = {
-        let brand = getSysctlValueByKey(inputKey: "machdep.cpu.brand_string")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "Unknown CPU"
-        let isAppleSilicon = brand.hasPrefix("Apple")
-        let coreCount = isAppleSilicon ? getAppleSiliconCoreCount() : getCPUCoreCount()
-        return (brand, coreCount, isAppleSilicon)
-    }()
+    private lazy var cpuInfo:
+        (brand: String, coreCount: Int, isAppleSilicon: Bool) = {
+            let brand =
+                getSysctlValueByKey(inputKey: "machdep.cpu.brand_string")?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                ?? "Unknown CPU"
+            let isAppleSilicon = brand.hasPrefix("Apple")
+            let coreCount =
+                isAppleSilicon ? getAppleSiliconCoreCount() : getCPUCoreCount()
+            return (brand, coreCount, isAppleSilicon)
+        }()
 
     func getCPU() -> String {
         // Use cached core count from cpuInfo instead of calling getCPUCoreCount() again
         let cpuCoreCount = cpuInfo.coreCount
-        let modifiedBrand = cpuInfo.brand.replacingOccurrences(of: "(R)", with: "").replacingOccurrences(of: "(TM)", with: "")
+        let modifiedBrand = cpuInfo.brand.replacingOccurrences(
+            of: "(R)",
+            with: ""
+        ).replacingOccurrences(of: "(TM)", with: "")
         let hasValidCoreCount = cpuCoreCount > 0
 
         if cpuInfo.isAppleSilicon, hasValidCoreCount {
@@ -34,7 +42,10 @@ final class HCCPU: @unchecked Sendable {
     }
 
     func getCPUInfo() -> String {
-        getCPUDetails(isAppleSilicon: cpuInfo.isAppleSilicon, coreCount: cpuInfo.coreCount)
+        getCPUDetails(
+            isAppleSilicon: cpuInfo.isAppleSilicon,
+            coreCount: cpuInfo.coreCount
+        )
     }
 
     func getCPUCoreCount() -> Int {
@@ -45,7 +56,9 @@ final class HCCPU: @unchecked Sendable {
         if result == 0, count > 0 {
             return Int(count)
         } else {
-            print("Warning: Failed to get physical CPU count via hw.packages: \(String(cString: strerror(errno)))")
+            print(
+                "Warning: Failed to get physical CPU count via hw.packages: \(String(cString: strerror(errno)))"
+            )
             // Core/thread counts are not socket counts; don't invent an Nx label.
             return 1
         }
@@ -62,10 +75,18 @@ final class HCCPU: @unchecked Sendable {
 
     private func getCPUDetails(isAppleSilicon: Bool, coreCount: Int) -> String {
         if isAppleSilicon {
-            return coreCount > 0 ? String(format: NSLocalizedString("cpu.total_cores", comment: ""), coreCount) : NSLocalizedString("cpu.total_cores_unknown", comment: "")
+            return coreCount > 0
+                ? String(
+                    format: NSLocalizedString("cpu.total_cores", comment: ""),
+                    coreCount
+                ) : NSLocalizedString("cpu.total_cores_unknown", comment: "")
         }
 
-        guard let content = HardwareCollector.shared.getCachedFileContent(InitGlobVar.hwFilePath) else {
+        guard
+            let content = HardwareCollector.shared.getCachedFileContent(
+                InitGlobVar.hwFilePath
+            )
+        else {
             print("Unable to read CPU details from \(InitGlobVar.hwFilePath)")
             return "Unable to read CPU details"
         }

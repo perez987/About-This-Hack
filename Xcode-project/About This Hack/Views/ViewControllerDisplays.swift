@@ -11,7 +11,8 @@ import SwiftUI
 // MARK: - Displays View
 
 struct DisplaysView: View {
-    @State private var displays: [DisplayInfo] = DisplaysViewModel.buildDisplayList()
+    @State private var displays: [DisplayInfo] =
+        DisplaysViewModel.buildDisplayList()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -21,7 +22,12 @@ struct DisplaysView: View {
             // Divider()
             HStack {
                 Spacer()
-                Button(NSLocalizedString("displays.preferences", comment: "Display Preferences button")) {
+                Button(
+                    NSLocalizedString(
+                        "displays.preferences",
+                        comment: "Display Preferences button"
+                    )
+                ) {
                     openDisplayPreferences()
                 }
                 Spacer()
@@ -35,7 +41,11 @@ struct DisplaysView: View {
         }
         // Re-fetch display list whenever the screen configuration changes (e.g.
         // AirPlay or Sidecar connects / disconnects while the tab is already open).
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
+        .onReceive(
+            NotificationCenter.default.publisher(
+                for: NSApplication.didChangeScreenParametersNotification
+            )
+        ) { _ in
             Task {
                 displays = await DisplaysViewModel.refreshDisplayList()
             }
@@ -47,12 +57,16 @@ struct DisplaysView: View {
     @ViewBuilder
     private var displayRow: some View {
         if displays.isEmpty {
-            Text(NSLocalizedString("displays.none", comment: "No displays found"))
-                .foregroundColor(.secondary)
+            Text(
+                NSLocalizedString("displays.none", comment: "No displays found")
+            )
+            .foregroundColor(.secondary)
         } else {
             GeometryReader { geometry in
                 if displays.count >= 2 {
-                    HorizontalScrollViewRepresentable(minWidth: geometry.size.width) {
+                    HorizontalScrollViewRepresentable(
+                        minWidth: geometry.size.width
+                    ) {
                         HStack(alignment: .top, spacing: 32) {
                             ForEach(displays) { info in
                                 DisplayCard(info: info)
@@ -60,7 +74,10 @@ struct DisplaysView: View {
                         }
                         .padding(.horizontal, 24)
                         .padding(.bottom, 38)
-                        .frame(minWidth: geometry.size.width, alignment: .center)
+                        .frame(
+                            minWidth: geometry.size.width,
+                            alignment: .center
+                        )
                     }
                 } else {
                     ScrollView(.horizontal) {
@@ -71,7 +88,10 @@ struct DisplaysView: View {
                         }
                         .padding(.horizontal, 24)
                         .padding(.bottom, 38)
-                        .frame(minWidth: geometry.size.width, alignment: .center)
+                        .frame(
+                            minWidth: geometry.size.width,
+                            alignment: .center
+                        )
                     }
                     .scrollIndicators(.hidden)
                 }
@@ -81,7 +101,9 @@ struct DisplaysView: View {
     }
 
     private func openDisplayPreferences() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.displays") {
+        if let url = URL(
+            string: "x-apple.systempreferences:com.apple.preference.displays"
+        ) {
             NSWorkspace.shared.open(url)
         }
     }
@@ -89,7 +111,9 @@ struct DisplaysView: View {
 
 // MARK: - Horizontal Scroll View (NSScrollView wrapper for always-visible scrollbar)
 
-private struct HorizontalScrollViewRepresentable<Content: View>: NSViewRepresentable {
+private struct HorizontalScrollViewRepresentable<Content: View>:
+    NSViewRepresentable
+{
     let minWidth: CGFloat
     @ViewBuilder let content: () -> Content
 
@@ -99,8 +123,8 @@ private struct HorizontalScrollViewRepresentable<Content: View>: NSViewRepresent
         scrollView.hasVerticalScroller = false
         scrollView.autohidesScrollers = false
         scrollView.scrollerStyle = .legacy
-        scrollView.drawsBackground = false // Glass effect
-        scrollView.borderType = .noBorder // Glass effect
+        scrollView.drawsBackground = false  // Glass effect
+        scrollView.borderType = .noBorder  // Glass effect
 
         let hostingView = NSHostingView(rootView: AnyView(content()))
         hostingView.translatesAutoresizingMaskIntoConstraints = false
@@ -108,7 +132,9 @@ private struct HorizontalScrollViewRepresentable<Content: View>: NSViewRepresent
         scrollView.documentView = hostingView
 
         NSLayoutConstraint.activate([
-            hostingView.heightAnchor.constraint(equalTo: scrollView.contentView.heightAnchor),
+            hostingView.heightAnchor.constraint(
+                equalTo: scrollView.contentView.heightAnchor
+            )
         ])
 
         return scrollView
@@ -216,19 +242,20 @@ enum DisplaysViewModel {
         guard count > 0 else { return [] }
         var result: [DisplayInfo] = []
 
-        for i in 0 ..< count {
+        for i in 0..<count {
             // Prefer system_profiler data; fall back to NSScreen for displays that
             // appear in NSScreen but were not reported by system_profiler (e.g., when
             // the AirPlay/Sidecar section uses shallower indentation than expected and
             // the parser couldn't pick it up, or on future macOS versions that change
             // the output format).
-            let rawName: String = if collector.displayNames.indices.contains(i) {
-                collector.displayNames[i]
-            } else if screens.indices.contains(i) {
-                screens[i].localizedName
-            } else {
-                "Display \(i + 1)"
-            }
+            let rawName: String =
+                if collector.displayNames.indices.contains(i) {
+                    collector.displayNames[i]
+                } else if screens.indices.contains(i) {
+                    screens[i].localizedName
+                } else {
+                    "Display \(i + 1)"
+                }
 
             let rawRes: String
             if collector.displayRes.indices.contains(i) {
@@ -250,13 +277,19 @@ enum DisplaysViewModel {
                 rawRefreshRate = ""
             }
 
-            let connectionToken = collector.displayConnections.indices.contains(i)
+            let connectionToken =
+                collector.displayConnections.indices.contains(i)
                 ? collector.displayConnections[i]
                 : ""
 
             let trimName = trimDisplayName(rawName)
             let trimRes = removeParentheses(rawRes)
-            let image = displayImage(for: trimName, rawName: rawName, index: i, hasBuiltIn: collector.hasBuiltInDisplay)
+            let image = displayImage(
+                for: trimName,
+                rawName: rawName,
+                index: i,
+                hasBuiltIn: collector.hasBuiltInDisplay
+            )
 
             let display = DisplayInfo(
                 name: trimName,
@@ -288,10 +321,15 @@ extension DisplaysViewModel {
         let cleanName = removeParentheses(name)
 
         // Removed .anchored to search for a word in any part of the string
-        if let range = cleanName.range(of: "display", options: [.caseInsensitive]) {
+        if let range = cleanName.range(
+            of: "display",
+            options: [.caseInsensitive]
+        ) {
             // A substring from the beginning to the end of the word "display" inclusive
             let substring = cleanName[..<range.upperBound]
-            return String(substring).trimmingCharacters(in: .whitespacesAndNewlines)
+            return String(substring).trimmingCharacters(
+                in: .whitespacesAndNewlines
+            )
         }
         return cleanName
     }
@@ -300,23 +338,50 @@ extension DisplaysViewModel {
     private static func localizedConnection(_ token: String) -> String {
         switch token {
         case "builtin":
-            NSLocalizedString("displays.connection.builtin", comment: "Built-in display connection")
+            NSLocalizedString(
+                "displays.connection.builtin",
+                comment: "Built-in display connection"
+            )
         case "hdmi":
-            NSLocalizedString("displays.connection.hdmi", comment: "HDMI connection")
+            NSLocalizedString(
+                "displays.connection.hdmi",
+                comment: "HDMI connection"
+            )
         case "displayport":
-            NSLocalizedString("displays.connection.displayport", comment: "DisplayPort connection")
+            NSLocalizedString(
+                "displays.connection.displayport",
+                comment: "DisplayPort connection"
+            )
         case "dvi":
-            NSLocalizedString("displays.connection.dvi", comment: "DVI connection")
+            NSLocalizedString(
+                "displays.connection.dvi",
+                comment: "DVI connection"
+            )
         case "vga":
-            NSLocalizedString("displays.connection.vga", comment: "VGA connection")
+            NSLocalizedString(
+                "displays.connection.vga",
+                comment: "VGA connection"
+            )
         case "svideo":
-            NSLocalizedString("displays.connection.svideo", comment: "S-Video connection")
+            NSLocalizedString(
+                "displays.connection.svideo",
+                comment: "S-Video connection"
+            )
         case "thunderbolt":
-            NSLocalizedString("displays.connection.thunderbolt", comment: "Thunderbolt connection")
+            NSLocalizedString(
+                "displays.connection.thunderbolt",
+                comment: "Thunderbolt connection"
+            )
         case "airplay":
-            NSLocalizedString("displays.connection.airplay", comment: "AirPlay connection")
+            NSLocalizedString(
+                "displays.connection.airplay",
+                comment: "AirPlay connection"
+            )
         case "sidecar":
-            NSLocalizedString("displays.connection.sidecar", comment: "Sidecar connection")
+            NSLocalizedString(
+                "displays.connection.sidecar",
+                comment: "Sidecar connection"
+            )
         default:
             ""
         }
@@ -325,20 +390,32 @@ extension DisplaysViewModel {
     private static func removeParentheses(_ text: String) -> String {
         // Regular expressions in ReplacingOccurrences are recompiled for each call.
         // For a couple of screens this is not critical, but for optimization it is better to clear the spaces at the end.
-        text.replacingOccurrences(of: "\\([^)]+\\)", with: "", options: .regularExpression)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        text.replacingOccurrences(
+            of: "\\([^)]+\\)",
+            with: "",
+            options: .regularExpression
+        )
+        .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private static func displayImage(for name: String, rawName: String, index: Int, hasBuiltIn: Bool) -> NSImage {
+    private static func displayImage(
+        for name: String,
+        rawName: String,
+        index: Int,
+        hasBuiltIn: Bool
+    ) -> NSImage {
         let lowerName = name.lowercased()
         let lowerRawName = rawName.lowercased()
 
         // System icon in case the asset is not found in the bundle
-        let fallbackImage = NSImage(systemSymbolName: "display", accessibilityDescription: nil) ?? NSImage()
+        let fallbackImage =
+            NSImage(systemSymbolName: "display", accessibilityDescription: nil)
+            ?? NSImage()
 
         // The first display is built-in: iMac or MacBook
         if index == 0 && hasBuiltIn {
-            let imageName = lowerName.contains("imac")
+            let imageName =
+                lowerName.contains("imac")
                 ? genericImacImageNameForCurrentOS()
                 : genericMacBookImageNameForCurrentOS()
 
@@ -356,7 +433,8 @@ extension DisplaysViewModel {
             return NSImage(named: "iPad") ?? fallbackImage
         }
 
-        return NSImage(named: genericLCDImageNameForCurrentOS()) ?? fallbackImage
+        return NSImage(named: genericLCDImageNameForCurrentOS())
+            ?? fallbackImage
     }
 
     // MARK: - OS Version Mapping
@@ -364,68 +442,68 @@ extension DisplaysViewModel {
     // Commented out since it enlarges the app build too much
 
     private static func genericImacImageNameForCurrentOS() -> String {
-//        switch HCVersion.shared.osVersion {
-//        case .bigSur:
-//            return "genericImacBigSur"
-//        case .monterey:
-//            return "genericImacMonterey"
-//        case .ventura:
-//            return "genericImacVentura"
-//        case .sonoma:
-//            return "genericImacSonoma"
-//        case .sequoia:
-//            return "genericImacSequoia"
-//        case .tahoe:
-//            return "genericImacTahoe"
-//        case .goldengate:
-//            return "genericImacGoldenGate"
-//        case .unknown:
-//            return "genericImac"
-//        }
+        //        switch HCVersion.shared.osVersion {
+        //        case .bigSur:
+        //            return "genericImacBigSur"
+        //        case .monterey:
+        //            return "genericImacMonterey"
+        //        case .ventura:
+        //            return "genericImacVentura"
+        //        case .sonoma:
+        //            return "genericImacSonoma"
+        //        case .sequoia:
+        //            return "genericImacSequoia"
+        //        case .tahoe:
+        //            return "genericImacTahoe"
+        //        case .goldengate:
+        //            return "genericImacGoldenGate"
+        //        case .unknown:
+        //            return "genericImac"
+        //        }
         "genericImac"
     }
 
     private static func genericLCDImageNameForCurrentOS() -> String {
-//        switch HCVersion.shared.osVersion {
-//        case .bigSur:
-//            return "genericLCDBigSur"
-//        case .monterey:
-//            return "genericLCDMonterey"
-//        case .ventura:
-//            return "genericLCDVentura"
-//        case .sonoma:
-//            return "genericLCDSonoma"
-//        case .sequoia:
-//            return "genericLCDSequoia"
-//        case .tahoe:
-//            return "genericLCDTahoe"
-//        case .goldengate:
-//            return "genericLCDGoldenGate"
-//        case .unknown:
-//            return "genericLCD"
-//        }
+        //        switch HCVersion.shared.osVersion {
+        //        case .bigSur:
+        //            return "genericLCDBigSur"
+        //        case .monterey:
+        //            return "genericLCDMonterey"
+        //        case .ventura:
+        //            return "genericLCDVentura"
+        //        case .sonoma:
+        //            return "genericLCDSonoma"
+        //        case .sequoia:
+        //            return "genericLCDSequoia"
+        //        case .tahoe:
+        //            return "genericLCDTahoe"
+        //        case .goldengate:
+        //            return "genericLCDGoldenGate"
+        //        case .unknown:
+        //            return "genericLCD"
+        //        }
         "genericLCD"
     }
 
     private static func genericMacBookImageNameForCurrentOS() -> String {
-//        switch HCVersion.shared.osVersion {
-//        case .bigSur:
-//            return "genericMacBookBigSur"
-//        case .monterey:
-//            return "genericMacBookMonterey"
-//        case .ventura:
-//            return "genericMacBookVentura"
-//        case .sonoma:
-//            return "genericMacBookSonoma"
-//        case .sequoia:
-//            return "genericMacBookSequoia"
-//        case .tahoe:
-//            return "genericMacBookTahoe"
-//        case .goldengate:
-//            return "genericMacBookGoldenGate"
-//        case .unknown:
-//            return "genericMacBook"
-//        }
+        //        switch HCVersion.shared.osVersion {
+        //        case .bigSur:
+        //            return "genericMacBookBigSur"
+        //        case .monterey:
+        //            return "genericMacBookMonterey"
+        //        case .ventura:
+        //            return "genericMacBookVentura"
+        //        case .sonoma:
+        //            return "genericMacBookSonoma"
+        //        case .sequoia:
+        //            return "genericMacBookSequoia"
+        //        case .tahoe:
+        //            return "genericMacBookTahoe"
+        //        case .goldengate:
+        //            return "genericMacBookGoldenGate"
+        //        case .unknown:
+        //            return "genericMacBook"
+        //        }
         "genericMacBook"
     }
 }

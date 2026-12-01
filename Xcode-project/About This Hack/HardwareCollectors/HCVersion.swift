@@ -32,9 +32,11 @@ class HCVersion {
         let osVersion = ProcessInfo.processInfo.operatingSystemVersion
         var versionString = ""
         if osVersion.patchVersion == 0 {
-            versionString = "\(osVersion.majorVersion).\(osVersion.minorVersion)"
+            versionString =
+                "\(osVersion.majorVersion).\(osVersion.minorVersion)"
         } else {
-            versionString = "\(osVersion.majorVersion).\(osVersion.minorVersion).\(osVersion.patchVersion)"
+            versionString =
+                "\(osVersion.majorVersion).\(osVersion.minorVersion).\(osVersion.patchVersion)"
         }
         return versionString
     }
@@ -52,7 +54,8 @@ class HCVersion {
         case "13": osVersion = .ventura
         case "12": osVersion = .monterey
         case "11": osVersion = .bigSur
-        case "10": osVersion = osNumber.prefix(5) == "10.16" ? .bigSur : .unknown
+        case "10":
+            osVersion = osNumber.prefix(5) == "10.16" ? .bigSur : .unknown
         default: osVersion = .unknown
         }
     }
@@ -100,7 +103,8 @@ class HCVersion {
         if sipStatus == "Enabled" {
             sipValue = "System Integrity Protection: \(sipStatus) (0x00000000)"
         } else {
-            sipValue = "System Integrity Protection: \(sipStatus) (0x\(String(format: "%08x", csrConfig)))"
+            sipValue =
+                "System Integrity Protection: \(sipStatus) (0x\(String(format: "%08x", csrConfig)))"
         }
         return sipValue
     }
@@ -108,7 +112,8 @@ class HCVersion {
     private func csrActiveConfig() -> UInt32 {
         // libSystem.dylib is always loaded in every macOS process, so RTLD_DEFAULT
         // reliably resolves csr_get_active_config without needing an explicit dlopen.
-        typealias CSRGetActiveConfig = @convention(c) (UnsafeMutablePointer<UInt32>) -> Int32
+        typealias CSRGetActiveConfig =
+            @convention(c) (UnsafeMutablePointer<UInt32>) -> Int32
         guard let symbol = dlsym(RTLD_DEFAULT, "csr_get_active_config") else {
             return 0
         }
@@ -132,13 +137,27 @@ class HCVersion {
     }
 
     private func getOCLPInfo() -> String {
-        guard let xmlString = HardwareCollector.shared.getCachedFileContent(InitGlobVar.oclpXmlFilePath) else {
+        guard
+            let xmlString = HardwareCollector.shared.getCachedFileContent(
+                InitGlobVar.oclpXmlFilePath
+            )
+        else {
             return ""
         }
 
-        let version = xmlString.captureGroup(for: "<key>OpenCore Legacy Patcher</key>\\s*<string>([^<]+)</string>") ?? ""
-        let commit = xmlString.captureGroup(for: "<key>Commit URL</key>\\s*<string>[^/]+/([^<]+)</string>")?.split(separator: "/").last?.prefix(7) ?? ""
-        let date = xmlString.captureGroup(for: "<key>Time Patched</key>\\s*<string>([^<]+)</string>")?.replacingOccurrences(of: "@", with: "") ?? ""
+        let version =
+            xmlString.captureGroup(
+                for:
+                    "<key>OpenCore Legacy Patcher</key>\\s*<string>([^<]+)</string>"
+            ) ?? ""
+        let commit =
+            xmlString.captureGroup(
+                for: "<key>Commit URL</key>\\s*<string>[^/]+/([^<]+)</string>"
+            )?.split(separator: "/").last?.prefix(7) ?? ""
+        let date =
+            xmlString.captureGroup(
+                for: "<key>Time Patched</key>\\s*<string>([^<]+)</string>"
+            )?.replacingOccurrences(of: "@", with: "") ?? ""
 
         if !version.isEmpty {
             return "OCLP \(version) (\(commit)) (\(date))"
@@ -151,8 +170,11 @@ class HCVersion {
 extension String {
     func captureGroup(for pattern: String) -> String? {
         guard let regex = try? NSRegularExpression(pattern: pattern),
-              let match = regex.firstMatch(in: self, range: NSRange(startIndex..., in: self)),
-              let range = Range(match.range(at: 1), in: self)
+            let match = regex.firstMatch(
+                in: self,
+                range: NSRange(startIndex..., in: self)
+            ),
+            let range = Range(match.range(at: 1), in: self)
         else {
             return nil
         }

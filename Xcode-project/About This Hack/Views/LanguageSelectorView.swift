@@ -44,7 +44,8 @@ struct LanguageSelectorView: View {
     init(onDismiss: @escaping () -> Void) {
         self.onDismiss = onDismiss
         // Load current language preference from UserDefaults
-        let currentLang = UserDefaults.standard.stringArray(forKey: "AppleLanguages")?
+        let currentLang =
+            UserDefaults.standard.stringArray(forKey: "AppleLanguages")?
             .first?.components(separatedBy: "-").first
             ?? Locale.current.language.languageCode?.identifier
             ?? "en"
@@ -54,9 +55,14 @@ struct LanguageSelectorView: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Text(NSLocalizedString("Language selector title", comment: "Language selector title"))
-                .font(.title2)
-                .padding(.top)
+            Text(
+                NSLocalizedString(
+                    "Language selector title",
+                    comment: "Language selector title"
+                )
+            )
+            .font(.title2)
+            .padding(.top)
 
             // Replaced List with ScrollView + ForEach for functional bindings
             ScrollView {
@@ -78,7 +84,10 @@ struct LanguageSelectorView: View {
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(selectedLanguage == language.code ? Color.accentColor.opacity(0.03) : Color.clear)
+                        .background(
+                            selectedLanguage == language.code
+                                ? Color.accentColor.opacity(0.03) : Color.clear
+                        )
                         .contentShape(Rectangle())
                         .onTapGesture {
                             selectedLanguage = language.code
@@ -106,20 +115,28 @@ struct LanguageSelectorView: View {
                 .keyboardShortcut(.defaultAction)
             }
             Spacer()
-//            .padding(.bottom)
+            //            .padding(.bottom)
         }
         .padding()
         .frame(width: 240, height: 320)
         .background(.ultraThinMaterial, ignoresSafeAreaEdges: .all)
         .alert(
-            NSLocalizedString("Language changed alert title", comment: "Language changed alert title"),
+            NSLocalizedString(
+                "Language changed alert title",
+                comment: "Language changed alert title"
+            ),
             isPresented: $showRestartAlert
         ) {
             Button(NSLocalizedString("OK", comment: "OK button")) {
                 onDismiss()
             }
         } message: {
-            Text(NSLocalizedString("Language changed message", comment: "Language changed message"))
+            Text(
+                NSLocalizedString(
+                    "Language changed message",
+                    comment: "Language changed message"
+                )
+            )
         }
     }
 

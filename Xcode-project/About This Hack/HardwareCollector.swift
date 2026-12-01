@@ -274,7 +274,9 @@ class HardwareCollector {
         text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
-    private func displayFieldValue(_ label: String, from lines: [String]) -> String {
+    private func displayFieldValue(_ label: String, from lines: [String])
+        -> String
+    {
         for line in lines {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if let range = trimmed.range(of: label) {
@@ -285,7 +287,9 @@ class HardwareCollector {
         return ""
     }
 
-    private func displayConnectionHint(name: String, from lines: [String]) -> String {
+    private func displayConnectionHint(name: String, from lines: [String])
+        -> String
+    {
         let block = lines.joined(separator: "\n").lowercased()
         let lowerName = name.lowercased()
 
@@ -297,11 +301,14 @@ class HardwareCollector {
         if lowerName.contains("sidecar") || block.contains("sidecar") {
             return "sidecar"
         }
-        if lowerName.contains("airplay") || block.contains("connection type: airplay") {
+        if lowerName.contains("airplay")
+            || block.contains("connection type: airplay")
+        {
             return "airplay"
         }
 
-        let reported = displayFieldValue("Connection Type:", from: lines).lowercased()
+        let reported = displayFieldValue("Connection Type:", from: lines)
+            .lowercased()
         if reported.contains("displayport") { return "displayport" }
         if reported.contains("hdmi") { return "hdmi" }
         if reported.contains("dvi") { return "dvi" }
@@ -316,11 +323,13 @@ class HardwareCollector {
     /// so this simply returns an empty array.
     private func framebufferDisplays() -> [FramebufferDisplay] {
         var iterator: io_iterator_t = 0
-        guard IOServiceGetMatchingServices(
-            kIOMainPortDefault,
-            IOServiceMatching("IOFramebuffer"),
-            &iterator
-        ) == KERN_SUCCESS else {
+        guard
+            IOServiceGetMatchingServices(
+                kIOMainPortDefault,
+                IOServiceMatching("IOFramebuffer"),
+                &iterator
+            ) == KERN_SUCCESS
+        else {
             return []
         }
         defer { IOObjectRelease(iterator) }
@@ -333,13 +342,15 @@ class HardwareCollector {
 
             // The EDID lives in the AppleDisplay below display0; ports with no
             // monitor attached have no such child and are skipped.
-            guard let edid = IORegistryEntrySearchCFProperty(
-                framebuffer,
-                kIOServicePlane,
-                "IODisplayEDID" as CFString,
-                kCFAllocatorDefault,
-                IOOptionBits(kIORegistryIterateRecursively)
-            ) as? Data, edid.count >= 128 else {
+            guard
+                let edid = IORegistryEntrySearchCFProperty(
+                    framebuffer,
+                    kIOServicePlane,
+                    "IODisplayEDID" as CFString,
+                    kCFAllocatorDefault,
+                    IOOptionBits(kIORegistryIterateRecursively)
+                ) as? Data, edid.count >= 128
+            else {
                 continue
             }
 
@@ -350,7 +361,8 @@ class HardwareCollector {
                 0
             )?.takeRetainedValue()
 
-            let connection = connectionFromConnectorType(registryInteger(connectorValue))
+            let connection =
+                connectionFromConnectorType(registryInteger(connectorValue))
                 ?? connectionFromEDID(edid)
                 ?? ""
 
@@ -411,9 +423,9 @@ class HardwareCollector {
         let bytes = [UInt8](edid)
         for offset in [54, 72, 90, 108] where offset + 18 <= bytes.count {
             guard bytes[offset] == 0, bytes[offset + 1] == 0,
-                  bytes[offset + 2] == 0, bytes[offset + 3] == tag
+                bytes[offset + 2] == 0, bytes[offset + 3] == tag
             else { continue }
-            let text = bytes[(offset + 5) ..< (offset + 18)]
+            let text = bytes[(offset + 5)..<(offset + 18)]
                 .prefix { $0 != 0x0A && $0 != 0x00 }
             return String(decoding: text, as: UTF8.self)
                 .trimmingCharacters(in: .whitespaces)

@@ -49,9 +49,14 @@ struct NetworkView: View {
                 if info.hasData {
                     specsSection(info)
                 } else {
-                    Text(NSLocalizedString("network.none", comment: "No active network connection"))
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
+                    Text(
+                        NSLocalizedString(
+                            "network.none",
+                            comment: "No active network connection"
+                        )
+                    )
+                    .font(.system(size: 13))
+                    .foregroundColor(.secondary)
                 }
             }
             Spacer()
@@ -76,8 +81,8 @@ struct NetworkView: View {
             row("network.spec.media", info.media)
             row("network.spec.ipv4", info.ipv4)
             row("network.spec.router", info.router)
-//            row("network.spec.dns", info.dns)
-//            row("network.spec.ipv6", info.ipv6)
+            //            row("network.spec.dns", info.dns)
+            //            row("network.spec.ipv6", info.ipv6)
             if !info.macAddress.isEmpty {
                 MACAddressRow(value: info.macAddress)
             }
@@ -87,7 +92,10 @@ struct NetworkView: View {
     @ViewBuilder
     private func row(_ key: String, _ value: String) -> some View {
         if !value.isEmpty {
-            NetworkSpecRow(label: NSLocalizedString(key, comment: ""), value: value)
+            NetworkSpecRow(
+                label: NSLocalizedString(key, comment: ""),
+                value: value
+            )
         }
     }
 }
@@ -128,11 +136,16 @@ private struct MACAddressRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(NSLocalizedString("network.spec.mac", comment: "MAC address label"))
-                .font(.system(size: 13))
-                .foregroundColor(.secondary)
-                .frame(width: labelWidth, alignment: .trailing)
-                .padding(.trailing, 8)
+            Text(
+                NSLocalizedString(
+                    "network.spec.mac",
+                    comment: "MAC address label"
+                )
+            )
+            .font(.system(size: 13))
+            .foregroundColor(.secondary)
+            .frame(width: labelWidth, alignment: .trailing)
+            .padding(.trailing, 8)
 
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 if isHidden {

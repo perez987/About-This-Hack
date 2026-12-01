@@ -242,12 +242,12 @@
 			isa = PBXGroup;
 			children = (
 				D903343A2F7F00AE000528E8 /* HCAudio.swift */,
-				HCNETWORK00000000000002 /* HCNetwork.swift */,
 				DC6870592A6473F000CAD908 /* HCBootloader.swift */,
 				DC68704B2A6341E700CAD908 /* HCCPU.swift */,
 				DC68705B2A6474B600CAD908 /* HCDisplay.swift */,
 				DC6870552A6473AE00CAD908 /* HCGPU.swift */,
 				DC6870492A633DDD00CAD908 /* HCMacModel.swift */,
+				HCNETWORK00000000000002 /* HCNetwork.swift */,
 				DC68704D2A63453900CAD908 /* HCRAM.swift */,
 				DC6870572A6473E400CAD908 /* HCSerialNumber.swift */,
 				DC68704F2A640A9F00CAD908 /* HCStartupDisk.swift */,

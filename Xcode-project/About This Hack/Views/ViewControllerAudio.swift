@@ -27,9 +27,14 @@ struct AudioView: View {
                 if viewModel.hasData {
                     specsSection
                 } else {
-                    Text(NSLocalizedString("audio.none", comment: "No audio codec info"))
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
+                    Text(
+                        NSLocalizedString(
+                            "audio.none",
+                            comment: "No audio codec info"
+                        )
+                    )
+                    .font(.system(size: 13))
+                    .foregroundColor(.secondary)
                 }
             }
             Spacer()
@@ -43,26 +48,49 @@ struct AudioView: View {
         VStack(alignment: .leading, spacing: 7) {
             if !viewModel.driver.isEmpty {
                 AudioSpecRow(
-                    label: (viewModel.driver == "USB" || viewModel.driver == "HDMI" || viewModel.driver == "DisplayPort")
-                        ? NSLocalizedString("audio.spec.transport", comment: "Transport label")
-                        : NSLocalizedString("audio.spec.driver", comment: "Driver label"),
+                    label: (viewModel.driver == "USB"
+                        || viewModel.driver == "HDMI"
+                        || viewModel.driver == "DisplayPort")
+                        ? NSLocalizedString(
+                            "audio.spec.transport",
+                            comment: "Transport label"
+                        )
+                        : NSLocalizedString(
+                            "audio.spec.driver",
+                            comment: "Driver label"
+                        ),
                     value: viewModel.driver
                 )
             }
             if !viewModel.codecName.isEmpty {
                 AudioSpecRow(
-                    label: (viewModel.driver == "USB" || viewModel.driver == "HDMI" || viewModel.driver == "DisplayPort")
-                        ? NSLocalizedString("audio.spec.product", comment: "Product label")
-                        : NSLocalizedString("audio.spec.codec", comment: "Codec label"),
+                    label: (viewModel.driver == "USB"
+                        || viewModel.driver == "HDMI"
+                        || viewModel.driver == "DisplayPort")
+                        ? NSLocalizedString(
+                            "audio.spec.product",
+                            comment: "Product label"
+                        )
+                        : NSLocalizedString(
+                            "audio.spec.codec",
+                            comment: "Codec label"
+                        ),
                     value: viewModel.codecName,
                     tooltip: viewModel.codecTooltip
                 )
             }
             if !viewModel.vendorName.isEmpty {
                 AudioSpecRow(
-                    label: (viewModel.driver == "HDMI" || viewModel.driver == "DisplayPort")
-                        ? NSLocalizedString("audio.spec.graphics_card", comment: "Graphics card label")
-                        : NSLocalizedString("audio.spec.vendor", comment: "Vendor label"),
+                    label: (viewModel.driver == "HDMI"
+                        || viewModel.driver == "DisplayPort")
+                        ? NSLocalizedString(
+                            "audio.spec.graphics_card",
+                            comment: "Graphics card label"
+                        )
+                        : NSLocalizedString(
+                            "audio.spec.vendor",
+                            comment: "Vendor label"
+                        ),
                     value: viewModel.vendorName,
                     tooltip: viewModel.vendorTooltip
                 )
@@ -70,15 +98,24 @@ struct AudioView: View {
             if !viewModel.deviceName.isEmpty {
                 AudioSpecRow(
                     label: viewModel.driver == "eqMac"
-                        ? NSLocalizedString("audio.spec.product", comment: "Product label")
-                        : NSLocalizedString("audio.spec.device_id", comment: "Device ID label"),
+                        ? NSLocalizedString(
+                            "audio.spec.product",
+                            comment: "Product label"
+                        )
+                        : NSLocalizedString(
+                            "audio.spec.device_id",
+                            comment: "Device ID label"
+                        ),
                     value: viewModel.deviceName,
                     tooltip: viewModel.deviceTooltip
                 )
             }
             if !viewModel.layoutId.isEmpty {
                 AudioSpecRow(
-                    label: NSLocalizedString("audio.spec.layout_id", comment: "Layout ID label"),
+                    label: NSLocalizedString(
+                        "audio.spec.layout_id",
+                        comment: "Layout ID label"
+                    ),
                     value: viewModel.layoutId
                 )
             }
@@ -108,7 +145,7 @@ private struct AudioSpecRow: View {
                 .help(tooltip)
         }
         .padding(.trailing, 50)
-//        .border(.mint) // test
+        //        .border(.mint) // test
     }
 }
 
@@ -132,7 +169,9 @@ struct AudioViewModel {
         deviceName = info.deviceName
         layoutId = info.layoutId
         driver = info.driver
-        hasData = !info.vendorName.isEmpty || !info.codecName.isEmpty || !info.layoutId.isEmpty || !info.deviceName.isEmpty
+        hasData =
+            !info.vendorName.isEmpty || !info.codecName.isEmpty
+            || !info.layoutId.isEmpty || !info.deviceName.isEmpty
         codecTooltip = info.codecHex
         vendorTooltip = info.vendorHex
         deviceTooltip = info.deviceHex

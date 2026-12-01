@@ -31,9 +31,15 @@ final class HCDisplay: @unchecked Sendable {
         _displayInfo = nil
     }
 
-    private func computeDisplayInfo() -> (mainDisplay: String, allDisplays: String) {
+    private func computeDisplayInfo() -> (
+        mainDisplay: String, allDisplays: String
+    ) {
         // Use cached data from HardwareCollector instead of file I/O
-        guard let content = HardwareCollector.shared.getCachedFileContent(InitGlobVar.scrFilePath) else {
+        guard
+            let content = HardwareCollector.shared.getCachedFileContent(
+                InitGlobVar.scrFilePath
+            )
+        else {
             print("No display data available from HardwareCollector")
             return ("Unknown Display", "No display information available")
         }
@@ -55,20 +61,25 @@ final class HCDisplay: @unchecked Sendable {
             if trimmed == "Displays:" {
                 // Record the indentation of this "Displays:" line so we know where
                 // the block ends, regardless of how deeply it is nested.
-                let displaysIndent = line.prefix(while: { $0 == " " || $0 == "\t" }).count
+                let displaysIndent = line.prefix(while: {
+                    $0 == " " || $0 == "\t"
+                }).count
                 i += 1
 
                 var sectionLines: [String] = []
                 while i < lines.count {
                     let inner = lines[i]
-                    let innerTrimmed = inner.trimmingCharacters(in: .whitespaces)
+                    let innerTrimmed = inner.trimmingCharacters(
+                        in: .whitespaces
+                    )
 
                     if innerTrimmed.isEmpty {
                         i += 1
                         continue
                     }
 
-                    let indent = inner.prefix(while: { $0 == " " || $0 == "\t" }).count
+                    let indent = inner.prefix(while: { $0 == " " || $0 == "\t" }
+                    ).count
                     if indent <= displaysIndent {
                         break
                     }
@@ -91,7 +102,9 @@ final class HCDisplay: @unchecked Sendable {
         }
 
         guard !firstDisplayLines.isEmpty else {
-            print("Displays section not found in cached data, it will be retrieved later")
+            print(
+                "Displays section not found in cached data, it will be retrieved later"
+            )
             return ("Unknown Display", "No display information available")
         }
 
@@ -114,11 +127,17 @@ final class HCDisplay: @unchecked Sendable {
     }
 
     private func extractDimensions(from fieldValue: String) -> String {
-        var value = fieldValue
+        var value =
+            fieldValue
             .components(separatedBy: "(").first?
             .trimmingCharacters(in: .whitespaces) ?? ""
-        if let atRange = value.range(of: #"\s*@\s*[\d.]+ ?Hz"#, options: .regularExpression) {
-            value = String(value[..<atRange.lowerBound]).trimmingCharacters(in: .whitespaces)
+        if let atRange = value.range(
+            of: #"\s*@\s*[\d.]+ ?Hz"#,
+            options: .regularExpression
+        ) {
+            value = String(value[..<atRange.lowerBound]).trimmingCharacters(
+                in: .whitespaces
+            )
         }
         return value
     }
@@ -127,35 +146,51 @@ final class HCDisplay: @unchecked Sendable {
         var displayName = "Unknown Display"
         var resolution = "Unknown Resolution"
 
-        guard let firstDisplayIndex = lines.firstIndex(where: { line in
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            return trimmed.hasSuffix(":") && !trimmed.contains(": ")
-        }) else {
+        guard
+            let firstDisplayIndex = lines.firstIndex(where: { line in
+                let trimmed = line.trimmingCharacters(in: .whitespaces)
+                return trimmed.hasSuffix(":") && !trimmed.contains(": ")
+            })
+        else {
             return "\(displayName) (\(resolution))"
         }
 
-        displayName = String(lines[firstDisplayIndex].trimmingCharacters(in: .whitespaces).dropLast())
+        displayName = String(
+            lines[firstDisplayIndex].trimmingCharacters(in: .whitespaces)
+                .dropLast()
+        )
 
-        for i in (firstDisplayIndex + 1) ..< lines.count {
+        for i in (firstDisplayIndex + 1)..<lines.count {
             let trimmed = lines[i].trimmingCharacters(in: .whitespaces)
             if trimmed.hasSuffix(":"), !trimmed.contains("Resolution:") {
                 break
             }
-            if trimmed.contains("Resolution:"), let resRange = trimmed.range(of: "Resolution:") {
-                let resValue = extractDimensions(from: String(trimmed[resRange.upperBound...]))
+            if trimmed.contains("Resolution:"),
+                let resRange = trimmed.range(of: "Resolution:")
+            {
+                let resValue = extractDimensions(
+                    from: String(trimmed[resRange.upperBound...])
+                )
                 var scaledResolution: String?
-                let maxResolutionLookAhead = 6 // The "UI Looks like:" field is expected within 6 lines after "Resolution:" in the same display block.
-                for lookAheadIndex in (i + 1) ..< min(i + maxResolutionLookAhead, lines.count) {
-                    let nextTrimmed = lines[lookAheadIndex].trimmingCharacters(in: .whitespaces)
-                    if nextTrimmed.contains("Resolution:") || nextTrimmed.hasSuffix(":"),
-                       !nextTrimmed.contains("UI Looks like:")
+                let maxResolutionLookAhead = 6  // The "UI Looks like:" field is expected within 6 lines after "Resolution:" in the same display block.
+                for lookAheadIndex
+                    in (i + 1)..<min(i + maxResolutionLookAhead, lines.count)
+                {
+                    let nextTrimmed = lines[lookAheadIndex].trimmingCharacters(
+                        in: .whitespaces
+                    )
+                    if nextTrimmed.contains("Resolution:")
+                        || nextTrimmed.hasSuffix(":"),
+                        !nextTrimmed.contains("UI Looks like:")
                     {
                         break
                     }
                     if nextTrimmed.contains("UI Looks like:"),
-                       let uiRange = nextTrimmed.range(of: "UI Looks like:")
+                        let uiRange = nextTrimmed.range(of: "UI Looks like:")
                     {
-                        let uiValue = extractDimensions(from: String(nextTrimmed[uiRange.upperBound...]))
+                        let uiValue = extractDimensions(
+                            from: String(nextTrimmed[uiRange.upperBound...])
+                        )
                         if !uiValue.isEmpty {
                             scaledResolution = uiValue
                         }

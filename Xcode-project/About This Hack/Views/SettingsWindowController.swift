@@ -22,13 +22,28 @@ class SettingsWindowController: NSWindowController, NSWindowDelegate {
     convenience init() {
         // Create the window programmatically
         // Use the content height to match the SwiftUI view's frame
-        let contentRect = NSRect(x: 0, y: 0, width: Self.windowWidth, height: Self.contentHeight)
-//        let styleMask: NSWindow.StyleMask = [.titled, .closable, .miniaturizable] // opaque window
-        let styleMask: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView] // transparent window
-        let window = NSWindow(contentRect: contentRect, styleMask: styleMask, backing: .buffered, defer: false)
+        let contentRect = NSRect(
+            x: 0,
+            y: 0,
+            width: Self.windowWidth,
+            height: Self.contentHeight
+        )
+        //        let styleMask: NSWindow.StyleMask = [.titled, .closable, .miniaturizable] // opaque window
+        let styleMask: NSWindow.StyleMask = [
+            .titled, .closable, .miniaturizable, .fullSizeContentView,
+        ]  // transparent window
+        let window = NSWindow(
+            contentRect: contentRect,
+            styleMask: styleMask,
+            backing: .buffered,
+            defer: false
+        )
 
         // Configure window properties
-        window.title = NSLocalizedString("settings.title", comment: "Custom logo settings")
+        window.title = NSLocalizedString(
+            "settings.title",
+            comment: "Custom logo settings"
+        )
         window.isReleasedWhenClosed = false
 
         // TRANSPARENT WINDOW ------------------------
@@ -36,9 +51,9 @@ class SettingsWindowController: NSWindowController, NSWindowDelegate {
         // Enable transparent liquid-glass style (Tahoe): the SwiftUI content
         // supplies a material background (.regularMaterial), so the window
         // itself is kept transparent and non-opaque.
-//        window.isOpaque = false
-//        window.backgroundColor = .clear
-//        window.titlebarAppearsTransparent = true
+        //        window.isOpaque = false
+        //        window.backgroundColor = .clear
+        //        window.titlebarAppearsTransparent = true
 
         // END ------------------------
 
@@ -101,7 +116,10 @@ class SettingsWindowController: NSWindowController, NSWindowDelegate {
     // MARK: - Window Management
 
     private func setWindowSize() {
-        let windowSize = NSSize(width: Self.windowWidth, height: Self.contentHeight)
+        let windowSize = NSSize(
+            width: Self.windowWidth,
+            height: Self.contentHeight
+        )
         window?.setContentSize(windowSize)
         window?.minSize = windowSize
         window?.maxSize = windowSize
@@ -114,9 +132,8 @@ class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
         // Find the main application window by title (not the settings window itself)
         let mainWindow = NSApplication.shared.windows.first { window in
-            window != settingsWindow &&
-                window.isVisible &&
-                window.title == "About This Hack"
+            window != settingsWindow && window.isVisible
+                && window.title == "About This Hack"
         }
 
         guard let mainWindow else {

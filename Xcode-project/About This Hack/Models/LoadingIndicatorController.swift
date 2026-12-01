@@ -28,7 +28,12 @@ class LoadingIndicatorController {
         let windowHeight: CGFloat = 80
 
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight),
+            contentRect: NSRect(
+                x: 0,
+                y: 0,
+                width: windowWidth,
+                height: windowHeight
+            ),
             styleMask: [.titled],
             backing: .buffered,
             defer: false
@@ -42,13 +47,20 @@ class LoadingIndicatorController {
         if let parent = parentWindow {
             let parentFrame = parent.frame
             var x = parentFrame.origin.x + (parentFrame.width - windowWidth) / 2
-            var y = parentFrame.origin.y + (parentFrame.height - windowHeight) / 2
+            var y =
+                parentFrame.origin.y + (parentFrame.height - windowHeight) / 2
 
             // Ensure the window stays within screen bounds
             if let screen = parent.screen ?? NSScreen.main {
                 let screenFrame = screen.visibleFrame
-                x = max(screenFrame.minX, min(x, screenFrame.maxX - windowWidth))
-                y = max(screenFrame.minY, min(y, screenFrame.maxY - windowHeight))
+                x = max(
+                    screenFrame.minX,
+                    min(x, screenFrame.maxX - windowWidth)
+                )
+                y = max(
+                    screenFrame.minY,
+                    min(y, screenFrame.maxY - windowHeight)
+                )
             }
 
             window.setFrameOrigin(NSPoint(x: x, y: y))
@@ -57,16 +69,30 @@ class LoadingIndicatorController {
         }
 
         // Create container view
-        let contentView = NSView(frame: NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight))
+        let contentView = NSView(
+            frame: NSRect(x: 0, y: 0, width: windowWidth, height: windowHeight)
+        )
 
         // Create and configure the progress indicator (spinning style)
-        let spinner = NSProgressIndicator(frame: NSRect(x: (windowWidth - 32) / 2, y: 40, width: 32, height: 32))
+        let spinner = NSProgressIndicator(
+            frame: NSRect(
+                x: (windowWidth - 32) / 2,
+                y: 40,
+                width: 32,
+                height: 32
+            )
+        )
         spinner.style = .spinning
         spinner.controlSize = .regular
         spinner.isIndeterminate = true
 
         // Create the "Loading data..." label
-        let label = NSTextField(labelWithString: NSLocalizedString("loading.data.message", comment: "Loading data message"))
+        let label = NSTextField(
+            labelWithString: NSLocalizedString(
+                "loading.data.message",
+                comment: "Loading data message"
+            )
+        )
         label.frame = NSRect(x: 0, y: 10, width: windowWidth, height: 20)
         label.alignment = .center
         label.font = NSFont.systemFont(ofSize: 13)

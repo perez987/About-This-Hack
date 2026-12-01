@@ -17,31 +17,41 @@ class HCSerialNumber {
         // below always executes on the background thread.  Do not call getSerialNumber()
         // or getHardwareInfo() before getAllData() pre-warming completes.
         let content: String
-        if let cached = HardwareCollector.shared.getCachedFileContent(InitGlobVar.hwFilePath) {
+        if let cached = HardwareCollector.shared.getCachedFileContent(
+            InitGlobVar.hwFilePath
+        ) {
             content = cached
         } else {
             let direct = run("system_profiler SPHardwareDataType 2>/dev/null")
             guard !direct.isEmpty else {
-                print("No hardware info available from HardwareCollector for serial number")
+                print(
+                    "No hardware info available from HardwareCollector for serial number"
+                )
                 return ("", "")
             }
             // Populate the cache so subsequent callers (e.g. HCBootloader Clover check) benefit.
-            HardwareCollector.shared.storeCachedFileContent(InitGlobVar.hwFilePath, content: direct)
+            HardwareCollector.shared.storeCachedFileContent(
+                InitGlobVar.hwFilePath,
+                content: direct
+            )
             content = direct
         }
 
         let lines = content.components(separatedBy: .newlines)
 
-        let serialNumber = lines.first { $0.contains("Serial") }?
+        let serialNumber =
+            lines.first { $0.contains("Serial") }?
             .components(separatedBy: .whitespaces)
             .last ?? ""
 
         let relevantKeys = [
             "System Firmware Version", "OS Loader Version", "SMC Version",
-            "Apple ROM Info:", "Board-ID :", "Hardware UUID:", "Provisioning UDID:",
+            "Apple ROM Info:", "Board-ID :", "Hardware UUID:",
+            "Provisioning UDID:",
         ]
 
-        let formattedDetails = lines
+        let formattedDetails =
+            lines
             .filter { line in relevantKeys.contains { line.contains($0) } }
             .map { "      " + $0.trimmingCharacters(in: .whitespaces) }
             .map { line in
