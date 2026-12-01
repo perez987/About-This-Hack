@@ -34,7 +34,8 @@ Some will like it, some won't, and many others would have done it differently (p
 - Add audio tab with audio information (work in progress)
 - App is certified by Apple
 - Fast first data display
-- Scripts to automate the release creation and the DMG upload to GitHub with app cast.xml update.
+- Scripts to automate the release creation and the DMG upload to GitHub with app cast.xml update
+- Add network tab showing info of the active connection.
 
 You can read about the migration process in [AppKit-XIB to SwiftUI](DOCS/AppKit-XIB-to-SwiftUI.md).
 
@@ -85,6 +86,21 @@ When SimpleHDA is active alongside AppleALC, the integrated audio driver is show
 
 **Note**: `getdump` is a tool available in the VoodooHDA repository. The download link is usually found in the resources section of each VoodooHDA release. The latest version is available at this [link](https://github.com/CloverHackyColor/VoodooHDA/releases/download/Release312/getdump.zip). VoodooHDA users must have `getdump` installed to get the audio tab. Simply copy the tool to `/usr/local/bin` and that's all.
 
+| |
+| --- |
+| ![Overview](Images/Audio.png) | 
+
+## Network tab (WIP)
+
+The network tab shows information of the active connection:
+
+- `itlwm systems (seen by macOS as Ethernet) are shown as Wi-Fi
+- Co-Authored-By: Claude Opus 5.5.
+
+| |
+| --- |
+| ![Overview](Images/Network.png) | 
+
 ## Support
 
 Access a list of support resources for both Mac and Hackintosh users.
@@ -109,10 +125,6 @@ Want to personalize your About This Hack? You can now replace the macOS logo in 
 The custom logo image is saved in the path `~/Library/Application Support/com.0xCUBE.About-This-Hack/customLogo.png`.
 
 **Note:** The image must be in PNG format and exactly 1024x1024 pixels in size.
-
-| |
-| --- |
-| ![Overview](Images/Custom-logo.png) | 
 
 ## Languages
 
