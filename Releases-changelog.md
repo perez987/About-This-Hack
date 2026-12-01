@@ -2,7 +2,9 @@
 
 ## 5.1.9 - Dec 1, 2026
 
-- Add Network tab showing the active connection
+**Network tab**
+
+- Add network card showing active connection information
 
 ## 5.1.8 - Nov 30, 2026
 
