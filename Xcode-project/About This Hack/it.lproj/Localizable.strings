@@ -181,3 +181,4 @@
 "bluetooth.spec.mac" = "Indirizzo MAC";
 "bluetooth.state.on" = "Attivo";
 "bluetooth.state.off" = "Disattivo";
+"bluetooth.chipset.thirdParty" = "Prodotto da terze parti";

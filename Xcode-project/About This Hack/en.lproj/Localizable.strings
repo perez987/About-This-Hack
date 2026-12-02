@@ -180,3 +180,4 @@
 "bluetooth.spec.mac" = "MAC address";
 "bluetooth.state.on" = "On";
 "bluetooth.state.off" = "Off";
+"bluetooth.chipset.thirdParty" = "Manufactured by third parties";

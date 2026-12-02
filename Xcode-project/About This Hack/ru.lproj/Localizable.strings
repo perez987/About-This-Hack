@@ -181,3 +181,4 @@
 "bluetooth.spec.mac" = "MAC-адрес";
 "bluetooth.state.on" = "Вкл.";
 "bluetooth.state.off" = "Выкл.";
+"bluetooth.chipset.thirdParty" = "Сторонний производитель";

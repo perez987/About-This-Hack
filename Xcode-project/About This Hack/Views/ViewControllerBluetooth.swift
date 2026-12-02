@@ -64,7 +64,7 @@ struct BluetoothView: View {
     private func specsSection(_ info: BluetoothInfo) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             row("bluetooth.spec.state", stateText(info.isOn))
-            row("bluetooth.spec.chipset", info.chipset, tooltip: info.services)
+            row("bluetooth.spec.chipset", chipsetText(info.chipset), tooltip: info.services)
             row("bluetooth.spec.firmware", info.firmware)
             row("bluetooth.spec.vendor", info.vendor)
             row("bluetooth.spec.transport", info.transport)
@@ -81,6 +81,13 @@ struct BluetoothView: View {
         case false?: NSLocalizedString("bluetooth.state.off", comment: "Off")
         case nil: ""
         }
+    }
+
+    /// Controllers run by community kexts report "THIRD_PARTY_DONGLE" as chipset.
+    private func chipsetText(_ chipset: String) -> String {
+        chipset.caseInsensitiveCompare("THIRD_PARTY_DONGLE") == .orderedSame
+            ? NSLocalizedString("bluetooth.chipset.thirdParty", comment: "Chipset of a non-native controller")
+            : chipset
     }
 
     @ViewBuilder
