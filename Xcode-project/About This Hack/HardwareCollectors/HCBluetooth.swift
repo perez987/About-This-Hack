@@ -1,0 +1,151 @@
+//
+//  HCBluetooth.swift
+//  About This Hack
+//
+//  Collects information about the Bluetooth controller from
+//  `system_profiler SPBluetoothDataType` (controller_properties), plus the
+//  community kexts used on Hackintoshes with Intel Bluetooth cards
+//  (IntelBluetoothFirmware, IntelBTUnified), read from the loaded kext list.
+//
+
+import Foundation
+import IOKit.kext
+
+// MARK: - Bluetooth Info Model
+
+struct BluetoothInfo: Sendable, Equatable {
+    var isOn: Bool?
+    var chipset = ""
+    var firmware = ""
+    var transport = ""
+    var vendor = ""
+    var services = ""
+    var driver = ""
+    var macAddress = ""
+
+    var hasData: Bool { !chipset.isEmpty || !macAddress.isEmpty }
+}
+
+// MARK: - HCBluetooth Collector
+
+final class HCBluetooth: @unchecked Sendable {
+    static let shared = HCBluetooth()
+
+    /// Community kexts for Intel Bluetooth cards, shown as the driver when loaded.
+    static let intelKexts = ["IntelBluetoothFirmware", "IntelBTUnified"]
+
+    private let condition = NSCondition()
+    private var cached: BluetoothInfo?
+    private var isComputing = false
+
+    private init() {}
+
+    /// Cached info, or nil while the first collection is still running. Never blocks:
+    /// safe on the main thread.
+    func cachedBluetoothInfo() -> BluetoothInfo? {
+        condition.lock()
+        defer { condition.unlock() }
+        return cached
+    }
+
+    /// Cached info. The first call computes it; never call it first from the main thread.
+    func getBluetoothInfo() -> BluetoothInfo {
+        cachedBluetoothInfo() ?? refresh()
+    }
+
+    /// Starts the first collection on a background thread (called at app launch,
+    /// in parallel with the data files, so the Bluetooth tab is ready when selected).
+    func prewarmInBackground() {
+        DispatchQueue.global(qos: .userInitiated).async {
+            _ = self.getBluetoothInfo()
+        }
+    }
+
+    /// Recomputes the info (runs a shell command: background threads only). When a
+    /// collection is already running, waits for it and returns its result instead
+    /// of starting a second one.
+    @discardableResult
+    func refresh() -> BluetoothInfo {
+        condition.lock()
+        if isComputing {
+            while isComputing { condition.wait() }
+            let value = cached ?? BluetoothInfo()
+            condition.unlock()
+            return value
+        }
+        isComputing = true
+        condition.unlock()
+
+        let info = Self.parse(
+            profilerJSON: run("system_profiler SPBluetoothDataType -json 2>/dev/null"),
+            loadedKexts: Self.loadedKexts()
+        )
+
+        condition.lock()
+        cached = info
+        isComputing = false
+        condition.broadcast()
+        condition.unlock()
+        return info
+    }
+
+    // MARK: - Parsing
+
+    /// Builds the info from `system_profiler SPBluetoothDataType -json` output and the
+    /// loaded kexts (bundle identifier → version).
+    static func parse(profilerJSON: String, loadedKexts: [String: String]) -> BluetoothInfo {
+        var info = BluetoothInfo()
+        info.driver = intelDriver(in: loadedKexts)
+
+        guard let data = profilerJSON.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let entries = json["SPBluetoothDataType"] as? [[String: Any]],
+              let controller = entries.lazy.compactMap({ $0["controller_properties"] as? [String: Any] }).first
+        else { return info }
+
+        func value(_ key: String) -> String {
+            (controller[key] as? String ?? "").trimmingCharacters(in: .whitespaces)
+        }
+
+        switch value("controller_state") {
+        case "attrib_on": info.isOn = true
+        case "attrib_off": info.isOn = false
+        default: break
+        }
+        info.chipset = value("controller_chipset")
+        info.firmware = value("controller_firmwareVersion")
+        info.transport = value("controller_transport")
+        info.vendor = value("controller_vendorID")
+        info.macAddress = value("controller_address")
+
+        // "0x392039 < HFP AVRCP A2DP HID … >" → "HFP AVRCP A2DP HID …"
+        let services = value("controller_supportedServices")
+        if let open = services.firstIndex(of: "<"), let close = services.lastIndex(of: ">"), open < close {
+            info.services = services[services.index(after: open) ..< close]
+                .split(separator: " ").joined(separator: ", ")
+        }
+        return info
+    }
+
+    /// "IntelBluetoothFirmware 2.4.0" when one of the Intel kexts is loaded, else "".
+    static func intelDriver(in loadedKexts: [String: String]) -> String {
+        intelKexts.compactMap { name in
+            guard let (_, version) = loadedKexts.first(where: { $0.key.localizedCaseInsensitiveContains(name) })
+            else { return nil }
+            return version.isEmpty ? name : "\(name) \(version)"
+        }
+        .joined(separator: ", ")
+    }
+
+    /// Bundle identifier → CFBundleVersion of every loaded kext (includes kexts
+    /// injected by OpenCore or Clover).
+    private static func loadedKexts() -> [String: String] {
+        let keys = ["CFBundleIdentifier", "CFBundleVersion"] as CFArray
+        guard let info = KextManagerCopyLoadedKextInfo(nil, keys)?.takeRetainedValue() as? [String: Any] else {
+            return [:]
+        }
+        return info.reduce(into: [:]) { result, entry in
+            result[entry.key] = (entry.value as? [String: Any])?["CFBundleVersion"] as? String ?? ""
+        }
+    }
+}

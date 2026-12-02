@@ -166,3 +166,18 @@
 "network.spec.dns" = "DNS-Server";
 "network.spec.ipv6" = "IPv6-Adresse";
 "network.spec.mac" = "MAC-Adresse";
+
+/* Bluetooth tab */
+"segment.title.bluetooth" = "Bluetooth";
+"segment.tooltip.bluetooth" = "Bluetooth-Controller";
+"menu.window.bluetooth" = "Bluetooth";
+"bluetooth.none" = "Kein Bluetooth-Controller gefunden";
+"bluetooth.spec.state" = "Status";
+"bluetooth.spec.chipset" = "Chipsatz";
+"bluetooth.spec.firmware" = "Firmware-Version";
+"bluetooth.spec.vendor" = "Hersteller-ID";
+"bluetooth.spec.transport" = "Transport";
+"bluetooth.spec.driver" = "Treiber";
+"bluetooth.spec.mac" = "MAC-Adresse";
+"bluetooth.state.on" = "Ein";
+"bluetooth.state.off" = "Aus";

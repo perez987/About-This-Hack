@@ -166,3 +166,18 @@
 "network.spec.dns" = "DNS-серверы";
 "network.spec.ipv6" = "Адрес IPv6";
 "network.spec.mac" = "MAC-адрес";
+
+/* Bluetooth tab */
+"segment.title.bluetooth" = "Bluetooth";
+"segment.tooltip.bluetooth" = "Контроллер Bluetooth";
+"menu.window.bluetooth" = "Bluetooth";
+"bluetooth.none" = "Контроллер Bluetooth не найден";
+"bluetooth.spec.state" = "Состояние";
+"bluetooth.spec.chipset" = "Чипсет";
+"bluetooth.spec.firmware" = "Версия прошивки";
+"bluetooth.spec.vendor" = "ID производителя";
+"bluetooth.spec.transport" = "Интерфейс";
+"bluetooth.spec.driver" = "Драйвер";
+"bluetooth.spec.mac" = "MAC-адрес";
+"bluetooth.state.on" = "Вкл.";
+"bluetooth.state.off" = "Выкл.";

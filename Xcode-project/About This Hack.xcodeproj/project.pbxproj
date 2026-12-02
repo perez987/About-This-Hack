@@ -42,11 +42,13 @@
 		DC68705A2A6473F000CAD908 /* HCBootloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC6870592A6473F000CAD908 /* HCBootloader.swift */; };
 		DC68705C2A6474B600CAD908 /* HCDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC68705B2A6474B600CAD908 /* HCDisplay.swift */; };
 		HCNETWORK00000000000001 /* HCNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCNETWORK00000000000002 /* HCNetwork.swift */; };
+		HCBLUETOOTH00000000000001 /* HCBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCBLUETOOTH00000000000002 /* HCBluetooth.swift */; };
 		LANGSV000000000000001 /* LanguageSelectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGSV000000000000002 /* LanguageSelectorView.swift */; };
 		LANGWC000000000000001 /* LanguageSelectorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGWC000000000000002 /* LanguageSelectorWindowController.swift */; };
 		LOCBUILD000000000000001 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = LOCVAR00000000000000001 /* Localizable.strings */; };
 		VCAUDIO0000000000000001 /* ViewControllerAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCAUDIO0000000000000002 /* ViewControllerAudio.swift */; };
 		VCNETWORK00000000000001 /* ViewControllerNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCNETWORK00000000000002 /* ViewControllerNetwork.swift */; };
+		VCBLUETOOTH00000000000001 /* ViewControllerBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -113,6 +115,7 @@
 		DC6870592A6473F000CAD908 /* HCBootloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCBootloader.swift; sourceTree = "<group>"; };
 		DC68705B2A6474B600CAD908 /* HCDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCDisplay.swift; sourceTree = "<group>"; };
 		HCNETWORK00000000000002 /* HCNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCNetwork.swift; sourceTree = "<group>"; };
+		HCBLUETOOTH00000000000002 /* HCBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCBluetooth.swift; sourceTree = "<group>"; };
 		LANGSV000000000000002 /* LanguageSelectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSelectorView.swift; sourceTree = "<group>"; };
 		LANGWC000000000000002 /* LanguageSelectorWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSelectorWindowController.swift; sourceTree = "<group>"; };
 		LOCEN00000000000000000001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -121,6 +124,7 @@
 		LOCIT00000000000000000001 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
 		VCAUDIO0000000000000002 /* ViewControllerAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerAudio.swift; sourceTree = "<group>"; };
 		VCNETWORK00000000000002 /* ViewControllerNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerNetwork.swift; sourceTree = "<group>"; };
+		VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerBluetooth.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -211,6 +215,7 @@
 				115D921326D6F65500F5DF35 /* ViewController.swift */,
 				VCAUDIO0000000000000002 /* ViewControllerAudio.swift */,
 				VCNETWORK00000000000002 /* ViewControllerNetwork.swift */,
+				VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */,
 				58B988D326D7ABFE0092EC5B /* ViewControllerDisplays.swift */,
 				58B988D626D7ACD70092EC5B /* ViewControllerStorage.swift */,
 				58B988D726D7ACD80092EC5B /* ViewControllerSupport.swift */,
@@ -248,6 +253,7 @@
 				DC6870552A6473AE00CAD908 /* HCGPU.swift */,
 				DC6870492A633DDD00CAD908 /* HCMacModel.swift */,
 				HCNETWORK00000000000002 /* HCNetwork.swift */,
+				HCBLUETOOTH00000000000002 /* HCBluetooth.swift */,
 				DC68704D2A63453900CAD908 /* HCRAM.swift */,
 				DC6870572A6473E400CAD908 /* HCSerialNumber.swift */,
 				DC68704F2A640A9F00CAD908 /* HCStartupDisk.swift */,
@@ -376,7 +382,9 @@
 				D903343B2F7F00AE000528E8 /* HCAudio.swift in Sources */,
 				VCAUDIO0000000000000001 /* ViewControllerAudio.swift in Sources */,
 				HCNETWORK00000000000001 /* HCNetwork.swift in Sources */,
+				HCBLUETOOTH00000000000001 /* HCBluetooth.swift in Sources */,
 				VCNETWORK00000000000001 /* ViewControllerNetwork.swift in Sources */,
+				VCBLUETOOTH00000000000001 /* ViewControllerBluetooth.swift in Sources */,
 				D9E195DA2F1184F5009E9F91 /* SettingsView.swift in Sources */,
 				DC6870562A6473AE00CAD908 /* HCGPU.swift in Sources */,
 				DC6870462A63334400CAD908 /* HCVersion.swift in Sources */,

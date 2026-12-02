@@ -370,6 +370,40 @@ final class AudioDriverTests: XCTestCase {
     }
 }
 
+final class BluetoothParsingTests: XCTestCase {
+    private let json = """
+    {"SPBluetoothDataType":[{"controller_properties":{
+      "controller_address":"D0:03:4B:CE:69:F8","controller_chipset":"BCM_20702B0",
+      "controller_firmwareVersion":"v150 c9317","controller_state":"attrib_on",
+      "controller_supportedServices":"0x392039 < HFP AVRCP A2DP >",
+      "controller_transport":"USB","controller_vendorID":"0x004C (Apple)"}}]}
+    """
+
+    func testControllerProperties() {
+        let info = HCBluetooth.parse(profilerJSON: json, loadedKexts: ["as.vit9696.Lilu": "1.7.2"])
+        XCTAssertEqual(info.isOn, true)
+        XCTAssertEqual(info.chipset, "BCM_20702B0")
+        XCTAssertEqual(info.firmware, "v150 c9317")
+        XCTAssertEqual(info.transport, "USB")
+        XCTAssertEqual(info.vendor, "0x004C (Apple)")
+        XCTAssertEqual(info.macAddress, "D0:03:4B:CE:69:F8")
+        XCTAssertEqual(info.services, "HFP, AVRCP, A2DP")
+        XCTAssertEqual(info.driver, "")
+    }
+
+    func testIntelKextsAreShownAsDriver() {
+        let kexts = ["com.zxystd.IntelBluetoothFirmware": "2.4.0", "com.example.IntelBTUnified": ""]
+        let info = HCBluetooth.parse(profilerJSON: json, loadedKexts: kexts)
+        XCTAssertEqual(info.driver, "IntelBluetoothFirmware 2.4.0, IntelBTUnified")
+    }
+
+    func testMissingControllerHasNoData() {
+        let info = HCBluetooth.parse(profilerJSON: "{\"SPBluetoothDataType\":[]}", loadedKexts: [:])
+        XCTAssertFalse(info.hasData)
+        XCTAssertNil(info.isOn)
+    }
+}
+
 final class LocalizationTests: XCTestCase {
     func testLanguagesShareKeys() throws {
         let bundle = Bundle(for: HCCPU.self)

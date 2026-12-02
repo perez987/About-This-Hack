@@ -166,6 +166,9 @@ private struct FakeSidebarLayout: View {
             // Not gated on isDataLoaded: HCNetwork is collected on its own background
             // thread at launch, and NetworkView shows LoadingView until it is ready.
             NetworkView()
+        case .bluetooth:
+            // Same as Network: HCBluetooth is collected on its own background thread.
+            BluetoothView()
         case .support:
             SupportView()
         }
@@ -183,7 +186,15 @@ private struct SidebarRow: View {
 
     var body: some View {
         Button(action: action) {
-            Label(section.title, systemImage: section.systemImage)
+            Label {
+                Text(section.title)
+            } icon: {
+                if section == .bluetooth {
+                    BluetoothSidebarIcon()
+                } else {
+                    Image(systemName: section.systemImage)
+                }
+            }
                 .font(
                     .system(size: 13, weight: isSelected ? .semibold : .regular)
                 )

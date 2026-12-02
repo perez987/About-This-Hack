@@ -56,6 +56,7 @@ About-This-Hack/
         ├── Assets.xcassets/           ← Images (OS badges, disk icons, display icons)
         ├── HardwareCollectors/        ← Individual hardware data collectors
         │   ├── HCAudio.swift
+        │   ├── HCBluetooth.swift
         │   ├── HCBootloader.swift
         │   ├── HCCPU.swift
         │   ├── HCDisplay.swift
@@ -85,6 +86,7 @@ About-This-Hack/
         │   ├── ViewControllerStorage.swift  ← StorageView + StorageViewModel
         │   ├── ViewControllerAudio.swift    ← AudioView + AudioViewModel
         │   ├── ViewControllerNetwork.swift  ← NetworkView (active network connection)
+        │   ├── ViewControllerBluetooth.swift ← BluetoothView + Bluetooth rune icon (MAC uses MACAddressRow from the Network tab)
         │   ├── ViewControllerSupport.swift  ← SupportView
         │   ├── SettingsView.swift           ← Settings window (custom logo)
         │   ├── SettingsWindowController.swift
@@ -135,11 +137,12 @@ AppState receives DataFilesCreatedNotification
 | `HCBootloader.shared` | Bootloader string (OpenCore/Clover/Apple iBoot/Apple UEFI) + boot-args. Both are `lazy var`. |
 | `HCAudio.shared` | Audio codec info (driver, codec, vendor, device, layout). |
 | `HCNetwork.shared` | Active network connection: primary interface from SystemConfiguration, details from `SPNetworkDataType`, `SPEthernetDataType`, CoreWLAN for Wi-Fi (`SPAirPortDataType` only as fallback: it takes several seconds), `ifconfig` and the IORegistry (controller/driver fallback, itlwm shown as Wi-Fi). Without Location Services permission macOS returns `02:00:00:00:00:00` as the Wi-Fi MAC; the factory MAC from `SPNetworkDataType` is shown instead. Pre-warmed by `prewarmInBackground()` at launch (`AppState.startLoading()`), in parallel and outside `getAllData()`, so the Network tab does not wait for `isDataLoaded`; refreshed in the background each time the tab appears (`refresh()` joins a collection already running). |
+| `HCBluetooth.shared` | Bluetooth controller from `SPBluetoothDataType` (state, chipset, firmware, vendor ID, transport, MAC; supported services as the chipset tooltip). The Driver row shows the Intel community kexts (`IntelBluetoothFirmware`, `IntelBTUnified`) when loaded, read with `KextManagerCopyLoadedKextInfo`. Pre-warmed like `HCNetwork` (`prewarmInBackground()` in `AppState.startLoading()`), refreshed in the background each time the tab appears. |
 | `Tooltips.shared` | Lazy tooltip strings used by OverviewViewModel. |
 
 ### Navigation
 
-`AppSection` enum (`.overview`, `.displays`, `.storage`, `.audio`, `.network`, `.support`) is the navigation token. It lives in `AppState.selectedSection`. `ContentView` (via `FakeSidebarLayout`) switches the detail panel by reading this value. The macOS `Window` menu items call `AppDelegate` actions that write to `AppState.selectedSection` directly.
+`AppSection` enum (`.overview`, `.displays`, `.storage`, `.audio`, `.network`, `.bluetooth`, `.support`) is the navigation token. It lives in `AppState.selectedSection`. `ContentView` (via `FakeSidebarLayout`) switches the detail panel by reading this value. The macOS `Window` menu items call `AppDelegate` actions that write to `AppState.selectedSection` directly.
 
 The sidebar is a plain `HStack` (not `NavigationSplitView`), to avoid tap-event reliability issues on macOS Tahoe.
 
@@ -275,6 +278,7 @@ Paths are relative to `Xcode-project/`.
 - Storage tab: `About This Hack/Views/ViewControllerStorage.swift`
 - Audio tab: `About This Hack/Views/ViewControllerAudio.swift`
 - Network tab: `About This Hack/Views/ViewControllerNetwork.swift` + `HardwareCollectors/HCNetwork.swift`
+- Bluetooth tab: `About This Hack/Views/ViewControllerBluetooth.swift` + `HardwareCollectors/HCBluetooth.swift`
 - Support tab: `About This Hack/Views/ViewControllerSupport.swift`
 - Settings + custom logo flow: `About This Hack/Views/SettingsView.swift`
 - Language picker window: `About This Hack/Views/LanguageSelectorView.swift`

@@ -128,7 +128,8 @@ private struct NetworkSpecRow: View {
 
 /// MAC address, hidden by default with a show/hide toggle (same style as the
 /// Serial Number row in Overview).
-private struct MACAddressRow: View {
+struct MACAddressRow: View {
+    var labelKey = "network.spec.mac"
     let value: String
     @State private var isHidden = true
 
@@ -137,10 +138,7 @@ private struct MACAddressRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text(
-                NSLocalizedString(
-                    "network.spec.mac",
-                    comment: "MAC address label"
-                )
+                NSLocalizedString(labelKey, comment: "MAC address label")
             )
             .font(.system(size: 13))
             .foregroundColor(.secondary)

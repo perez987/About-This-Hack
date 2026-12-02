@@ -164,6 +164,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         bringMainWindowToFront()
     }
 
+    @IBAction func showBluetooth(_: Any) {
+        AppState.shared.selectedSection = .bluetooth
+        bringMainWindowToFront()
+    }
+
     @IBAction func showHelp(_: Any) {
         AppState.shared.selectedSection = .support
         bringMainWindowToFront()
@@ -419,10 +424,18 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         networkItem.target = self
         windowMenu.addItem(networkItem)
 
+        let bluetoothItem = NSMenuItem(
+            title: NSLocalizedString("menu.window.bluetooth", comment: "Bluetooth"),
+            action: #selector(showBluetooth(_:)),
+            keyEquivalent: "6"
+        )
+        bluetoothItem.target = self
+        windowMenu.addItem(bluetoothItem)
+
         let supportItem = NSMenuItem(
             title: NSLocalizedString("menu.window.support", comment: "Support"),
             action: #selector(showHelp(_:)),
-            keyEquivalent: "6"
+            keyEquivalent: "7"
         )
         supportItem.target = self
         windowMenu.addItem(supportItem)
