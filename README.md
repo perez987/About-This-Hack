@@ -157,13 +157,15 @@ The custom logo image is saved in the path `~/Library/Application Support/com.0x
 
 ## Building from Source
 
-Open `About This Hack.xcodeproj` in Xcode and run the **About This Hack** scheme. To run the tests from the command line:
+Open `About This Hack.xcodeproj` in Xcode and run the **About This Hack** scheme.
+
+To run the tests from the command line:
 
 ```sh
 xcodebuild test -project "About This Hack.xcodeproj" -scheme "About This Hack" -destination platform=macOS
 ```
 
-The tests cover processor and bootloader formatting, GPU name fallback and per-adapter PCI matching, SimpleHDA driver precedence and audio tab recognition, version comparison, matching localization keys across languages, and a quick check that each hardware collector returns a value on the current Mac.
+The tests cover processor and bootloader formatting, GPU name fallback and per-adapter PCI matching, SimpleHDA driver precedence and audio tab recognition, version comparison, matching localization keys across languages, and a quick check that each hardware collector returns a value on the current machine.
 
 ## Releasing
 
