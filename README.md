@@ -94,12 +94,23 @@ When SimpleHDA is active alongside AppleALC, the integrated audio driver is show
 
 The network tab shows information of the active connection:
 
-- `itlwm systems (seen by macOS as Ethernet) are shown as Wi-Fi
+- `itlwm` systems (seen by macOS as Ethernet) are shown as Wi-Fi
 - Co-Authored-By: Claude Opus 5.5.
 
 | |
 | --- |
 | ![Overview](Images/Network.png) | 
+
+## Bluetooth tab (WIP)
+
+The Bluetooth tab shows information of the active device:
+
+- The Bluetooth tab displays the driver if it is an Intel chipset: `IntelBluetoothFirmware` or `IntelBTUnified`
+- Co-Authored-By: Claude Opus 5.5.
+
+| |
+| --- |
+| ![Overview](Images/Bluetooth.png) | 
 
 ## Support
 

@@ -1,6 +1,14 @@
 # Releases Changelog
 
+## 5.3.0 - Dec 2, 2026
+
+**Bluetooth tab**
+
+- Add Bluetooth tab with information about the active device
+
 ## 5.2.0 - Dec 1, 2026
+
+**Enhance network tab**
 
 - Faster data loading of the network tab info
 - MAC address is hidden by default
