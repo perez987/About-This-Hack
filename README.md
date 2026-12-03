@@ -35,7 +35,8 @@ Some will like it, some won't, and many others would have done it differently (p
 - App is certified by Apple
 - Fast first data display
 - Scripts to automate the release creation and the DMG upload to GitHub with app cast.xml update
-- Add network tab showing info of the active connection.
+- Add network tab showing info of the active connection
+- Add Bluetooth tab showing device information.
 
 You can read about the migration process in [AppKit-XIB to SwiftUI](DOCS/AppKit-XIB-to-SwiftUI.md).
 
@@ -156,13 +157,15 @@ The custom logo image is saved in the path `~/Library/Application Support/com.0x
 
 ## Building from Source
 
-Open `About This Hack.xcodeproj` in Xcode and run the **About This Hack** scheme. To run the tests from the command line:
+Open `About This Hack.xcodeproj` in Xcode and run the **About This Hack** scheme.
+
+To run the tests from the command line:
 
 ```sh
 xcodebuild test -project "About This Hack.xcodeproj" -scheme "About This Hack" -destination platform=macOS
 ```
 
-The tests cover processor and bootloader formatting, GPU name fallback and per-adapter PCI matching, SimpleHDA driver precedence and audio tab recognition, version comparison, matching localization keys across languages, and a quick check that each hardware collector returns a value on the current Mac.
+The tests cover processor and bootloader formatting, GPU name fallback and per-adapter PCI matching, SimpleHDA driver precedence and audio tab recognition, version comparison, matching localization keys across languages, and a quick check that each hardware collector returns a value on the current machine.
 
 ## Releasing
 
