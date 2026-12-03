@@ -181,3 +181,4 @@
 "bluetooth.state.on" = "On";
 "bluetooth.state.off" = "Off";
 "bluetooth.chipset.thirdParty" = "Manufactured by third parties";
+"bluetooth.transport.usbPort" = "%@ (%@ port)";

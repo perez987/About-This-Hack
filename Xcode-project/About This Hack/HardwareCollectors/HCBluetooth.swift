@@ -6,9 +6,12 @@
 //  `system_profiler SPBluetoothDataType` (controller_properties), plus the
 //  community kexts used on Hackintoshes with Intel Bluetooth cards
 //  (IntelBluetoothFirmware, IntelBTUnified), read from the loaded kext list.
+//  For a USB controller, also the name of the XHC root port it hangs from
+//  (e.g. HS07), read from the IORegistry.
 //
 
 import Foundation
+import IOKit
 import IOKit.kext
 
 // MARK: - Bluetooth Info Model
@@ -22,6 +25,9 @@ struct BluetoothInfo: Sendable, Equatable {
     var services = ""
     var driver = ""
     var macAddress = ""
+    /// Name of the XHC root port of a USB controller (e.g. "HS07"), else "".
+    /// The Bluetooth tab shows it on Hackintoshes only.
+    var usbPort = ""
 
     var hasData: Bool { !chipset.isEmpty || !macAddress.isEmpty }
 }
@@ -76,10 +82,13 @@ final class HCBluetooth: @unchecked Sendable {
         isComputing = true
         condition.unlock()
 
-        let info = Self.parse(
+        var info = Self.parse(
             profilerJSON: run("system_profiler SPBluetoothDataType -json 2>/dev/null"),
             loadedKexts: Self.loadedKexts()
         )
+        if info.transport.caseInsensitiveCompare("USB") == .orderedSame {
+            info.usbPort = Self.xhciRootPortName()
+        }
 
         condition.lock()
         cached = info
@@ -146,6 +155,59 @@ final class HCBluetooth: @unchecked Sendable {
         }
         return info.reduce(into: [:]) { result, entry in
             result[entry.key] = (entry.value as? [String: Any])?["CFBundleVersion"] as? String ?? ""
+        }
+    }
+
+    // MARK: - USB Port
+
+    /// Name of the XHC root port (e.g. "HS07") the Bluetooth USB device hangs from,
+    /// through any hubs in between (internal Bluetooth often sits behind one or two
+    /// hubs, as BRCM20702 Hub). "" when there is no Bluetooth USB device or it is not
+    /// on an XHCI controller.
+    private static func xhciRootPortName() -> String {
+        // Bluetooth HCI interface: Wireless Controller (0xE0), RF (1), Bluetooth (1).
+        guard let matching = IOServiceMatching("IOUSBHostInterface") as NSMutableDictionary? else { return "" }
+        matching["IOPropertyMatch"] = [
+            "bInterfaceClass": 0xE0, "bInterfaceSubClass": 1, "bInterfaceProtocol": 1,
+        ]
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, matching, &iterator) == KERN_SUCCESS else {
+            return ""
+        }
+        defer { IOObjectRelease(iterator) }
+
+        while case let interface = IOIteratorNext(iterator), interface != 0 {
+            defer { IOObjectRelease(interface) }
+            if let name = rootPortName(above: interface) {
+                return name
+            }
+        }
+        return ""
+    }
+
+    /// Walks up the IOService plane from `entry` to the port whose parent is an XHCI
+    /// controller (AppleUSBXHCI and its subclasses, e.g. AppleIntelCNLUSBXHCI) and
+    /// returns that port's name.
+    private static func rootPortName(above entry: io_registry_entry_t) -> String? {
+        var current = entry
+        IOObjectRetain(current)
+        defer { IOObjectRelease(current) }
+
+        while true {
+            var parent: io_registry_entry_t = 0
+            guard IORegistryEntryGetParentEntry(current, kIOServicePlane, &parent) == KERN_SUCCESS else {
+                return nil
+            }
+            if IOObjectConformsTo(parent, "AppleUSBXHCI") != 0 {
+                IOObjectRelease(parent)
+                guard IOObjectConformsTo(current, "AppleUSBHostPort") != 0 else { return nil }
+                var buffer = [CChar](repeating: 0, count: MemoryLayout<io_name_t>.size)
+                guard IORegistryEntryGetName(current, &buffer) == KERN_SUCCESS else { return nil }
+                let name = String(cString: buffer)
+                return name.isEmpty ? nil : name
+            }
+            IOObjectRelease(current)
+            current = parent
         }
     }
 }

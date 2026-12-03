@@ -192,6 +192,23 @@ class AppState: ObservableObject {
         return false
     }
 
+    /// `isHackintosh`, answered early (from the Overview snapshot's bootloader) when
+    /// the bootloader alone settles it: Clover, or OpenCore without OCLP. OpenCore
+    /// with OCLP needs audio detection, so it stays false until data has loaded.
+    /// Never true early where `isHackintosh` will end up false.
+    var isHackintoshEarly: Bool {
+        if isDataLoaded { return isHackintosh }
+        let bootloader =
+            overviewData?.bootloader
+            .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            ?? ""
+        if bootloader.hasPrefix("clover") { return true }
+        if bootloader.hasPrefix("opencore") {
+            return !FileManager.default.fileExists(atPath: InitGlobVar.oclpXmlFilePath)
+        }
+        return false
+    }
+
     /// True when the audio tab should be visible.
     /// Shown on Hackintoshes running AppleALC, SimpleHDA, HDAUniversal, VoodooHDA (with getdump available),
     /// or with a USB, eqMac, HDMI, or DisplayPort audio device set as the default output.

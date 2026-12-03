@@ -182,3 +182,4 @@
 "bluetooth.state.on" = "Вкл.";
 "bluetooth.state.off" = "Выкл.";
 "bluetooth.chipset.thirdParty" = "Сторонний производитель";
+"bluetooth.transport.usbPort" = "%@ (порт %@)";

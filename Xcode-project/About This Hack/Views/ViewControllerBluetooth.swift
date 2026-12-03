@@ -10,6 +10,8 @@ import SwiftUI
 // MARK: - Bluetooth View
 
 struct BluetoothView: View {
+    @EnvironmentObject private var appState: AppState
+
     /// Starts with the value pre-warmed in the background when the app launches
     /// (nil while that first collection is still running), then refreshes on a
     /// background thread each time the tab appears.
@@ -67,7 +69,7 @@ struct BluetoothView: View {
             row("bluetooth.spec.chipset", chipsetText(info.chipset), tooltip: info.services)
             row("bluetooth.spec.firmware", info.firmware)
             row("bluetooth.spec.vendor", info.vendor)
-            row("bluetooth.spec.transport", info.transport)
+            row("bluetooth.spec.transport", transportText(info))
             row("bluetooth.spec.driver", info.driver)
             if !info.macAddress.isEmpty {
                 MACAddressRow(labelKey: "bluetooth.spec.mac", value: info.macAddress)
@@ -81,6 +83,16 @@ struct BluetoothView: View {
         case false?: NSLocalizedString("bluetooth.state.off", comment: "Off")
         case nil: ""
         }
+    }
+
+    /// "USB (HS07 port)" on Hackintoshes, where knowing the motherboard port the
+    /// Bluetooth device uses helps with USB port mapping; the plain transport elsewhere.
+    private func transportText(_ info: BluetoothInfo) -> String {
+        guard !info.usbPort.isEmpty, appState.isHackintoshEarly else { return info.transport }
+        return String(
+            format: NSLocalizedString("bluetooth.transport.usbPort", comment: "Transport with USB port name"),
+            info.transport, info.usbPort
+        )
     }
 
     /// Controllers run by community kexts report "THIRD_PARTY_DONGLE" as chipset.
