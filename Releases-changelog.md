@@ -1,5 +1,10 @@
 # Releases Changelog
 
+## 5.3.1 - Dec 3, 2026
+
+- Add USB port to the Transport row of the Bluetooth tab when Transport is USB
+- It is disabled in real Macs
+
 ## 5.3.0 - Dec 2, 2026
 
 **Bluetooth tab**

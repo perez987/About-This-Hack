@@ -2,8 +2,13 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.3.0</title>
+            <title>Version 5.3.1</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.3.1</h3>
+				<ul>
+					<li>Add USB port to the Transport row of the Bluetooth tab when Transport is USB</li>
+					<li>It is disabled in real Macs</li>
+				</ul>
 				<h3>What's New in About This Hack 5.3.0</h3>
 				<ul>
 					<li>Add Bluetooth tab with information about the active device</li>
@@ -23,14 +28,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1680</sparkle:version>
-            <sparkle:shortVersionString>5.3.0</sparkle:shortVersionString>
+            <sparkle:version>1681</sparkle:version>
+            <sparkle:shortVersionString>5.3.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Wed, 02 Dec 2026 14:05:39 +0100</pubDate>
+            <pubDate>Thu, 03 Dec 2026 18:30:36 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.3.0/About.This.Hack.5.3.0.dmg"
-                length="6690327"
-                sparkle:edSignature="pmWFlxNX8maNFyDKo1NGExUHCS6o2kOiefms1T13PPR+nqDIRcF1qW7mbE5dDyRJ6ezrkjNCRPtmdftAkTjNAg=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.3.1/About.This.Hack.5.3.1.dmg"
+                length="6900881"
+                sparkle:edSignature="TuuIMLRbXfqiSvBAdGLoLPwwONC0gFk//xA8oRwGt/+Pkc9zvQQVuNfwRpfKdqgJ2NzFwU7dETRdoNyclm/lBA=="
                 type="application/octet-stream"
             />
         </item>
