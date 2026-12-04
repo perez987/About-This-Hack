@@ -27,6 +27,11 @@ class HardwareCollector {
     private struct FramebufferDisplay {
         let edidName: String
         let edidSerial: String
+        /// EDID manufacturer ID, product code and numeric serial, the same
+        /// values CoreGraphics reports as vendor, model and serial number.
+        let vendor: UInt32
+        let product: UInt32
+        let serialNumber: UInt32
         let connection: String
     }
 
@@ -260,14 +265,77 @@ class HardwareCollector {
             }
         }
 
-        // A single unmatched framebuffer display and a single unresolved display:
-        // they must be the same one (e.g. system_profiler shows a localized name).
+        // system_profiler may show a name that differs from the EDID one
+        // (macOS display overrides, e.g. "LG TV" or a vendor prefix). Find the
+        // NSScreen with that name and match by EDID vendor and product code.
+        let screenIDs = screenIdentifiersByName()
+        for index in connections.indices where connections[index].isEmpty {
+            guard let ids = screenIDs[normalized(snapshots[index].name)]
+            else { continue }
+            let candidates = framebuffers.indices.filter {
+                framebuffers[$0].vendor == ids.vendor
+                    && framebuffers[$0].product == ids.product
+            }
+            guard
+                let match = candidates.first(where: {
+                    framebuffers[$0].serialNumber == ids.serial
+                }) ?? candidates.first
+            else { continue }
+            connections[index] = framebuffers[match].connection
+            framebuffers.remove(at: match)
+        }
+
+        // Loose name match: one name contains the other ("LG W1941" / "W1941").
+        for index in connections.indices where connections[index].isEmpty {
+            let name = normalized(snapshots[index].name)
+                .replacingOccurrences(of: " ", with: "")
+            guard !name.isEmpty else { continue }
+            if let match = framebuffers.firstIndex(where: {
+                let edidName = normalized($0.edidName)
+                    .replacingOccurrences(of: " ", with: "")
+                return !edidName.isEmpty
+                    && (name.contains(edidName) || edidName.contains(name))
+            }) {
+                connections[index] = framebuffers[match].connection
+                framebuffers.remove(at: match)
+            }
+        }
+
+        // As many unresolved displays as unmatched framebuffers, and all those
+        // framebuffers share one connection type: it is that one for all of
+        // them. This also covers a single display left on each side.
         let unresolved = connections.indices.filter { connections[$0].isEmpty }
-        if unresolved.count == 1, framebuffers.count == 1 {
-            connections[unresolved[0]] = framebuffers[0].connection
+        if !unresolved.isEmpty, unresolved.count == framebuffers.count,
+            Set(framebuffers.map(\.connection)).count == 1
+        {
+            for index in unresolved {
+                connections[index] = framebuffers[0].connection
+            }
         }
 
         return connections
+    }
+
+    /// Vendor, model and serial number of every screen, keyed by its
+    /// normalized localized name (the same name system_profiler shows).
+    private func screenIdentifiersByName()
+        -> [String: (vendor: UInt32, product: UInt32, serial: UInt32)]
+    {
+        var result: [String: (vendor: UInt32, product: UInt32, serial: UInt32)] = [:]
+        for screen in NSScreen.screens {
+            guard
+                let number = screen.deviceDescription[
+                    NSDeviceDescriptionKey("NSScreenNumber")
+                ] as? NSNumber
+            else { continue }
+            let displayID = CGDirectDisplayID(number.uint32Value)
+            result[normalized(screen.localizedName)] = (
+                CGDisplayVendorNumber(displayID),
+                CGDisplayModelNumber(displayID),
+                CGDisplaySerialNumber(displayID)
+            )
+        }
+        return result
     }
 
     private func normalized(_ text: String) -> String {
@@ -354,27 +422,53 @@ class HardwareCollector {
                 continue
             }
 
-            let connectorValue = IORegistryEntryCreateCFProperty(
-                framebuffer,
-                "connector-type" as CFString,
-                kCFAllocatorDefault,
-                0
-            )?.takeRetainedValue()
-
             let connection =
-                connectionFromConnectorType(registryInteger(connectorValue))
+                connectionFromConnectorType(connectorType(of: framebuffer))
                 ?? connectionFromEDID(edid)
                 ?? ""
 
+            let bytes = [UInt8](edid)
             result.append(
                 FramebufferDisplay(
                     edidName: edidDescriptorText(edid, tag: 0xFC),
                     edidSerial: edidDescriptorText(edid, tag: 0xFF),
+                    // Manufacturer ID is big-endian, product and serial little-endian
+                    vendor: UInt32(bytes[8]) << 8 | UInt32(bytes[9]),
+                    product: UInt32(bytes[11]) << 8 | UInt32(bytes[10]),
+                    serialNumber: UInt32(bytes[15]) << 24
+                        | UInt32(bytes[14]) << 16
+                        | UInt32(bytes[13]) << 8 | UInt32(bytes[12]),
                     connection: connection
                 )
             )
         }
         return result
+    }
+
+    /// Reads `connector-type` from the framebuffer or, failing that, from its
+    /// provider: older AMD framebuffers (Polaris, e.g. RX 560/570/580 with
+    /// AMDFramebufferVIB) may not publish it on the framebuffer itself, only
+    /// on the `ATY,…Framebuffer@N` nub above it, if anywhere.
+    private func connectorType(of framebuffer: io_registry_entry_t) -> Int? {
+        func read(_ entry: io_registry_entry_t) -> Int? {
+            registryInteger(
+                IORegistryEntryCreateCFProperty(
+                    entry,
+                    "connector-type" as CFString,
+                    kCFAllocatorDefault,
+                    0
+                )?.takeRetainedValue()
+            )
+        }
+        if let type = read(framebuffer), type > 0 { return type }
+
+        var parent: io_registry_entry_t = 0
+        guard
+            IORegistryEntryGetParentEntry(framebuffer, kIOServicePlane, &parent)
+                == KERN_SUCCESS
+        else { return nil }
+        defer { IOObjectRelease(parent) }
+        return read(parent)
     }
 
     private func registryInteger(_ value: CFTypeRef?) -> Int? {
@@ -401,7 +495,8 @@ class HardwareCollector {
         return nil
     }
 
-    /// Fallback based on the EDID "Video input definition" byte (offset 20).
+    /// Fallback based on the EDID "Video input definition" byte (offset 20)
+    /// and, when that does not settle it, on the CEA-861 extension blocks.
     private func connectionFromEDID(_ edid: Data) -> String? {
         let bytes = [UInt8](edid)
         guard bytes.count >= 128 else { return nil }
@@ -409,13 +504,52 @@ class HardwareCollector {
         // Bit 7 clear: analog input
         if input & 0x80 == 0 { return "vga" }
         // The digital interface field only exists in EDID 1.4 and later
-        guard bytes[18] == 1, bytes[19] >= 4 else { return nil }
-        switch input & 0x0F {
-        case 0x1: return "dvi"
-        case 0x2, 0x3: return "hdmi"
-        case 0x5: return "displayport"
-        default: return nil
+        if bytes[18] == 1, bytes[19] >= 4 {
+            switch input & 0x0F {
+            case 0x1: return "dvi"
+            case 0x2, 0x3: return "hdmi"
+            case 0x5: return "displayport"
+            default: break
+            }
         }
+        // EDID 1.3 (or 1.4 with an undefined interface): a digital display
+        // whose CEA-861 extension carries an HDMI vendor block is on HDMI.
+        // Seen on Polaris (RX 560/570) framebuffers, which publish no
+        // connector-type at all.
+        if edidHasHDMIVendorBlock(bytes) { return "hdmi" }
+        return nil
+    }
+
+    /// True when a CEA-861 extension block holds an HDMI Licensing
+    /// (OUI 00-0C-03) or HDMI Forum (OUI C4-5D-D8) vendor-specific data block.
+    private func edidHasHDMIVendorBlock(_ bytes: [UInt8]) -> Bool {
+        var blockStart = 128
+        while blockStart + 128 <= bytes.count {
+            defer { blockStart += 128 }
+            // CEA-861 extension tag 0x02, revision 3 or later has data blocks
+            guard bytes[blockStart] == 0x02, bytes[blockStart + 1] >= 3 else {
+                continue
+            }
+            let dtdOffset = Int(bytes[blockStart + 2])
+            guard dtdOffset >= 4, dtdOffset <= 127 else { continue }
+            let end = blockStart + dtdOffset
+            var index = blockStart + 4
+            while index < end {
+                let header = bytes[index]
+                let tag = header >> 5
+                let length = Int(header & 0x1F)
+                if tag == 3, length >= 3, index + 3 < end {
+                    // OUI is stored least-significant byte first
+                    let oui =
+                        Int(bytes[index + 3]) << 16
+                        | Int(bytes[index + 2]) << 8
+                        | Int(bytes[index + 1])
+                    if oui == 0x000C03 || oui == 0xC45DD8 { return true }
+                }
+                index += 1 + length
+            }
+        }
+        return false
     }
 
     /// Reads an EDID display descriptor text (0xFC = product name, 0xFF = serial).

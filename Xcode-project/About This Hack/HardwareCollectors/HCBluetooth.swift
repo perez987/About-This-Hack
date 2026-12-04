@@ -203,7 +203,10 @@ final class HCBluetooth: @unchecked Sendable {
                 guard IOObjectConformsTo(current, "AppleUSBHostPort") != 0 else { return nil }
                 var buffer = [CChar](repeating: 0, count: MemoryLayout<io_name_t>.size)
                 guard IORegistryEntryGetName(current, &buffer) == KERN_SUCCESS else { return nil }
-                let name = String(cString: buffer)
+                let name = String(
+                    decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) },
+                    as: UTF8.self
+                )
                 return name.isEmpty ? nil : name
             }
             IOObjectRelease(current)
