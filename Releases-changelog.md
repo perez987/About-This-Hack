@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.3.3 - Dec 5, 2026
+
+- Relaunch app automatically after changing language
+
 ## 5.3.2 - Dec 4, 2026
 
 - Detect display connection type on AMD Polaris GPUs
