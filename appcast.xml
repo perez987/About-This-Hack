@@ -8,11 +8,11 @@
             <sparkle:version>1650</sparkle:version>
             <sparkle:shortVersionString>4.5.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>12</sparkle:minimumSystemVersion>
-            <pubDate>Sat, 28 Mar 2026 21:24:31 +0000</pubDate>
+            <pubDate>Sat, 05 Dec 2026 21:24:31 +0000</pubDate>
             <enclosure
                 url="https://github.com/perez987/About-This-Hack/releases/download/4.5.0/About.This.Hack.4.5.0.dmg"
-                length="8626608"
-                sparkle:edSignature="mz7577rpPdKT4xLvs3j5V6rH5I6yXy2zvS1g0Y1MFJh8/1FfSXjI5r5sdqwfPCQ/fUY3hixHdDudqq+EmWUDAA=="
+                length="7559358"
+                sparkle:edSignature="/qQQi6rwJ73vqyNUMM43+4VWoFUn59gFUEwV9UALXJQ7IPX1sI0xDU0X54pvF+daVZNz/xWLJN+OLT/jK5l6CQ=="
                 type="application/octet-stream"
             />
         </item>     
