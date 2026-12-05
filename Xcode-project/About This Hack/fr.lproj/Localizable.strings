@@ -103,8 +103,6 @@
 "Language selector title" = "Langue";
 "Cancel" = "Annuler";
 "OK" = "OK";
-"Language changed alert title" = "Langue modifiée";
-"Language changed message" = "Veuillez redémarrer l'application\npour appliquer la nouvelle langue.";
 
 /* Main menu - App menu */
 "menu.app.title" = "About This Hack";

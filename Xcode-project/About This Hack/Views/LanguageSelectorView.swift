@@ -5,6 +5,7 @@
 //  Language selector view with flag emojis (English, Spanish, French, Italian, Russian).
 //
 
+import AppKit
 import SwiftUI
 
 struct LanguageItem: Identifiable {
@@ -24,7 +25,6 @@ struct LanguageItem: Identifiable {
 struct LanguageSelectorView: View {
     var onDismiss: () -> Void
     @State private var selectedLanguage: String
-    @State private var showRestartAlert = false
     private let initialLanguage: String
 
     /// Available languages
@@ -55,12 +55,7 @@ struct LanguageSelectorView: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Text(
-                NSLocalizedString(
-                    "Language selector title",
-                    comment: "Language selector title"
-                )
-            )
+            Text(LocalizedStringKey("Language selector title"))
             .font(.title2)
             .padding(.top)
 
@@ -99,15 +94,17 @@ struct LanguageSelectorView: View {
             .border(Color.gray.opacity(0.1), width: 0.1)
 
             HStack(spacing: 11) {
-                Button(NSLocalizedString("Cancel", comment: "Cancel button")) {
+                Button(LocalizedStringKey("Cancel")) {
                     onDismiss()
                 }
                 .keyboardShortcut(.cancelAction)
 
-                Button(NSLocalizedString("OK", comment: "OK button")) {
+                Button(LocalizedStringKey("OK")) {
                     if hasLanguageChanged {
                         saveLanguagePreference()
-                        showRestartAlert = true
+                        if !AppRelauncher.relaunch() {
+                            onDismiss()
+                        }
                     } else {
                         onDismiss()
                     }
@@ -120,28 +117,12 @@ struct LanguageSelectorView: View {
         .padding()
         .frame(width: 240, height: 320)
         .background(.ultraThinMaterial, ignoresSafeAreaEdges: .all)
-        .alert(
-            NSLocalizedString(
-                "Language changed alert title",
-                comment: "Language changed alert title"
-            ),
-            isPresented: $showRestartAlert
-        ) {
-            Button(NSLocalizedString("OK", comment: "OK button")) {
-                onDismiss()
-            }
-        } message: {
-            Text(
-                NSLocalizedString(
-                    "Language changed message",
-                    comment: "Language changed message"
-                )
-            )
-        }
+        .environment(\.locale, Locale(identifier: selectedLanguage))
     }
 
     private func saveLanguagePreference() {
         UserDefaults.standard.set([selectedLanguage], forKey: "AppleLanguages")
+        UserDefaults.standard.synchronize()
         switch selectedLanguage {
         case "en-US", "en":
             print("Language changed to English (\(selectedLanguage))")
@@ -158,5 +139,37 @@ struct LanguageSelectorView: View {
         default:
             print("Language changed to code \(selectedLanguage)")
         }
+    }
+}
+
+// MARK: - Relaunch
+
+enum AppRelauncher {
+    /// Quits the app and reopens it so the new language takes effect.
+    /// A small shell helper waits until this process has fully exited before
+    /// reopening the app, because applicationWillTerminate deletes the data
+    /// folder and must not race with the new instance creating it again.
+    /// Returns false if the helper could not be started (the app keeps running
+    /// and the new language applies on the next launch).
+    @discardableResult
+    static func relaunch() -> Bool {
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/bin/sh")
+        task.arguments = [
+            "-c",
+            "while kill -0 \"$0\" 2>/dev/null; do sleep 0.1; done; exec /usr/bin/open \"$1\"",
+            String(ProcessInfo.processInfo.processIdentifier),
+            Bundle.main.bundlePath,
+        ]
+        do {
+            try task.run()
+        } catch {
+            print("Relaunch failed: \(error)")
+            return false
+        }
+        DispatchQueue.main.async {
+            NSApplication.shared.terminate(nil)
+        }
+        return true
     }
 }
