@@ -38,8 +38,16 @@ struct DisplaysView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task {
             displays = await DisplaysViewModel.refreshDisplayList()
-            // To test 2 displays while having only one physical screen, comment out the line after the test.
-            //            displays += displays.map { DisplayInfo(name: $0.name + " 2", resolution: $0.resolution, refreshRate: $0.refreshRate, connection: $0.connection, image: $0.image) }
+            // Test 2 displays while having only one physical screen, comment out the block after the test.
+//            displays += displays.map {
+//                DisplayInfo(
+//                    name: $0.name + " HG",
+//                    resolution: $0.resolution,
+//                    refreshRate: $0.refreshRate,
+//                    connection: $0.connection,
+//                    image: $0.image
+//                )
+//            }
         }
         // Re-fetch display list whenever the screen configuration changes (e.g.
         // AirPlay or Sidecar connects / disconnects while the tab is already open).
