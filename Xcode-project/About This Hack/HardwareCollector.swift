@@ -321,7 +321,8 @@ class HardwareCollector {
     private func screenIdentifiersByName()
         -> [String: (vendor: UInt32, product: UInt32, serial: UInt32)]
     {
-        var result: [String: (vendor: UInt32, product: UInt32, serial: UInt32)] = [:]
+        var result:
+            [String: (vendor: UInt32, product: UInt32, serial: UInt32)] = [:]
         for screen in NSScreen.screens {
             guard
                 let number = screen.deviceDescription[

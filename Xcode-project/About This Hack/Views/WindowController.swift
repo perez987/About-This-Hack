@@ -204,7 +204,9 @@ class AppState: ObservableObject {
             ?? ""
         if bootloader.hasPrefix("clover") { return true }
         if bootloader.hasPrefix("opencore") {
-            return !FileManager.default.fileExists(atPath: InitGlobVar.oclpXmlFilePath)
+            return !FileManager.default.fileExists(
+                atPath: InitGlobVar.oclpXmlFilePath
+            )
         }
         return false
     }

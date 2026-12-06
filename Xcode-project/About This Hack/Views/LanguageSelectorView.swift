@@ -56,8 +56,8 @@ struct LanguageSelectorView: View {
     var body: some View {
         VStack(spacing: 20) {
             Text(LocalizedStringKey("Language selector title"))
-            .font(.title2)
-            .padding(.top)
+                .font(.title2)
+                .padding(.top)
 
             // Replaced List with ScrollView + ForEach for functional bindings
             ScrollView {

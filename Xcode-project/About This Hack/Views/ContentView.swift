@@ -195,38 +195,38 @@ private struct SidebarRow: View {
                     Image(systemName: section.systemImage)
                 }
             }
-                .font(
-                    .system(size: 13, weight: isSelected ? .semibold : .regular)
-                )
-                .foregroundColor(
-                    isSelected
-                        ? .primary
-                        : (isHovered ? Color.primary.opacity(0.85) : .secondary)
-                )
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 5)
-                .padding(.horizontal, 8)
-                .background(
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(
-                            isSelected
-                                ? Color.accentColor.opacity(0.18)
-                                : (isHovered
-                                    ? Color.primary.opacity(0.08) : Color.clear)
-                        )
-                )
-                .overlay(alignment: .leading) {
-                    Capsule()
-                        .fill(Color.accentColor)
-                        .frame(width: 3, height: 18)
-                        .padding(.leading, 2)
-                        .opacity(isSelected ? 1 : 0)
-                        .scaleEffect(
-                            x: 1,
-                            y: isSelected ? 1 : 0.3,
-                            anchor: .center
-                        )
-                }
+            .font(
+                .system(size: 13, weight: isSelected ? .semibold : .regular)
+            )
+            .foregroundColor(
+                isSelected
+                    ? .primary
+                    : (isHovered ? Color.primary.opacity(0.85) : .secondary)
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 5)
+            .padding(.horizontal, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(
+                        isSelected
+                            ? Color.accentColor.opacity(0.18)
+                            : (isHovered
+                                ? Color.primary.opacity(0.08) : Color.clear)
+                    )
+            )
+            .overlay(alignment: .leading) {
+                Capsule()
+                    .fill(Color.accentColor)
+                    .frame(width: 3, height: 18)
+                    .padding(.leading, 2)
+                    .opacity(isSelected ? 1 : 0)
+                    .scaleEffect(
+                        x: 1,
+                        y: isSelected ? 1 : 0.3,
+                        anchor: .center
+                    )
+            }
         }
         .buttonStyle(.plain)
         .contentShape(Rectangle())

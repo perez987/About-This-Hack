@@ -83,7 +83,9 @@ final class HCBluetooth: @unchecked Sendable {
         condition.unlock()
 
         var info = Self.parse(
-            profilerJSON: run("system_profiler SPBluetoothDataType -json 2>/dev/null"),
+            profilerJSON: run(
+                "system_profiler SPBluetoothDataType -json 2>/dev/null"
+            ),
             loadedKexts: Self.loadedKexts()
         )
         if info.transport.caseInsensitiveCompare("USB") == .orderedSame {
@@ -102,18 +104,25 @@ final class HCBluetooth: @unchecked Sendable {
 
     /// Builds the info from `system_profiler SPBluetoothDataType -json` output and the
     /// loaded kexts (bundle identifier → version).
-    static func parse(profilerJSON: String, loadedKexts: [String: String]) -> BluetoothInfo {
+    static func parse(profilerJSON: String, loadedKexts: [String: String])
+        -> BluetoothInfo
+    {
         var info = BluetoothInfo()
         info.driver = intelDriver(in: loadedKexts)
 
         guard let data = profilerJSON.data(using: .utf8),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let entries = json["SPBluetoothDataType"] as? [[String: Any]],
-              let controller = entries.lazy.compactMap({ $0["controller_properties"] as? [String: Any] }).first
+            let json = try? JSONSerialization.jsonObject(with: data)
+                as? [String: Any],
+            let entries = json["SPBluetoothDataType"] as? [[String: Any]],
+            let controller = entries.lazy.compactMap({
+                $0["controller_properties"] as? [String: Any]
+            }).first
         else { return info }
 
         func value(_ key: String) -> String {
-            (controller[key] as? String ?? "").trimmingCharacters(in: .whitespaces)
+            (controller[key] as? String ?? "").trimmingCharacters(
+                in: .whitespaces
+            )
         }
 
         switch value("controller_state") {
@@ -129,8 +138,10 @@ final class HCBluetooth: @unchecked Sendable {
 
         // "0x392039 < HFP AVRCP A2DP HID … >" → "HFP AVRCP A2DP HID …"
         let services = value("controller_supportedServices")
-        if let open = services.firstIndex(of: "<"), let close = services.lastIndex(of: ">"), open < close {
-            info.services = services[services.index(after: open) ..< close]
+        if let open = services.firstIndex(of: "<"),
+            let close = services.lastIndex(of: ">"), open < close
+        {
+            info.services = services[services.index(after: open)..<close]
                 .split(separator: " ").joined(separator: ", ")
         }
         return info
@@ -139,7 +150,10 @@ final class HCBluetooth: @unchecked Sendable {
     /// "IntelBluetoothFirmware 2.4.0" when one of the Intel kexts is loaded, else "".
     static func intelDriver(in loadedKexts: [String: String]) -> String {
         intelKexts.compactMap { name in
-            guard let (_, version) = loadedKexts.first(where: { $0.key.localizedCaseInsensitiveContains(name) })
+            guard
+                let (_, version) = loadedKexts.first(where: {
+                    $0.key.localizedCaseInsensitiveContains(name)
+                })
             else { return nil }
             return version.isEmpty ? name : "\(name) \(version)"
         }
@@ -150,11 +164,16 @@ final class HCBluetooth: @unchecked Sendable {
     /// injected by OpenCore or Clover).
     private static func loadedKexts() -> [String: String] {
         let keys = ["CFBundleIdentifier", "CFBundleVersion"] as CFArray
-        guard let info = KextManagerCopyLoadedKextInfo(nil, keys)?.takeRetainedValue() as? [String: Any] else {
+        guard
+            let info = KextManagerCopyLoadedKextInfo(nil, keys)?
+                .takeRetainedValue() as? [String: Any]
+        else {
             return [:]
         }
         return info.reduce(into: [:]) { result, entry in
-            result[entry.key] = (entry.value as? [String: Any])?["CFBundleVersion"] as? String ?? ""
+            result[entry.key] =
+                (entry.value as? [String: Any])?["CFBundleVersion"] as? String
+                ?? ""
         }
     }
 
@@ -166,12 +185,22 @@ final class HCBluetooth: @unchecked Sendable {
     /// on an XHCI controller.
     private static func xhciRootPortName() -> String {
         // Bluetooth HCI interface: Wireless Controller (0xE0), RF (1), Bluetooth (1).
-        guard let matching = IOServiceMatching("IOUSBHostInterface") as NSMutableDictionary? else { return "" }
+        guard
+            let matching = IOServiceMatching("IOUSBHostInterface")
+                as NSMutableDictionary?
+        else { return "" }
         matching["IOPropertyMatch"] = [
-            "bInterfaceClass": 0xE0, "bInterfaceSubClass": 1, "bInterfaceProtocol": 1,
+            "bInterfaceClass": 0xE0, "bInterfaceSubClass": 1,
+            "bInterfaceProtocol": 1,
         ]
         var iterator: io_iterator_t = 0
-        guard IOServiceGetMatchingServices(kIOMainPortDefault, matching, &iterator) == KERN_SUCCESS else {
+        guard
+            IOServiceGetMatchingServices(
+                kIOMainPortDefault,
+                matching,
+                &iterator
+            ) == KERN_SUCCESS
+        else {
             return ""
         }
         defer { IOObjectRelease(iterator) }
@@ -188,23 +217,35 @@ final class HCBluetooth: @unchecked Sendable {
     /// Walks up the IOService plane from `entry` to the port whose parent is an XHCI
     /// controller (AppleUSBXHCI and its subclasses, e.g. AppleIntelCNLUSBXHCI) and
     /// returns that port's name.
-    private static func rootPortName(above entry: io_registry_entry_t) -> String? {
+    private static func rootPortName(above entry: io_registry_entry_t)
+        -> String?
+    {
         var current = entry
         IOObjectRetain(current)
         defer { IOObjectRelease(current) }
 
         while true {
             var parent: io_registry_entry_t = 0
-            guard IORegistryEntryGetParentEntry(current, kIOServicePlane, &parent) == KERN_SUCCESS else {
+            guard
+                IORegistryEntryGetParentEntry(current, kIOServicePlane, &parent)
+                    == KERN_SUCCESS
+            else {
                 return nil
             }
             if IOObjectConformsTo(parent, "AppleUSBXHCI") != 0 {
                 IOObjectRelease(parent)
-                guard IOObjectConformsTo(current, "AppleUSBHostPort") != 0 else { return nil }
-                var buffer = [CChar](repeating: 0, count: MemoryLayout<io_name_t>.size)
-                guard IORegistryEntryGetName(current, &buffer) == KERN_SUCCESS else { return nil }
+                guard IOObjectConformsTo(current, "AppleUSBHostPort") != 0
+                else { return nil }
+                var buffer = [CChar](
+                    repeating: 0,
+                    count: MemoryLayout<io_name_t>.size
+                )
+                guard IORegistryEntryGetName(current, &buffer) == KERN_SUCCESS
+                else { return nil }
                 let name = String(
-                    decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) },
+                    decoding: buffer.prefix { $0 != 0 }.map {
+                        UInt8(bitPattern: $0)
+                    },
                     as: UTF8.self
                 )
                 return name.isEmpty ? nil : name

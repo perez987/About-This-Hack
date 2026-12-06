@@ -15,7 +15,8 @@ struct BluetoothView: View {
     /// Starts with the value pre-warmed in the background when the app launches
     /// (nil while that first collection is still running), then refreshes on a
     /// background thread each time the tab appears.
-    @State private var info: BluetoothInfo? = HCBluetooth.shared.cachedBluetoothInfo()
+    @State private var info: BluetoothInfo? = HCBluetooth.shared
+        .cachedBluetoothInfo()
 
     private let labelWidth: CGFloat = 154
 
@@ -49,9 +50,14 @@ struct BluetoothView: View {
                 if info.hasData {
                     specsSection(info)
                 } else {
-                    Text(NSLocalizedString("bluetooth.none", comment: "No Bluetooth controller"))
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
+                    Text(
+                        NSLocalizedString(
+                            "bluetooth.none",
+                            comment: "No Bluetooth controller"
+                        )
+                    )
+                    .font(.system(size: 13))
+                    .foregroundColor(.secondary)
                 }
             }
             Spacer()
@@ -66,13 +72,20 @@ struct BluetoothView: View {
     private func specsSection(_ info: BluetoothInfo) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             row("bluetooth.spec.state", stateText(info.isOn))
-            row("bluetooth.spec.chipset", chipsetText(info.chipset), tooltip: info.services)
+            row(
+                "bluetooth.spec.chipset",
+                chipsetText(info.chipset),
+                tooltip: info.services
+            )
             row("bluetooth.spec.firmware", info.firmware)
             row("bluetooth.spec.vendor", info.vendor)
             row("bluetooth.spec.transport", transportText(info))
             row("bluetooth.spec.driver", info.driver)
             if !info.macAddress.isEmpty {
-                MACAddressRow(labelKey: "bluetooth.spec.mac", value: info.macAddress)
+                MACAddressRow(
+                    labelKey: "bluetooth.spec.mac",
+                    value: info.macAddress
+                )
             }
         }
     }
@@ -88,22 +101,33 @@ struct BluetoothView: View {
     /// "USB (HS07 port)" on Hackintoshes, where knowing the motherboard port the
     /// Bluetooth device uses helps with USB port mapping; the plain transport elsewhere.
     private func transportText(_ info: BluetoothInfo) -> String {
-        guard !info.usbPort.isEmpty, appState.isHackintoshEarly else { return info.transport }
+        guard !info.usbPort.isEmpty, appState.isHackintoshEarly else {
+            return info.transport
+        }
         return String(
-            format: NSLocalizedString("bluetooth.transport.usbPort", comment: "Transport with USB port name"),
-            info.transport, info.usbPort
+            format: NSLocalizedString(
+                "bluetooth.transport.usbPort",
+                comment: "Transport with USB port name"
+            ),
+            info.transport,
+            info.usbPort
         )
     }
 
     /// Controllers run by community kexts report "THIRD_PARTY_DONGLE" as chipset.
     private func chipsetText(_ chipset: String) -> String {
         chipset.caseInsensitiveCompare("THIRD_PARTY_DONGLE") == .orderedSame
-            ? NSLocalizedString("bluetooth.chipset.thirdParty", comment: "Chipset of a non-native controller")
+            ? NSLocalizedString(
+                "bluetooth.chipset.thirdParty",
+                comment: "Chipset of a non-native controller"
+            )
             : chipset
     }
 
     @ViewBuilder
-    private func row(_ key: String, _ value: String, tooltip: String = "") -> some View {
+    private func row(_ key: String, _ value: String, tooltip: String = "")
+        -> some View
+    {
         if !value.isEmpty {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text(NSLocalizedString(key, comment: ""))
@@ -129,7 +153,10 @@ struct BluetoothView: View {
 struct BluetoothRune: Shape {
     func path(in rect: CGRect) -> Path {
         func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-            CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height)
+            CGPoint(
+                x: rect.minX + x * rect.width,
+                y: rect.minY + y * rect.height
+            )
         }
         var path = Path()
         path.move(to: point(0, 0.25))
@@ -146,7 +173,13 @@ struct BluetoothRune: Shape {
 struct BluetoothSidebarIcon: View {
     var body: some View {
         BluetoothRune()
-            .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
+            .stroke(
+                style: StrokeStyle(
+                    lineWidth: 1.3,
+                    lineCap: .round,
+                    lineJoin: .round
+                )
+            )
             .frame(width: 7.5, height: 13)
             .frame(width: 16, height: 16)
     }
@@ -165,7 +198,11 @@ private struct BluetoothBadge: View {
                 BluetoothRune()
                     .stroke(
                         Color.accentColor,
-                        style: StrokeStyle(lineWidth: height * 0.07, lineCap: .round, lineJoin: .round)
+                        style: StrokeStyle(
+                            lineWidth: height * 0.07,
+                            lineCap: .round,
+                            lineJoin: .round
+                        )
                     )
                     .frame(width: height * 0.3, height: height * 0.56)
             }

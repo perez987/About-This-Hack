@@ -152,7 +152,8 @@ Each tab's view file contains both the SwiftUI `View` struct and a `ViewModel` s
 
 - `OverviewView` + `OverviewViewModel: ObservableObject` (class, `@StateObject`). Includes a `SerialRow` private struct with show/hide toggle (`isSerialHidden: Bool`).
 - `DisplaysView` + `DisplaysViewModel` (enum with static factory)
-- `StorageView` + `StorageViewModel` (plain struct)
+- `StorageView` + `StorageViewModel` (enum): one card per local volume, startup disk first (from the launch data, with its tooltips), then the other volumes under `/Volumes` read with FileManager, DiskArbitration and IOKit off the main thread, refreshed on mount/unmount
+- Displays and Storage show two or more cards in `PagedCarousel` (in `ViewControllerDisplays.swift`): one card at a time, chevrons, page dots and swipe, no scroll view (a horizontal `ScrollView` made its scroller flash while the sidebar animated)
 - `AudioView` + `AudioViewModel` (plain struct)
 - `SupportView` (no dedicated VM, links are inline)
 - `SettingsView` + `SettingsViewModel: ObservableObject`

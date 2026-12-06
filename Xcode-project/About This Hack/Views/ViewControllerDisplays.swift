@@ -38,6 +38,8 @@ struct DisplaysView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task {
             displays = await DisplaysViewModel.refreshDisplayList()
+            // To test 2 displays while having only one physical screen, comment out the line after the test.
+            //            displays += displays.map { DisplayInfo(name: $0.name + " 2", resolution: $0.resolution, refreshRate: $0.refreshRate, connection: $0.connection, image: $0.image) }
         }
         // Re-fetch display list whenever the screen configuration changes (e.g.
         // AirPlay or Sidecar connects / disconnects while the tab is already open).
@@ -54,6 +56,10 @@ struct DisplaysView: View {
 
     // MARK: - Displays Row
 
+    // No ScrollView here: a horizontal scroll view whose content width follows
+    // the detail panel width made its scroller flash while the sidebar
+    // animated. The displays are shown one at a time in a carousel with
+    // chevrons, page dots and a swipe gesture (hidden for a single display).
     @ViewBuilder
     private var displayRow: some View {
         if displays.isEmpty {
@@ -62,41 +68,9 @@ struct DisplaysView: View {
             )
             .foregroundColor(.secondary)
         } else {
-            GeometryReader { geometry in
-                if displays.count >= 2 {
-                    HorizontalScrollViewRepresentable(
-                        minWidth: geometry.size.width
-                    ) {
-                        HStack(alignment: .top, spacing: 32) {
-                            ForEach(displays) { info in
-                                DisplayCard(info: info)
-                            }
-                        }
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 38)
-                        .frame(
-                            minWidth: geometry.size.width,
-                            alignment: .center
-                        )
-                    }
-                } else {
-                    ScrollView(.horizontal) {
-                        HStack(alignment: .top, spacing: 32) {
-                            ForEach(displays) { info in
-                                DisplayCard(info: info)
-                            }
-                        }
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 38)
-                        .frame(
-                            minWidth: geometry.size.width,
-                            alignment: .center
-                        )
-                    }
-                    .scrollIndicators(.hidden)
-                }
+            PagedCarousel(items: displays, pageWidth: 280) { info in
+                DisplayCard(info: info)
             }
-            .frame(height: 330)
         }
     }
 
@@ -109,41 +83,120 @@ struct DisplaysView: View {
     }
 }
 
-// MARK: - Horizontal Scroll View (NSScrollView wrapper for always-visible scrollbar)
+// MARK: - Paged Carousel (shared by the Displays and Storage tabs)
 
-private struct HorizontalScrollViewRepresentable<Content: View>:
-    NSViewRepresentable
-{
-    let minWidth: CGFloat
-    @ViewBuilder let content: () -> Content
+/// Shows one card at a time with chevrons, page dots and a swipe gesture.
+/// The cards sit side by side in a clipped strip that slides to the selected
+/// one, so the slide direction always matches the chevron pressed and nothing
+/// depends on the panel width (no scroll view whose scroller could flash
+/// while the sidebar animates).
+///
+/// With a single item the chevrons and dots are hidden but keep their space,
+/// so the card does not move or resize when a second item arrives later
+/// (the list is refreshed asynchronously after the tab appears).
+struct PagedCarousel<Item: Identifiable, Card: View>: View {
+    let items: [Item]
+    /// Width of one page: wide enough for a card plus its shadow.
+    let pageWidth: CGFloat
+    @ViewBuilder let card: (Item) -> Card
 
-    func makeNSView(context _: Context) -> NSScrollView {
-        let scrollView = NSScrollView()
-        scrollView.hasHorizontalScroller = true
-        scrollView.hasVerticalScroller = false
-        scrollView.autohidesScrollers = false
-        scrollView.scrollerStyle = .legacy
-        scrollView.drawsBackground = false  // Glass effect
-        scrollView.borderType = .noBorder  // Glass effect
+    @State private var currentIndex = 0
 
-        let hostingView = NSHostingView(rootView: AnyView(content()))
-        hostingView.translatesAutoresizingMaskIntoConstraints = false
+    private let animation = Animation.easeInOut(duration: 0.25)
 
-        scrollView.documentView = hostingView
+    private var lastIndex: Int { max(0, items.count - 1) }
+    private var isPaged: Bool { items.count > 1 }
 
-        NSLayoutConstraint.activate([
-            hostingView.heightAnchor.constraint(
-                equalTo: scrollView.contentView.heightAnchor
-            )
-        ])
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 16) {
+                chevron("chevron.left", disabled: currentIndex == 0) {
+                    select(currentIndex - 1)
+                }
 
-        return scrollView
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(items) { item in
+                        card(item)
+                            .frame(width: pageWidth)
+                    }
+                }
+                .offset(x: -CGFloat(currentIndex) * pageWidth)
+                .frame(width: pageWidth, alignment: .leading)
+                // Room for the card shadow before clipping the other pages.
+                .padding(.top, 6)
+                .padding(.bottom, 10)
+                .clipped()
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 10)
+                        .onEnded { value in
+                            if value.translation.width < 0 {
+                                select(currentIndex + 1)
+                            } else if value.translation.width > 0 {
+                                select(currentIndex - 1)
+                            }
+                        }
+                )
+
+                chevron("chevron.right", disabled: currentIndex == lastIndex) {
+                    select(currentIndex + 1)
+                }
+            }
+
+            HStack(spacing: 6) {
+                ForEach(items.indices, id: \.self) { index in
+                    Circle()
+                        .fill(
+                            Color.primary.opacity(
+                                index == currentIndex ? 0.7 : 0.2
+                            )
+                        )
+                        .frame(width: 6, height: 6)
+                        .contentShape(Rectangle().inset(by: -4))
+                        .onTapGesture { select(index) }
+                }
+            }
+            .frame(height: 6)
+            .padding(.top, 2)
+            .padding(.bottom, 4)
+            .opacity(isPaged ? 1 : 0)
+            .accessibilityHidden(!isPaged)
+        }
+        // An item may disappear (display disconnected, volume ejected)
+        // while the last card is shown.
+        .onChange(of: items.count) { count in
+            if currentIndex > count - 1 {
+                currentIndex = max(0, count - 1)
+            }
+        }
     }
 
-    func updateNSView(_ nsView: NSScrollView, context _: Context) {
-        if let hostingView = nsView.documentView as? NSHostingView<AnyView> {
-            hostingView.rootView = AnyView(content())
+    private func select(_ index: Int) {
+        let clamped = min(max(index, 0), lastIndex)
+        guard clamped != currentIndex else { return }
+        withAnimation(animation) {
+            currentIndex = clamped
         }
+    }
+
+    private func chevron(
+        _ systemName: String,
+        disabled: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 16, weight: .bold))
+                .foregroundColor(
+                    disabled ? Color.secondary.opacity(0.2) : Color.primary
+                )
+                .frame(width: 24, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled || !isPaged)
+        .opacity(isPaged ? 1 : 0)
+        .accessibilityHidden(!isPaged)
     }
 }
 

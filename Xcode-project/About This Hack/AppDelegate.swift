@@ -425,7 +425,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         windowMenu.addItem(networkItem)
 
         let bluetoothItem = NSMenuItem(
-            title: NSLocalizedString("menu.window.bluetooth", comment: "Bluetooth"),
+            title: NSLocalizedString(
+                "menu.window.bluetooth",
+                comment: "Bluetooth"
+            ),
             action: #selector(showBluetooth(_:)),
             keyEquivalent: "6"
         )
