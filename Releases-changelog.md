@@ -1,5 +1,11 @@
 # Releases Changelog
 
+## 5.3.4 - Dec 6, 2026
+
+- Carousel for Displays and Storage tabs
+- Displays: replace the horizontal scroll view with a paged carousel
+- Storage: show every mounted local volume (startup disk first) in the same carousel style
+
 ## 5.3.3 - Dec 5, 2026
 
 - Relaunch app automatically after changing language
