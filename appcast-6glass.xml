@@ -2,8 +2,13 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.3.5</title>
+            <title>Version 5.3.6</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack-glass 5.3.6</h3>
+				<ul>
+					<li>Add details popovers to Displays and Storage cards</li>
+					<li>Fix the startup disk always being shown as HDD</li>
+				</ul>
 				<h3>What's New in About This Hack-glass 5.3.5</h3>
 				<ul>
 					<li>Update localizations in the disks tab (System disk → Storage)</li>
@@ -46,14 +51,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1685</sparkle:version>
-            <sparkle:shortVersionString>5.3.5</sparkle:shortVersionString>
+            <sparkle:version>1686</sparkle:version>
+            <sparkle:shortVersionString>5.3.6</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Mon, 07 Dec 2026 15:15:58 +0100</pubDate>
+            <pubDate>Mon, 07 Dec 2026 21:23:13 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.3.5/About.This.Hack-glass.5.3.5.dmg"
-                length="6934930"
-                sparkle:edSignature="1IuS+B5ncO+iqhqv/zRokNYWZ9VskYVOXg3CZrm/YiPfut/7T07pfV9EMgfoOzAvaRhWReItOOCxXa2NZOLbBQ=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.3.6/About.This.Hack-glass.5.3.6.dmg"
+                length="7024176"
+                sparkle:edSignature="kjMxgKZquQnCDu8bn2KZBZy+OBSvc/bGU5YLHS57ghefca/QBHJzFIjwE6KpsCqzt6qTzvs0I3lb3cZBXozkCg=="
                 type="application/octet-stream"
             />
         </item>
