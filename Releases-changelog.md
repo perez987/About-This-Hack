@@ -1,5 +1,10 @@
 # Releases Changelog
 
+## 5.3.6 - Dec 7, 2026
+
+- Add details popovers to Displays and Storage cards
+- Fix the startup disk always being shown as HDD
+
 ## 5.3.5 - Dec 7, 2026
 
 - Update localizations in the disks tab (System disk → Storage)
