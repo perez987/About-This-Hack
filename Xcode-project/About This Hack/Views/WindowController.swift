@@ -219,6 +219,7 @@ class AppState: ObservableObject {
     /// Provisionally shown for OpenCore/Clover using the Overview snapshot while
     /// background detection finishes; no collectors are accessed before they are ready.
     var shouldShowAudioTab: Bool {
+        if HCAudio.fakeAudioForScreenshots { return true }  // TEMPORARY (screenshots)
         guard isDataLoaded else {
             let bootloader =
                 overviewData?.bootloader

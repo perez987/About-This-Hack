@@ -39,8 +39,29 @@ final class HCAudio: @unchecked Sendable {
     /// Lazy initialization runs on the background thread via pre-warming in HardwareCollector.getAllData().
     private lazy var _audioInfo: AudioInfo = computeAudioInfo()
 
+    // TEMPORARY (screenshots): set to true to show fake audio data and force the Audio tab on.
+    // E.g. making screenshots of the app in a machine without audio tab (real Mac...).
+    // Only honored in Debug builds: Release builds (release.sh) always use real data.
+    #if DEBUG
+    static let fakeAudioForScreenshots = false
+    #else
+    static let fakeAudioForScreenshots = false
+    #endif
+
     func getAudioInfo() -> AudioInfo {
-        _audioInfo
+        if HCAudio.fakeAudioForScreenshots {
+            return AudioInfo(
+                codecName: "Realtek ALC1220",
+                vendorName: "Realtek Semiconductor Co., Ltd.",
+                deviceName: "Intel Cannon Lake PCH cAVS",
+                layoutId: "7",
+                driver: "SimpleHDA",
+                codecHex: "",
+                vendorHex: "",
+                deviceHex: ""
+            )
+        }
+        return _audioInfo
     }
 
     // MARK: - Compute
