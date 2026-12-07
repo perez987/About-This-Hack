@@ -157,12 +157,12 @@ The custom logo image is saved in the path `~/Library/Application Support/com.0x
 
 ## Building from Source
 
-Open `About This Hack.xcodeproj` in Xcode and run the **About This Hack-glass** scheme.
+Open `About This Hack.xcodeproj` in Xcode and run the **About This Hack** scheme.
 
 To run the tests from the command line:
 
 ```sh
-xcodebuild test -project "About This Hack.xcodeproj" -scheme "About This Hack-glass" -destination platform=macOS
+xcodebuild test -project "About This Hack.xcodeproj" -scheme "About This Hack" -destination platform=macOS
 ```
 
 The tests cover processor and bootloader formatting, GPU name fallback and per-adapter PCI matching, SimpleHDA driver precedence and audio tab recognition, version comparison, matching localization keys across languages, and a quick check that each hardware collector returns a value on the current machine.
@@ -172,7 +172,7 @@ The tests cover processor and bootloader formatting, GPU name fallback and per-a
 Two scripts in `Scripts/` automate a release (macOS only; run them opening Terminal in the Scripts folder → `./script.sh` or `sh script.sh`):
 
 - **`release.sh`** archives a Release build, signs it with Developer ID, notarizes and staples the app, then builds `Distribute/About.This.Hack.<version>.dmg` and signs, notarizes and staples the DMG too.
-- **`publish.sh`** uploads that DMG to a GitHub Release (tag and title `<version>`, as in earlier releases), signs it for Sparkle and updates `appcast-6glass.xml` (the feed in `SUFeedURL`) on `main`. If `Distribute/About.This.Hack-glass.<version>.dmg` is also there, it is uploaded to the same release.
+- **`publish.sh`** uploads that DMG to a GitHub Release (tag and title `<version>`, as in earlier releases), signs it for Sparkle and updates `appcast-6.xml` (the feed in `SUFeedURL`) on `main`. If `Distribute/About.This.Hack-glass.<version>.dmg` is also there, it is uploaded to the same release.
 
 What they need, all kept out of the repository:
 
