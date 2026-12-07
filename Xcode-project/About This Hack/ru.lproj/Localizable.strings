@@ -14,7 +14,7 @@
 /* Segmented Control Titles */
 "segment.title.overview" = "Обзор";
 "segment.title.displays" = "Дисплей";
-"segment.title.storage" = "Загрузочный диск";
+"segment.title.storage" = "Хранилище";
 "segment.title.audio" = "Аудиоустройство";
 "segment.title.support" = "Поддержка";
 

@@ -14,7 +14,7 @@
 /* Segmented Control Titles */
 "segment.title.overview" = "Übersicht";
 "segment.title.displays" = "Monitore";
-"segment.title.storage" = "Systemfestplatte";
+"segment.title.storage" = "Lagerung";
 "segment.title.audio" = "Audio";
 "segment.title.support" = "Support";
 

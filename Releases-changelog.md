@@ -27,118 +27,87 @@
 
 ## 5.2.0 - Dec 1, 2026
 
-**Enhance network tab**
-
 - Faster data loading of the network tab info
 - MAC address is hidden by default
 
 ## 5.1.9 - Dec 1, 2026
 
-**Network tab**
-
 - Add network card showing active connection information
 
 ## 5.1.8 - Nov 30, 2026
 
-- Show the display connection type (HDMI, DisplayPort, built-in, etc.) in the Displays tab cards (WIP)
+- Show the display connection type (HDMI, DisplayPort, built-in, etc.) in the Displays tab cards
    - It's a work in progress, feedback are very welcome
 - Add scripts to create and publish release and DMG, updating appcast.xml file
 - The glass app gets its updates from its own feed (`appcast-6glass.xml`)
 
 ## 5.1.4 - Nov 1, 2026
 
-**Add ALC S1220A support**
-
 - Add ALC S1220A audio codec detection
 
 ## 5.1.3 - Oct 30, 2026
-
-**Downgrade target to macOS 13+**
 
 - Minimum target is now macOS Sonoma 13.5+
 - Add support for audio by eq-Mac (Bitgapp Ltd)
 
 ## 5.1.2 - Oct 20, 2026
 
-**Fix SimpleHDA**
-
 - Display SimpleHDA as audio driver when it's installed
 
 ## 5.1.1 - Oct 20, 2026
-
-**Fix Unknown in GPU name**
 
 - Fix for GPUs not exposed by Metal or reported with blank/Unknown names (such as `Intel(R) KBL Unknown`)
 
 ## 5.1.0 - Oct 19, 2026
 
-**Add XCTest**
-
 - Add macOS XCTest target and coverage
 
 ## 5.0.8 - Oct 15, 2026
 
-**Audio tab visibility**
-
 - Fix: ensure the Audio tab is displayed from the startup
 
 ## 5.0.7 - Oct 14, 2026
-
-**Speed up initial load**
 
 - Implement a staged startup flow so Overview renders quickly from native APIs, then fills detailed tooltips/hardware data in the background
 - Based on [2009-Nissan-Cube](https://github.com/2009-Nissan-Cube/About-This-Hack) latest commits
 
 ## 5.0.6 - Aug 31, 2026
 
-**Improve SystemsFunction.swift**
-
 - Improve SystemsFunction.swift, thanks to [Ybronst](https://github.com/ybronst)
 
 ## 5.0.5 - Aug 25, 2026
 
-**Normalize display refresh rates**
-
 - Normalize display refresh rates to whole-number Hz (no decimals)
 
-
 ## 5.0.4 - Aug 24, 2026
-
-**Scroll bar in displays tab**
 
 - Improved the horizontal scroll bar when 2 or more screens are connected
 - Improve detection of Sidecar and AirPlay screens
 
 ## 5.0.3 - Aug 19, 2026
 
-**Russian language**
-
 - Add Russian language, thanks to [iTGower](https://github.com/iTGower)
 
 ## 5.0.2 - Aug 6, 2026
-
-**Hide serial number by default**
 
 - Serial number is hidden when the app starts
 
 ## 5.0.1 - Aug 17, 2026
 
-**Update app icon**
-
 - Update app icon, thanks to [anto65](https://github.com/antuneddu)
 
 ## 5.0.0 - Aug 2, 2026
-
-**Migrate to Swift 6 (WIP)**
 
 - Major update: migration to Swift 6 → fix errors and warnings, UI enhancements, more robust logic
 - Higher minimum requirements:
    - macOS 15 Sequoia
    - Xcode supporting Swift 6
 
-## 4.4.8 - Jul 31, 2026
+## 4.6.0 - Dec 5, 2026
 
-**Fix OpenCore info**
+- Relaunch app automatically after changing language
+
+## 4.4.8 - Jul 31, 2026
 
 - Fix an issue with the bootloader name in the Overview tab:
    - Improve OpenCore detection reliability
@@ -146,13 +115,9 @@
 
 ## 4.4.7 - Jul 13, 2026
 
-**Improve startup disk detection**
-
 - Improve startup disk data detection on Ventura, thanks to [maxpicelli](https://github.com/maxpicelli)
 
 ## 4.4.6 - Jul 12, 2026
-
-**Sandboxed app**
 
 - App is sandboxed
 - Bundled as DMG instead of ZIP to avoid Sparkle updates issues
@@ -162,31 +127,21 @@
 
 ## 4.4.4 - Jul 10, 2026
 
-**Notarized app**
-
 - The app is now notarized by Apple, no more needing Gatekeeper issues
 
 ## 4.4.0 - Jul 8, 2026
-
-**Set macOS signing identity**
 
 - Configure the Xcode project to use the `Apple Development` code signing identity
 
 ## 4.3.9 - Jul 5, 2026
 
-**Prefer scaled display resolution**
-
 - Update display to use `UI Looks Like` dimensions when present (scaled dimensions), falling back to `Resolution` (maximum resolution supported by the hardware); this improves reported display resolution for scaled modes
 
 ## 4.3.8 - Jun 30, 2026
 
-**Add HDAUniversal audio**
-
 - Add HDAUniversal audio: detection of `HDAUniversal.kext` (new audio system for Hackintoshes, made by *Mald0n*)
 
 ## 4.3.7 - Jun 28, 2026
-
-**Per-macOS-version artwork for displays**
 
 - Review the Displays tab: display images are now larger
 - Use per-macOS-version artwork for built-in screens (MacBook assets), generic external monitors and iMac screens (proper iMac icons has been added)
@@ -194,20 +149,14 @@
 
 ## 4.3.6 - Jun 27, 2026
 
-**Update Audio imageset**
-
 - Update `Audio` imageset, thanks to [chris1111](https://github.com/chris1111)
 - Adjust sidebar width in `ContentView.swift` to accommodate localized strings
 
 ## 4.3.5 - Jun 26, 2026
 
-**Update Unknown imageset**
-
 - Update `Unknown` imageset, used when macOS version is not recognized; thanks to [chris1111](https://github.com/chris1111)
 
 ## 4.3.4 - Jun 24, 2026
-
-**Refactor SIP and Mac model**
 
 - Improve Mac model identification
 - Refactor SIP detection (drop Objective-C files, not needed anymore)
@@ -216,20 +165,14 @@
 
 ## 4.3.2 - May 19, 2026
 
-**Update Sparkle to 2.9.2**
-
 - Update Sparkle integrated framework to 2.9.2
 
 ## 4.3.1 - May 16, 2026
-
-**Add German language**
 
 - Add German language (thanks to [kgp-macPro]( https://github.com/kgp-macPro))
 - Rename `Storage` to `System disk` in locales
 
 ## 4.3.0 - May 15, 2026
-
-**Update Sparkle and glass version**
 
 - Update Sparkle and app digital signatures by applying `codesign` to the compiled bundle
 - Glass version: apply translucent effect to language selector and about dialog 

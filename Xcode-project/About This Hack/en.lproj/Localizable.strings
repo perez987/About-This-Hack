@@ -13,7 +13,7 @@
 /* Segmented Control Titles */
 "segment.title.overview" = "Overview";
 "segment.title.displays" = "Displays";
-"segment.title.storage" = "System disk";
+"segment.title.storage" = "Storage";
 "segment.title.audio" = "Audio";
 "segment.title.support" = "Support";
 
