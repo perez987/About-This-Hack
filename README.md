@@ -60,15 +60,15 @@ Visualize your connected displays with their respective resolutions.
 
 | |
 | --- |
-| ![Overview](Images/Displays.png) |
+| ![Displays](Images/Displays.png) |
 
 ## System disk
 
-Get a clear picture of your startup disk, including name, available space, and disk type, all presented with an easy-to-read usage bar.
+Get a clear picture of your connected disks, including name, available space, and disk type, all presented with an easy-to-read usage bar.
 
 | |
 | --- |
-| ![Overview](Images/Storage.png) | 
+| ![Storage](Images/Storage.png) | 
 
 ## Audio (WIP)
 
@@ -89,7 +89,7 @@ When SimpleHDA is active alongside AppleALC, the integrated audio driver is show
 
 | |
 | --- |
-| ![Overview](Images/Audio.png) | 
+| ![Audio](Images/Audio.png) | 
 
 ## Network tab (WIP)
 
@@ -100,7 +100,7 @@ The network tab shows information of the active connection:
 
 | |
 | --- |
-| ![Overview](Images/Network.png) | 
+| ![Network](Images/Network.png) | 
 
 ## Bluetooth tab (WIP)
 
@@ -111,7 +111,7 @@ The Bluetooth tab shows information of the active device:
 
 | |
 | --- |
-| ![Overview](Images/Bluetooth.png) | 
+| ![Bluetooth](Images/Bluetooth.png) | 
 
 ## Support
 
@@ -119,7 +119,7 @@ Access a list of support resources for both Mac and Hackintosh users.
 
 | |
 | --- |
-| ![Overview](Images/Support.png) |
+| ![Support](Images/Support.png) |
 
 ## Tooltips
 
