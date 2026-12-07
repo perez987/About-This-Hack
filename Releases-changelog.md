@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.3.5 - Dec 7, 2026
+
+- Update localizations in the disks tab (System disk → Storage)
+
 ## 5.3.4 - Dec 6, 2026
 
 - Carousel for Displays and Storage tabs
