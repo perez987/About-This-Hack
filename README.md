@@ -58,17 +58,17 @@ A throwback to the (better) About This Mac view from pre-Ventura. Get instant ac
 
 Visualize your connected displays with their respective resolutions.
 
-| |
-| --- |
-| ![Displays](Images/Displays.png) |
+| | |
+| --- | --- |
+| ![Displays](Images/Display1.png) | ![Displays](Images/Display2.png) |
 
 ## Storage
 
 Get a clear picture of your connected disks, including name, available space, and disk type, all presented with an easy-to-read usage bar.
 
-| |
-| --- |
-| ![Storage](Images/Storage.png) | 
+| | |
+| --- | --- |
+| ![Storage](Images/Disk1.png) | ![Storage](Images/Disk2.png) | 
 
 ## Audio
 
@@ -86,10 +86,6 @@ The Audio tab is displayed in these situations:
 When SimpleHDA is active alongside AppleALC, the integrated audio driver is shown as SimpleHDA. Codec, vendor, device, and layout information still come from the existing audio registry data. USB, HDMI, and DisplayPort default outputs retain priority.
 
 **Note**: `getdump` is a tool available in the VoodooHDA repository. The download link is usually found in the resources section of each VoodooHDA release. The latest version is available at this [link](https://github.com/CloverHackyColor/VoodooHDA/releases/download/Release312/getdump.zip). VoodooHDA users must have `getdump` installed to get the audio tab. Simply copy the tool to `/usr/local/bin` and that's all.
-
-| |
-| --- |
-| ![Audio](Images/Audio.png) | 
 
 ## Network tab
 
