@@ -20,6 +20,10 @@ class HardwareCollector {
         let connectionHint: String
         /// "Display Serial Number:" value, used to match IOKit framebuffer entries.
         let serial: String
+        /// Trimmed "Key: Value" lines of the display block (details popover).
+        let details: [String]
+        /// Trimmed "Key: Value" lines of the GPU the display hangs from.
+        let gpuDetails: [String]
     }
 
     /// An active display found under an IOFramebuffer in the IORegistry
@@ -62,6 +66,10 @@ class HardwareCollector {
     /// Connection token per display ("builtin", "hdmi", "displayport", "dvi", "vga",
     /// "svideo", "thunderbolt", "airplay", "sidecar"), or "" when unknown.
     var displayConnections: [String] = []
+    /// system_profiler "Key: Value" lines per display and of its GPU, in the
+    /// same order as `displayNames` (Displays tab details popover).
+    var displayDetails: [[String]] = []
+    var displayGPUDetails: [[String]] = []
     var storageType = false
     var storageData = ""
     var storagePercent = 0.0
@@ -150,6 +158,9 @@ class HardwareCollector {
         displayRefreshRates = getDisplayRefreshRates()
         displayNames = getDisplayNames()
         displayConnections = getDisplayConnections()
+        let snapshots = getDisplaySnapshots()
+        displayDetails = snapshots.map(\.details)
+        displayGPUDetails = snapshots.map(\.gpuDetails)
         // Use whichever source reports more displays.  system_profiler is preferred
         // because it includes AirPlay / Sidecar displays that were not always present
         // in NSScreen.screens on older macOS releases, but on macOS 15+ NSScreen also
@@ -200,6 +211,9 @@ class HardwareCollector {
         displayRes = getDisplayRes()
         displayRefreshRates = getDisplayRefreshRates()
         displayConnections = getDisplayConnections()
+        let snapshots = getDisplaySnapshots()
+        displayDetails = snapshots.map(\.details)
+        displayGPUDetails = snapshots.map(\.gpuDetails)
         numberOfDisplays = max(
             displayNames.isEmpty ? 0 : displayNames.count,
             NSScreen.screens.count
@@ -584,6 +598,8 @@ class HardwareCollector {
 
         let lines = content.components(separatedBy: .newlines)
         var snapshots: [DisplaySnapshot] = []
+        // "Key: Value" lines of the GPU section being read (reset at each GPU header).
+        var gpuLines: [String] = []
         var i = 0
 
         while i < lines.count {
@@ -591,6 +607,11 @@ class HardwareCollector {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
 
             guard trimmed == "Displays:" else {
+                if trimmed.hasSuffix(":"), !trimmed.contains(": ") {
+                    gpuLines = []
+                } else if trimmed.contains(": ") {
+                    gpuLines.append(trimmed)
+                }
                 i += 1
                 continue
             }
@@ -658,7 +679,11 @@ class HardwareCollector {
                             serial: displayFieldValue(
                                 "Display Serial Number:",
                                 from: blockLines
-                            )
+                            ),
+                            details: blockLines.map {
+                                $0.trimmingCharacters(in: .whitespaces)
+                            }.filter { $0.contains(": ") },
+                            gpuDetails: gpuLines
                         )
                     )
                     continue
@@ -742,10 +767,8 @@ class HardwareCollector {
 
     private func getStorageInfo() -> (Bool, String, Double) {
         var lines: [String] = []
-        var contentStr = ""
 
         if let content = getCachedFileContent(InitGlobVar.bootvolnameFilePath) {
-            contentStr = content
             lines = content.components(separatedBy: .newlines)
             deviceProtocol =
                 lines.first { $0.contains("Protocol:") }?.components(
@@ -762,7 +785,12 @@ class HardwareCollector {
                 ).last?.trimmingCharacters(in: .whitespaces) ?? "Unknown"
         }
 
-        let isSSd = contentStr.contains("Solid State: Yes")
+        // diskutil pads its values into a column ("Solid State:   Yes"), so
+        // read the field's value instead of matching "Solid State: Yes".
+        let isSSd =
+            lines.first { $0.contains("Solid State:") }?
+            .components(separatedBy: ":").last?
+            .trimmingCharacters(in: .whitespaces) == "Yes"
         let (sizeGB, availableGB) = parseStorageSize(lines)
         let percent = sizeGB > 0 ? availableGB / sizeGB : 0.0
         let percentFree = String(format: "%.2f", percent * 100)

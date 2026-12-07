@@ -66,16 +66,6 @@ final class Tooltips: @unchecked Sendable {
         HCSerialNumber.shared.getHardwareInfo()
     }
 
-    var startupDiskImagetoolTip: String {
-        HardwareCollector.shared.getCachedFileContent(
-            InitGlobVar.bootvollistFilePath
-        ) ?? ""
-    }
-
-    var storageValuetoolTip: String {
-        startupDisktoolTip
-    }
-
     var blVersiontoolTip: String {
         String(
             format: NSLocalizedString(

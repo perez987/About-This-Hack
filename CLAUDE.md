@@ -66,6 +66,7 @@ About-This-Hack/
         │   ├── HCRAM.swift
         │   ├── HCSerialNumber.swift
         │   ├── HCStartupDisk.swift
+        │   ├── HCStorageInspector.swift  ← Disk hardware details for the Storage popover
         │   └── HCVersion.swift
         ├── Models/                    ← Shared state, data init, utilities
         │   ├── CreateDataFiles.swift  ← Async creation of temp data files
@@ -152,8 +153,9 @@ Each tab's view file contains both the SwiftUI `View` struct and a `ViewModel` s
 
 - `OverviewView` + `OverviewViewModel: ObservableObject` (class, `@StateObject`). Includes a `SerialRow` private struct with show/hide toggle (`isSerialHidden: Bool`).
 - `DisplaysView` + `DisplaysViewModel` (enum with static factory)
-- `StorageView` + `StorageViewModel` (enum): one card per local volume, startup disk first (from the launch data, with its tooltips), then the other volumes under `/Volumes` read with FileManager, DiskArbitration and IOKit off the main thread, refreshed on mount/unmount
+- `StorageView` + `StorageViewModel` (enum): one card per local volume, startup disk first (from the launch data), then the other volumes under `/Volumes` read with FileManager, DiskArbitration and IOKit off the main thread, refreshed on mount/unmount
 - Displays and Storage show two or more cards in `PagedCarousel` (in `ViewControllerDisplays.swift`): one card at a time, chevrons, page dots and swipe, no scroll view (a horizontal `ScrollView` made its scroller flash while the sidebar animated)
+- Display and Storage cards have no tooltips: a click opens a popover (pointing-hand cursor via `linkPointer()`; `DetailItem` / `DetailsGrid` in `ViewControllerDisplays.swift`). The display popover lists the display's and its GPU's `SPDisplaysDataType` lines (`HardwareCollector.displayDetails` / `displayGPUDetails`, keys and values localized). The storage popover shows mount point, file system and protocol at once, then the disk hardware read by `StorageHardwareInspector.inspect(mountPoint:)` off the main thread (cached per mount point while the tab is open)
 - `AudioView` + `AudioViewModel` (plain struct)
 - `SupportView` (no dedicated VM, links are inline)
 - `SettingsView` + `SettingsViewModel: ObservableObject`

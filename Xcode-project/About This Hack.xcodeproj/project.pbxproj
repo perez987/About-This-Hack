@@ -42,6 +42,7 @@
 		DC68705A2A6473F000CAD908 /* HCBootloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC6870592A6473F000CAD908 /* HCBootloader.swift */; };
 		DC68705C2A6474B600CAD908 /* HCDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC68705B2A6474B600CAD908 /* HCDisplay.swift */; };
 		HCBLUETOOTH00000000000001 /* HCBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCBLUETOOTH00000000000002 /* HCBluetooth.swift */; };
+		HCSTORAGEINSP000000000001 /* HCStorageInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCSTORAGEINSP000000000002 /* HCStorageInspector.swift */; };
 		HCNETWORK00000000000001 /* HCNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCNETWORK00000000000002 /* HCNetwork.swift */; };
 		LANGSV000000000000001 /* LanguageSelectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGSV000000000000002 /* LanguageSelectorView.swift */; };
 		LANGWC000000000000001 /* LanguageSelectorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGWC000000000000002 /* LanguageSelectorWindowController.swift */; };
@@ -115,6 +116,7 @@
 		DC6870592A6473F000CAD908 /* HCBootloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCBootloader.swift; sourceTree = "<group>"; };
 		DC68705B2A6474B600CAD908 /* HCDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCDisplay.swift; sourceTree = "<group>"; };
 		HCBLUETOOTH00000000000002 /* HCBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCBluetooth.swift; sourceTree = "<group>"; };
+		HCSTORAGEINSP000000000002 /* HCStorageInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCStorageInspector.swift; sourceTree = "<group>"; };
 		HCNETWORK00000000000002 /* HCNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCNetwork.swift; sourceTree = "<group>"; };
 		LANGSV000000000000002 /* LanguageSelectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSelectorView.swift; sourceTree = "<group>"; };
 		LANGWC000000000000002 /* LanguageSelectorWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSelectorWindowController.swift; sourceTree = "<group>"; };
@@ -254,6 +256,7 @@
 				DC6870492A633DDD00CAD908 /* HCMacModel.swift */,
 				HCNETWORK00000000000002 /* HCNetwork.swift */,
 				HCBLUETOOTH00000000000002 /* HCBluetooth.swift */,
+				HCSTORAGEINSP000000000002 /* HCStorageInspector.swift */,
 				DC68704D2A63453900CAD908 /* HCRAM.swift */,
 				DC6870572A6473E400CAD908 /* HCSerialNumber.swift */,
 				DC68704F2A640A9F00CAD908 /* HCStartupDisk.swift */,
@@ -383,6 +386,7 @@
 				VCAUDIO0000000000000001 /* ViewControllerAudio.swift in Sources */,
 				HCNETWORK00000000000001 /* HCNetwork.swift in Sources */,
 				HCBLUETOOTH00000000000001 /* HCBluetooth.swift in Sources */,
+				HCSTORAGEINSP000000000001 /* HCStorageInspector.swift in Sources */,
 				VCNETWORK00000000000001 /* ViewControllerNetwork.swift in Sources */,
 				VCBLUETOOTH00000000000001 /* ViewControllerBluetooth.swift in Sources */,
 				D9E195DA2F1184F5009E9F91 /* SettingsView.swift in Sources */,
@@ -582,7 +586,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1685;
+				CURRENT_PROJECT_VERSION = 1686;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
@@ -599,7 +603,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 5.3.5;
+				MARKETING_VERSION = 5.3.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.0xCUBE.About-This-Hack";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -619,7 +623,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1685;
+				CURRENT_PROJECT_VERSION = 1686;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
@@ -636,7 +640,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 5.3.5;
+				MARKETING_VERSION = 5.3.6;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.0xCUBE.About-This-Hack";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

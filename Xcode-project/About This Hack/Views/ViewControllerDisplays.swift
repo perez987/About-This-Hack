@@ -212,6 +212,7 @@ struct PagedCarousel<Item: Identifiable, Card: View>: View {
 
 private struct DisplayCard: View {
     let info: DisplayInfo
+    @State private var showPopover = false
 
     var body: some View {
         VStack(spacing: 8) {
@@ -254,6 +255,127 @@ private struct DisplayCard: View {
         .padding(.vertical, 14)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
         .shadow(color: .black.opacity(0.1), radius: 6, x: 0, y: 3)
+        .contentShape(RoundedRectangle(cornerRadius: 14))
+        .linkPointer()
+        .onTapGesture { showPopover.toggle() }
+        .popover(isPresented: $showPopover, arrowEdge: .bottom) {
+            DisplayDetailsPopover(info: info)
+        }
+    }
+}
+
+// MARK: - Display Details Popover
+
+private struct DisplayDetailsPopover: View {
+    let info: DisplayInfo
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Image(nsImage: info.image)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 20, height: 20)
+                Text(info.name)
+                    .font(.system(size: 13, weight: .bold))
+            }
+
+            Divider()
+
+            if info.details.isEmpty {
+                Text(
+                    NSLocalizedString(
+                        "displays.no_additional_info",
+                        comment: "No system_profiler data for this display"
+                    )
+                )
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+            } else {
+                DetailsGrid(items: info.details)
+            }
+
+            if !info.gpuDetails.isEmpty {
+                Divider()
+                    .padding(.top, 2)
+
+                HStack(spacing: 8) {
+                    Image(systemName: "cpu")
+                        .font(.system(size: 14, weight: .semibold))
+                        .frame(width: 20, height: 20)
+                    Text(
+                        NSLocalizedString(
+                            "gpu.section_title",
+                            comment: "Graphics section title in the display popover"
+                        )
+                    )
+                    .font(.system(size: 13, weight: .bold))
+                }
+
+                DetailsGrid(items: info.gpuDetails)
+            }
+        }
+        .padding(16)
+        .frame(minWidth: 340, maxWidth: 420)
+    }
+}
+
+// MARK: - Details Grid (shared by the Displays and Storage popovers)
+
+struct DetailItem: Identifiable, Hashable, Sendable {
+    let id = UUID()
+    let key: String
+    let value: String
+}
+
+/// Two-column "Key: Value" grid used in the card popovers.
+struct DetailsGrid: View {
+    let items: [DetailItem]
+
+    var body: some View {
+        Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
+            ForEach(items) { item in
+                GridRow {
+                    Text(item.key + ":")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(.secondary)
+                        .gridColumnAlignment(.trailing)
+                    Text(item.value)
+                        .font(.system(size: 12))
+                        .foregroundColor(.primary)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .gridColumnAlignment(.leading)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Pointing-hand cursor over clickable cards
+
+extension View {
+    /// Pointing-hand cursor while hovering, as for a link.
+    func linkPointer() -> some View {
+        modifier(LinkPointerModifier())
+    }
+}
+
+private struct LinkPointerModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 15.0, *) {
+            // Managed by SwiftUI: AppKit subviews (the linear ProgressView
+            // of the Storage card) reset a pushed NSCursor.
+            content.pointerStyle(.link)
+        } else {
+            content.onHover { inside in
+                if inside {
+                    NSCursor.pointingHand.push()
+                } else {
+                    NSCursor.pop()
+                }
+            }
+        }
     }
 }
 
@@ -267,6 +389,9 @@ struct DisplayInfo: Identifiable {
     /// Localized connection type ("HDMI", "Built-in Display"…), empty when unknown.
     let connection: String
     let image: NSImage
+    /// system_profiler data of the display and of its GPU (details popover).
+    let details: [DetailItem]
+    let gpuDetails: [DetailItem]
 
     init(
         id: UUID = UUID(),
@@ -274,7 +399,9 @@ struct DisplayInfo: Identifiable {
         resolution: String,
         refreshRate: String,
         connection: String = "",
-        image: NSImage
+        image: NSImage,
+        details: [DetailItem] = [],
+        gpuDetails: [DetailItem] = []
     ) {
         self.id = id
         self.name = name
@@ -282,6 +409,8 @@ struct DisplayInfo: Identifiable {
         self.refreshRate = refreshRate
         self.connection = connection
         self.image = image
+        self.details = details
+        self.gpuDetails = gpuDetails
     }
 }
 
@@ -357,7 +486,15 @@ enum DisplaysViewModel {
                 resolution: trimRes,
                 refreshRate: rawRefreshRate,
                 connection: localizedConnection(connectionToken),
-                image: image
+                image: image,
+                details: detailItems(
+                    collector.displayDetails.indices.contains(i)
+                        ? collector.displayDetails[i] : []
+                ),
+                gpuDetails: detailItems(
+                    collector.displayGPUDetails.indices.contains(i)
+                        ? collector.displayGPUDetails[i] : []
+                )
             )
             result.append(display)
         }
@@ -446,6 +583,87 @@ extension DisplaysViewModel {
         default:
             ""
         }
+    }
+
+    /// Localized items from system_profiler "Key: Value" lines.
+    private static func detailItems(_ lines: [String]) -> [DetailItem] {
+        lines.compactMap { line in
+            let parts = line.split(separator: ":", maxSplits: 1)
+            guard parts.count == 2 else { return nil }
+            let value = parts[1].trimmingCharacters(in: .whitespaces)
+            guard !value.isEmpty else { return nil }
+            return DetailItem(
+                key: localizedDetailKey(
+                    parts[0].trimmingCharacters(in: .whitespaces)
+                ),
+                value: localizedDetailValue(value)
+            )
+        }
+    }
+
+    private static func localizedDetailKey(_ rawKey: String) -> String {
+        let key: String? =
+            switch rawKey {
+            // Display keys
+            case "Resolution": "display.key.resolution"
+            case "UI Looks like": "display.key.ui_looks_like"
+            case "Main Display": "display.key.main_display"
+            case "Mirror": "display.key.mirror"
+            case "Mirror Status": "display.key.mirror_status"
+            case "Online": "display.key.online"
+            case "Rotation": "display.key.rotation"
+            case "Automatically Adjust Brightness": "display.key.auto_brightness"
+            case "Television": "display.key.television"
+            case "Connection Type": "display.key.connection_type"
+            case "Framebuffer Depth": "display.key.framebuffer_depth"
+            case "Display Serial Number": "display.key.serial_number"
+            case "Display Type": "display.key.display_type"
+            case "Adapter Type": "display.key.adapter_type"
+            case "Adapter Firmware Version": "display.key.adapter_firmware"
+            case "Ambient Brightness Enabled": "display.key.ambient_brightness"
+            case "True Tone": "display.key.true_tone"
+            case "HDR": "display.key.hdr"
+            case "Refresh Rate": "display.key.refresh_rate"
+            // GPU keys
+            case "Chipset Model": "gpu.key.chipset_model"
+            case "Type": "gpu.key.type"
+            case "Bus": "gpu.key.bus"
+            case "Slot": "gpu.key.slot"
+            case "PCIe Lane Width": "gpu.key.pcie_lane_width"
+            case "Total Number of Cores": "gpu.key.cores"
+            case "Vendor": "gpu.key.vendor"
+            case "Metal Support": "gpu.key.metal"
+            case "VRAM (Total)", "VRAM (Dynamic, Max)": "gpu.key.vram"
+            case "Device ID": "gpu.key.device_id"
+            case "Revision ID": "gpu.key.revision_id"
+            case "ROM Revision": "gpu.key.rom_revision"
+            case "VBIOS Version": "gpu.key.vbios_version"
+            case "EFI Driver Version": "gpu.key.efi_driver"
+            case "Automatic Graphics Switching": "gpu.key.auto_switching"
+            case "GPU Ejectable": "gpu.key.ejectable"
+            case "gMux Version": "gpu.key.gmux_version"
+            default: nil
+            }
+        guard let key else { return rawKey }
+        return NSLocalizedString(key, value: rawKey, comment: "")
+    }
+
+    private static func localizedDetailValue(_ rawValue: String) -> String {
+        let key: String? =
+            switch rawValue {
+            case "Yes": "display.val.yes"
+            case "No": "display.val.no"
+            case "Off": "display.val.off"
+            case "On": "display.val.on"
+            case "Supported": "display.val.supported"
+            case "Built-In", "Built-in": "display.val.built_in"
+            case "External": "display.val.external"
+            case "Hardware Mirror": "display.val.hardware_mirror"
+            case "Software Mirror": "display.val.software_mirror"
+            default: nil
+            }
+        guard let key else { return rawValue }
+        return NSLocalizedString(key, value: rawValue, comment: "")
     }
 
     private static func removeParentheses(_ text: String) -> String {

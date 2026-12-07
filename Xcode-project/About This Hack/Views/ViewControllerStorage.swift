@@ -18,17 +18,24 @@ struct StorageView: View {
     @State private var volumes: [StorageVolume] = [
         StorageViewModel.startupVolume()
     ]
+    /// Popover hardware details already read, by mount point; cleared each
+    /// time the tab appears.
+    @State private var detailsCache: [String: [DetailItem]] = [:]
 
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
             PagedCarousel(items: volumes, pageWidth: 320) { volume in
-                StorageCard(volume: volume)
+                StorageCard(
+                    volume: volume,
+                    cachedDetails: $detailsCache[volume.id]
+                )
             }
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task {
+            detailsCache.removeAll()
             await reload()
         }
         // Follow volumes being mounted or ejected while the tab is open.
@@ -61,6 +68,8 @@ struct StorageView: View {
 
 private struct StorageCard: View {
     let volume: StorageVolume
+    @Binding var cachedDetails: [DetailItem]?
+    @State private var showPopover = false
 
     private var tintColor: Color {
         if volume.usedFraction >= 0.9 { return .red }
@@ -75,20 +84,17 @@ private struct StorageCard: View {
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 120, height: 120)
                 .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
-                .help(volume.imageTooltip)
 
             Text(volume.summary)
                 .font(.system(size: 13))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .help(volume.valueTooltip)
 
             VStack(spacing: 4) {
                 ProgressView(value: volume.usedFraction, total: 1.0)
                     .progressViewStyle(.linear)
                     .tint(tintColor)
                     .frame(maxWidth: 260)
-                    .help(volume.valueTooltip)
                 HStack {
                     Spacer()
                     Text(
@@ -103,6 +109,64 @@ private struct StorageCard: View {
                 .frame(maxWidth: 260)
             }
         }
+        .contentShape(Rectangle())
+        .linkPointer()
+        .onTapGesture { showPopover.toggle() }
+        .popover(isPresented: $showPopover, arrowEdge: .bottom) {
+            StorageDetailsPopover(
+                volume: volume,
+                cachedDetails: $cachedDetails
+            )
+        }
+    }
+}
+
+// MARK: - Storage Details Popover
+
+private struct StorageDetailsPopover: View {
+    let volume: StorageVolume
+    @Binding var cachedDetails: [DetailItem]?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Image(nsImage: volume.image)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 20, height: 20)
+                Text(volume.name)
+                    .font(.system(size: 13, weight: .bold))
+            }
+
+            Divider()
+
+            DetailsGrid(items: volume.baseDetails + (cachedDetails ?? []))
+
+            if cachedDetails == nil {
+                HStack(spacing: 8) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text(
+                        NSLocalizedString(
+                            "loading.data.message",
+                            comment: "Loading data"
+                        )
+                    )
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+                }
+            }
+        }
+        .padding(16)
+        .frame(minWidth: 340, maxWidth: 420)
+        .task {
+            guard cachedDetails == nil else { return }
+            let mountPoint = volume.id
+            let details = await Task.detached(priority: .userInitiated) {
+                StorageHardwareInspector.inspect(mountPoint: mountPoint)
+            }.value
+            cachedDetails = details
+        }
     }
 }
 
@@ -111,12 +175,15 @@ private struct StorageCard: View {
 struct StorageVolume: Identifiable, Sendable {
     /// Mount point ("/" for the startup disk).
     let id: String
+    /// Volume name, shown in the popover header.
+    let name: String
     let imageName: String
     /// Two lines: "Name (Location Protocol)" and size / available space.
     let summary: String
     let usedFraction: Double
-    let imageTooltip: String
-    let valueTooltip: String
+    /// Mount point, file system and protocol, shown in the popover while
+    /// the hardware details load.
+    let baseDetails: [DetailItem]
 
     var image: NSImage {
         NSImage(named: imageName)
@@ -139,17 +206,65 @@ enum StorageViewModel {
     /// The startup disk, from the data already collected at launch.
     static func startupVolume() -> StorageVolume {
         let hc = HardwareCollector.shared
-        let t = Tooltips.shared
         let osSpecific =
             "\(HCVersion.shared.osName) \(hc.deviceLocation) \(hc.storageType ? "SSD" : "HDD")"
+        let root = try? URL(fileURLWithPath: "/").resourceValues(forKeys: [
+            .volumeNameKey, .volumeLocalizedFormatDescriptionKey,
+        ])
         return StorageVolume(
             id: "/",
+            name: root?.volumeName ?? HCStartupDisk.shared.getStartupDisk(),
             imageName: osSpecific,
             summary: hc.storageData,
             usedFraction: hc.storagePercent,
-            imageTooltip: t.startupDiskImagetoolTip,
-            valueTooltip: t.storageValuetoolTip
+            baseDetails: baseDetails(
+                mountPoint: "/",
+                fileSystem: root?.volumeLocalizedFormatDescription,
+                protocol: hc.deviceProtocol
+            )
         )
+    }
+
+    private static func baseDetails(
+        mountPoint: String,
+        fileSystem: String?,
+        protocol proto: String
+    ) -> [DetailItem] {
+        var items = [
+            DetailItem(
+                key: NSLocalizedString(
+                    "storage.key.mount_point",
+                    value: "Mount Point",
+                    comment: ""
+                ),
+                value: mountPoint
+            )
+        ]
+        if let fileSystem, !fileSystem.isEmpty {
+            items.append(
+                DetailItem(
+                    key: NSLocalizedString(
+                        "storage.key.filesystem",
+                        value: "File System",
+                        comment: ""
+                    ),
+                    value: fileSystem
+                )
+            )
+        }
+        if !proto.isEmpty {
+            items.append(
+                DetailItem(
+                    key: NSLocalizedString(
+                        "storage.key.protocol",
+                        value: "Protocol",
+                        comment: ""
+                    ),
+                    value: proto
+                )
+            )
+        }
+        return items
     }
 
     /// Every other local volume mounted under /Volumes (external disks,
@@ -214,13 +329,6 @@ enum StorageViewModel {
             let rawProtocol =
                 description[kDADiskDescriptionDeviceProtocolKey as String]
                 as? String ?? ""
-            let model =
-                (description[kDADiskDescriptionDeviceModelKey as String]
-                as? String ?? "")
-                .trimmingCharacters(in: .whitespaces)
-            let bsdName =
-                description[kDADiskDescriptionMediaBSDNameKey as String]
-                as? String ?? ""
             let media = mediaInfo(of: disk)
             let isDiskImage =
                 media.isDiskImage || rawProtocol == "Disk Image"
@@ -248,33 +356,20 @@ enum StorageViewModel {
                 \(String(format: "%.2f", sizeGB)) GB (\(String(format: "%.2f", freeGB)) GB \(available) - \(String(format: "%.2f", freeFraction * 100))%)
                 """
 
-            var details = ["Mount Point: \(path)"]
-            if let fs = values.volumeLocalizedFormatDescription {
-                details.append("File System: \(fs)")
-            }
-            if !bsdName.isEmpty {
-                details.append("Device Identifier: \(bsdName)")
-            }
-            if !model.isEmpty { details.append("Device Model: \(model)") }
-            if !proto.isEmpty { details.append("Protocol: \(proto)") }
-            details.append("Device Location: \(location)")
-            if !isDiskImage {
-                details.append(
-                    "Solid State: \(media.isSolidState ? "Yes" : "No")"
-                )
-            }
-            let tooltip = details.joined(separator: "\n")
-
             let volume = StorageVolume(
                 id: path,
+                name: name,
                 imageName: imageName(
                     external: !isInternal || isDiskImage,
                     solidState: media.isSolidState
                 ),
                 summary: summary,
                 usedFraction: 1 - freeFraction,
-                imageTooltip: tooltip,
-                valueTooltip: tooltip
+                baseDetails: baseDetails(
+                    mountPoint: path,
+                    fileSystem: values.volumeLocalizedFormatDescription,
+                    protocol: proto
+                )
             )
             found.append((volume, !isInternal, isDiskImage))
         }
