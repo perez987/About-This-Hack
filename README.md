@@ -68,7 +68,15 @@ Get a clear picture of your connected disks, including name, available space, an
 
 | | |
 | --- | --- |
-| ![Storage](Images/Disk1.png) | ![Storage](Images/Disk2.png) | 
+| ![Storage](Images/Disk1.png) | ![Storage](Images/Disk2.png) |
+
+## Popover
+
+Add disk and display details popover to Storage and Displays tab.
+
+| |
+| --- |
+| ![Popover](Images/Popover.png) |
 
 ## Audio
 
