@@ -2,8 +2,13 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.3.6</title>
+            <title>Version 5.3.7</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.3.7</h3>
+				<ul>
+					<li>Add eject button to Storage tab</li>
+					<li>Idea comes from iTGower/AboutThisMac upstream, with modifications</li>
+				</ul>
 				<h3>What's New in About This Hack 5.3.6</h3>
 				<ul>
 					<li>Add details popovers to Displays and Storage cards</li>
@@ -51,14 +56,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1686</sparkle:version>
-            <sparkle:shortVersionString>5.3.6</sparkle:shortVersionString>
+            <sparkle:version>1687</sparkle:version>
+            <sparkle:shortVersionString>5.3.7</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Mon, 07 Dec 2026 21:22:40 +0100</pubDate>
+            <pubDate>Tue, 08 Dec 2026 12:22:59 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.3.6/About.This.Hack.5.3.6.dmg"
-                length="7022781"
-                sparkle:edSignature="/iygibiE/sW3sSjdQl8piWog/DMhwlfvmWqND9tT0/Un28tTDqXKStQvGR/M+TvywCug36ZMDHAuMN/sWHbECw=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.3.7/About.This.Hack.5.3.7.dmg"
+                length="7021982"
+                sparkle:edSignature="MQHJ6zqL0x8OICWqid5xcWOJvmAkF5JOBXUFi7FlGeDxI0EgQjijPwW0PO8cmMV7Yp2Fu5EuxQ4maM7UjJ/pCA=="
                 type="application/octet-stream"
             />
         </item>

@@ -1,5 +1,10 @@
 # Releases Changelog
 
+## 5.3.7 - Dec 8, 2026
+
+- Add eject button to Storage tab
+- Idea comes from iTGower/AboutThisMac upstream, with modifications
+
 ## 5.3.6 - Dec 7, 2026
 
 - Add details popovers to Displays and Storage cards
