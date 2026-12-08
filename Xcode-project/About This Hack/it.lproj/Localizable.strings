@@ -237,6 +237,7 @@
 "storage.key.mount_point" = "Punto di montaggio";
 "storage.key.filesystem" = "File system";
 "storage.key.protocol" = "Protocollo";
+"storage.key.system" = "Sistema operativo";
 "storage.key.bsd_name" = "Nome BSD";
 "storage.key.device_model" = "Modello";
 "storage.key.firmware" = "Firmware";

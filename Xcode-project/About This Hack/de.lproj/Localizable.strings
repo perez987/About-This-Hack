@@ -237,6 +237,7 @@
 "storage.key.mount_point" = "Einhängepunkt";
 "storage.key.filesystem" = "Dateisystem";
 "storage.key.protocol" = "Protokoll";
+"storage.key.system" = "Betriebssystem";
 "storage.key.bsd_name" = "BSD-Name";
 "storage.key.device_model" = "Modell";
 "storage.key.firmware" = "Firmware";

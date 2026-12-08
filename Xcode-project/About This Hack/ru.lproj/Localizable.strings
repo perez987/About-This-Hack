@@ -237,6 +237,7 @@
 "storage.key.mount_point" = "Точка монтирования";
 "storage.key.filesystem" = "Файловая система";
 "storage.key.protocol" = "Протокол";
+"storage.key.system" = "Операционная система";
 "storage.key.bsd_name" = "Имя BSD";
 "storage.key.device_model" = "Модель";
 "storage.key.firmware" = "Прошивка";

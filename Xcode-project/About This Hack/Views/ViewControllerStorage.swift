@@ -279,8 +279,8 @@ struct StorageVolume: Identifiable, Sendable {
 enum StorageViewModel {
     /// Disk icon name, e.g. "Sequoia External SSD"; StorageVolume.image falls
     /// back to the generic "SSD" / "HDD" when the OS-specific set is missing.
-    /// `osName` is the release installed on the volume (nil when it holds no
-    /// macOS: the running release is used).
+    /// `osName` is the system installed on the volume, a macOS release or
+    /// "Windows" (nil when it holds none: the running release is used).
     private static func imageName(
         external: Bool,
         solidState: Bool,
@@ -308,7 +308,8 @@ enum StorageViewModel {
             baseDetails: baseDetails(
                 mountPoint: "/",
                 fileSystem: root?.volumeLocalizedFormatDescription,
-                protocol: hc.deviceProtocol
+                protocol: hc.deviceProtocol,
+                system: runningSystemDescription()
             )
         )
     }
@@ -316,7 +317,8 @@ enum StorageViewModel {
     private static func baseDetails(
         mountPoint: String,
         fileSystem: String?,
-        protocol proto: String
+        protocol proto: String,
+        system: String? = nil
     ) -> [DetailItem] {
         var items = [
             DetailItem(
@@ -352,7 +354,29 @@ enum StorageViewModel {
                 )
             )
         }
+        if let system, !system.isEmpty {
+            items.append(
+                DetailItem(
+                    key: NSLocalizedString(
+                        "storage.key.system",
+                        value: "Operating System",
+                        comment: ""
+                    ),
+                    value: system
+                )
+            )
+        }
         return items
+    }
+
+    /// "macOS Sequoia 15.4 (24E248)" for the startup disk.
+    private static func runningSystemDescription() -> String {
+        let version = HCVersion.shared
+        guard !version.osNumber.isEmpty else { return "" }
+        let name = version.osName.isEmpty ? "" : " \(version.osName)"
+        let build =
+            version.osBuildNumber.isEmpty ? "" : " (\(version.osBuildNumber))"
+        return "macOS\(name) \(version.osNumber)\(build)"
     }
 
     /// Every other local volume mounted under /Volumes (external disks,
@@ -382,7 +406,7 @@ enum StorageViewModel {
         else { return [] }
 
         var found: [(volume: StorageVolume, external: Bool, image: Bool)] = []
-        let installedByGroup = installedMacOSByVolumeGroup(
+        let installedByGroup = installedSystemByVolumeGroup(
             urls: urls,
             session: session
         )
@@ -454,16 +478,16 @@ enum StorageViewModel {
                 \(String(format: "%.2f", sizeGB)) GB (\(String(format: "%.2f", freeGB)) GB \(available) - \(String(format: "%.2f", freeFraction * 100))%)
                 """
 
+            let system =
+                installedSystem(atVolume: path)
+                ?? volumeGroupUUID(of: disk).flatMap { installedByGroup[$0] }
             let volume = StorageVolume(
                 id: path,
                 name: name,
                 imageName: imageName(
                     external: !isInternal || isDiskImage,
                     solidState: media.isSolidState,
-                    osName: installedMacOS(atVolume: path)
-                        ?? volumeGroupUUID(of: disk).flatMap {
-                            installedByGroup[$0]
-                        }
+                    osName: system?.iconName
                 ),
                 summary: summary,
                 usedFraction: 1 - freeFraction,
@@ -471,7 +495,8 @@ enum StorageViewModel {
                 baseDetails: baseDetails(
                     mountPoint: path,
                     fileSystem: values.volumeLocalizedFormatDescription,
-                    protocol: proto
+                    protocol: proto,
+                    system: system?.description
                 )
             )
             found.append((volume, !isInternal, isDiskImage))
@@ -548,12 +573,32 @@ enum StorageViewModel {
         }
     }
 
-    // MARK: Installed macOS
+    // MARK: Installed system
 
-    /// Release name of the macOS installed on a mounted System volume, read
-    /// from its SystemVersion.plist ("" for an unknown release, so the generic
-    /// disk icon is used); nil when the volume holds no macOS.
-    private static func installedMacOS(atVolume path: String) -> String? {
+    /// Operating system installed on a volume.
+    private struct InstalledSystem {
+        /// First word(s) of the disk icon names: a macOS release ("Sequoia")
+        /// or "Windows"; "" for an unknown macOS release, so the generic disk
+        /// icon is used.
+        let iconName: String
+        /// Shown in the popover: "macOS Sonoma 14.7 (23H124)",
+        /// "Windows 11 (10.0.26100)".
+        let description: String
+    }
+
+    /// The macOS or Windows installed on a mounted volume; nil when it holds
+    /// neither.
+    private static func installedSystem(atVolume path: String)
+        -> InstalledSystem?
+    {
+        installedMacOS(atVolume: path) ?? installedWindows(atVolume: path)
+    }
+
+    /// macOS installed on a mounted System volume, read from its
+    /// SystemVersion.plist.
+    private static func installedMacOS(atVolume path: String)
+        -> InstalledSystem?
+    {
         let plist = URL(fileURLWithPath: path)
             .appendingPathComponent(
                 "System/Library/CoreServices/SystemVersion.plist"
@@ -565,7 +610,13 @@ enum StorageViewModel {
             ) as? [String: Any],
             let version = info["ProductVersion"] as? String
         else { return nil }
-        return diskIconOSName(forProductVersion: version)
+        let name = diskIconOSName(forProductVersion: version)
+        let build = (info["ProductBuildVersion"] as? String).map { " (\($0))" }
+        return InstalledSystem(
+            iconName: name,
+            description:
+                "macOS\(name.isEmpty ? "" : " \(name)") \(version)\(build ?? "")"
+        )
     }
 
     /// Release name in the disk icon names, from Snow Leopard (10.6) on.
@@ -594,16 +645,88 @@ enum StorageViewModel {
         }
     }
 
-    /// The macOS of every mounted System volume, keyed by its APFS volume
+    /// Windows installed on a mounted volume (usually NTFS, mounted read-only
+    /// by macOS): recognised by its kernel, Windows\System32\ntoskrnl.exe.
+    /// The release comes from the version resource of kernel32.dll, which is
+    /// much smaller than the kernel.
+    private static func installedWindows(atVolume path: String)
+        -> InstalledSystem?
+    {
+        let root = URL(fileURLWithPath: path)
+        guard let windows = child(named: "Windows", of: root),
+            let system32 = child(named: "System32", of: windows),
+            let kernel = child(named: "ntoskrnl.exe", of: system32)
+        else { return nil }
+        let version =
+            child(named: "kernel32.dll", of: system32).flatMap(peFileVersion)
+            ?? peFileVersion(kernel)
+        guard let version else {
+            return InstalledSystem(iconName: "Windows", description: "Windows")
+        }
+        let release =
+            switch (version.major, version.minor) {
+            case (10, _): version.build >= 22000 ? "11" : "10"
+            case (6, 3): "8.1"
+            case (6, 2): "8"
+            case (6, 1): "7"
+            case (6, 0): "Vista"
+            case (5, 1), (5, 2): "XP"
+            default: ""
+            }
+        return InstalledSystem(
+            iconName: "Windows",
+            description:
+                "Windows\(release.isEmpty ? "" : " \(release)") (\(version.major).\(version.minor).\(version.build))"
+        )
+    }
+
+    /// Item of a folder by name, ignoring case (Windows does not keep a
+    /// consistent case: "WINDOWS\system32" on older releases).
+    private static func child(named name: String, of folder: URL) -> URL? {
+        let exact = folder.appendingPathComponent(name)
+        if FileManager.default.fileExists(atPath: exact.path) { return exact }
+        let items =
+            (try? FileManager.default.contentsOfDirectory(atPath: folder.path))
+            ?? []
+        return items.first { $0.caseInsensitiveCompare(name) == .orderedSame }
+            .map { folder.appendingPathComponent($0) }
+    }
+
+    /// Product version in the VS_FIXEDFILEINFO of a Windows executable,
+    /// found by its signature 0xFEEF04BD.
+    private static func peFileVersion(_ url: URL) -> (
+        major: Int, minor: Int, build: Int
+    )? {
+        guard
+            let data = try? Data(contentsOf: url, options: .mappedIfSafe),
+            let range = data.range(of: Data([0xBD, 0x04, 0xEF, 0xFE])),
+            range.lowerBound + 24 <= data.endIndex
+        else { return nil }
+        func dword(_ offset: Int) -> UInt32 {
+            let start = range.lowerBound + offset
+            return data[start..<start + 4].enumerated().reduce(0) {
+                $0 | UInt32($1.element) << (8 * UInt32($1.offset))
+            }
+        }
+        // dwSignature, dwStrucVersion, dwFileVersionMS/LS,
+        // dwProductVersionMS (16), dwProductVersionLS (20)
+        let versionMS = dword(16)
+        let versionLS = dword(20)
+        let major = Int(versionMS >> 16)
+        guard major > 0 else { return nil }
+        return (major, Int(versionMS & 0xFFFF), Int(versionLS >> 16))
+    }
+
+    /// The system of every mounted System volume, keyed by its APFS volume
     /// group, so that the "<name> - Data" volume of the same installation
     /// gets the same icon.
-    private static func installedMacOSByVolumeGroup(
+    private static func installedSystemByVolumeGroup(
         urls: [URL],
         session: DASession
-    ) -> [String: String] {
-        var result: [String: String] = [:]
+    ) -> [String: InstalledSystem] {
+        var result: [String: InstalledSystem] = [:]
         for url in urls where url.path.hasPrefix("/Volumes/") {
-            guard let osName = installedMacOS(atVolume: url.path),
+            guard let system = installedMacOS(atVolume: url.path),
                 let disk = DADiskCreateFromVolumePath(
                     kCFAllocatorDefault,
                     session,
@@ -611,7 +734,7 @@ enum StorageViewModel {
                 ),
                 let group = volumeGroupUUID(of: disk)
             else { continue }
-            result[group] = osName
+            result[group] = system
         }
         return result
     }
