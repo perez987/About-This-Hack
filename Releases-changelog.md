@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.3.9 - Dec 8, 2026
+
+- Update the Windows drive icons with high-quality alternatives
+
 ## 5.3.8 - Dec 8, 2026
 
 - Show the installed macOS disk icon for other volumes in Storage
