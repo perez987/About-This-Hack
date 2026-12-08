@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.3.7</title>
+            <title>Version 5.3.8</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack-glass 5.3.8</h3>
+				<ul>
+					<li>Show the installed macOS disk icon for other volumes in Storage</li>
+				</ul>
 				<h3>What's New in About This Hack-glass 5.3.7</h3>
 				<ul>
 					<li>Add eject button to Storage tab</li>
@@ -56,14 +60,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1687</sparkle:version>
-            <sparkle:shortVersionString>5.3.7</sparkle:shortVersionString>
+            <sparkle:version>1688</sparkle:version>
+            <sparkle:shortVersionString>5.3.8</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Tue, 08 Dec 2026 12:29:54 +0100</pubDate>
+            <pubDate>Tue, 08 Dec 2026 17:43:45 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.3.7/About.This.Hack-glass.5.3.7.dmg"
-                length="7023289"
-                sparkle:edSignature="8lxlhYimyebwZVob3j6yOdxefHquZLWn3c5ePV/I5/f6vcp4PdS8syvMDqdE8ypGKYZ1uOoBWYb6tCuch7h4CQ=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.3.8/About.This.Hack-glass.5.3.8.dmg"
+                length="9515402"
+                sparkle:edSignature="ItFhkaj4rfuR8SkyZvQ8ttGUTgI9PTlEeHe63QPlsu9jaLTRlAr4vxeLQ/6T/Z6SwI0BgD4Yg1XBlcd/pL2gCA=="
                 type="application/octet-stream"
             />
         </item>
