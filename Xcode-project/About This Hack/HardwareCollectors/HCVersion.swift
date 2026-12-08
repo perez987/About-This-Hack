@@ -46,22 +46,33 @@ class HCVersion {
     }
 
     private func setOSVersion(osNumber: String) {
+        osVersion = Self.macOSVersion(forProductVersion: osNumber)
+    }
+
+    /// Release for a ProductVersion such as "15.4.1" (also used for the
+    /// macOS installed on other volumes, see the Storage tab).
+    static func macOSVersion(forProductVersion osNumber: String) -> MacOSVersion {
         switch osNumber.prefix(2) {
-        case "27": osVersion = .goldengate
-        case "26": osVersion = .tahoe
-        case "15": osVersion = .sequoia
-        case "14": osVersion = .sonoma
-        case "13": osVersion = .ventura
-        case "12": osVersion = .monterey
-        case "11": osVersion = .bigSur
-        case "10":
-            osVersion = osNumber.prefix(5) == "10.16" ? .bigSur : .unknown
-        default: osVersion = .unknown
+        case "27": .goldengate
+        case "26": .tahoe
+        case "15": .sequoia
+        case "14": .sonoma
+        case "13": .ventura
+        case "12": .monterey
+        case "11": .bigSur
+        case "10": osNumber.prefix(5) == "10.16" ? .bigSur : .unknown
+        default: .unknown
         }
     }
 
     private func macOSVersionToString() -> String {
-        switch osVersion {
+        Self.name(of: osVersion)
+    }
+
+    /// Release name used in the asset names ("Sequoia", "Golden Gate"),
+    /// empty for .unknown.
+    static func name(of version: MacOSVersion) -> String {
+        switch version {
         case .bigSur: "Big Sur"
         case .monterey: "Monterey"
         case .ventura: "Ventura"

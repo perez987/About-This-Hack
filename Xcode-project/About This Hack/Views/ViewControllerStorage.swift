@@ -279,10 +279,16 @@ struct StorageVolume: Identifiable, Sendable {
 enum StorageViewModel {
     /// Disk icon name, e.g. "Sequoia External SSD"; StorageVolume.image falls
     /// back to the generic "SSD" / "HDD" when the OS-specific set is missing.
-    private static func imageName(external: Bool, solidState: Bool) -> String {
+    /// `osName` is the release installed on the volume (nil when it holds no
+    /// macOS: the running release is used).
+    private static func imageName(
+        external: Bool,
+        solidState: Bool,
+        osName: String? = nil
+    ) -> String {
         let location = external ? "External" : "Internal"
         return
-            "\(HCVersion.shared.osName) \(location) \(solidState ? "SSD" : "HDD")"
+            "\(osName ?? HCVersion.shared.osName) \(location) \(solidState ? "SSD" : "HDD")"
     }
 
     /// The startup disk, from the data already collected at launch.
@@ -376,6 +382,10 @@ enum StorageViewModel {
         else { return [] }
 
         var found: [(volume: StorageVolume, external: Bool, image: Bool)] = []
+        let installedByGroup = installedMacOSByVolumeGroup(
+            urls: urls,
+            session: session
+        )
 
         for url in urls {
             let path = url.path
@@ -449,7 +459,11 @@ enum StorageViewModel {
                 name: name,
                 imageName: imageName(
                     external: !isInternal || isDiskImage,
-                    solidState: media.isSolidState
+                    solidState: media.isSolidState,
+                    osName: installedMacOS(atVolume: path)
+                        ?? volumeGroupUUID(of: disk).flatMap {
+                            installedByGroup[$0]
+                        }
                 ),
                 summary: summary,
                 usedFraction: 1 - freeFraction,
@@ -532,6 +546,92 @@ enum StorageViewModel {
                 ]
             )
         }
+    }
+
+    // MARK: Installed macOS
+
+    /// Release name of the macOS installed on a mounted System volume, read
+    /// from its SystemVersion.plist ("" for an unknown release, so the generic
+    /// disk icon is used); nil when the volume holds no macOS.
+    private static func installedMacOS(atVolume path: String) -> String? {
+        let plist = URL(fileURLWithPath: path)
+            .appendingPathComponent(
+                "System/Library/CoreServices/SystemVersion.plist"
+            )
+        guard let data = try? Data(contentsOf: plist),
+            let info = try? PropertyListSerialization.propertyList(
+                from: data,
+                format: nil
+            ) as? [String: Any],
+            let version = info["ProductVersion"] as? String
+        else { return nil }
+        return diskIconOSName(forProductVersion: version)
+    }
+
+    /// Release name in the disk icon names, from Snow Leopard (10.6) on.
+    private static func diskIconOSName(forProductVersion version: String)
+        -> String
+    {
+        let parts = version.split(separator: ".").compactMap { Int($0) }
+        guard parts.first == 10, parts.count > 1 else {
+            return HCVersion.name(
+                of: HCVersion.macOSVersion(forProductVersion: version)
+            )
+        }
+        return switch parts[1] {
+        case 6: "Snow Leopard"
+        case 7: "Lion"
+        case 8: "Mountain Lion"
+        case 9: "Mavericks"
+        case 10: "Yosemite"
+        case 11: "El Capitan"
+        case 12: "Sierra"
+        case 13: "High Sierra"
+        case 14: "Mojave"
+        case 15: "Catalina"
+        case 16: "Big Sur"
+        default: ""
+        }
+    }
+
+    /// The macOS of every mounted System volume, keyed by its APFS volume
+    /// group, so that the "<name> - Data" volume of the same installation
+    /// gets the same icon.
+    private static func installedMacOSByVolumeGroup(
+        urls: [URL],
+        session: DASession
+    ) -> [String: String] {
+        var result: [String: String] = [:]
+        for url in urls where url.path.hasPrefix("/Volumes/") {
+            guard let osName = installedMacOS(atVolume: url.path),
+                let disk = DADiskCreateFromVolumePath(
+                    kCFAllocatorDefault,
+                    session,
+                    url as CFURL
+                ),
+                let group = volumeGroupUUID(of: disk)
+            else { continue }
+            result[group] = osName
+        }
+        return result
+    }
+
+    /// APFS volume group shared by the System and Data volumes of one
+    /// installation (nil outside a group).
+    private static func volumeGroupUUID(of disk: DADisk) -> String? {
+        let media = DADiskCopyIOMedia(disk)
+        guard media != 0 else { return nil }
+        defer { IOObjectRelease(media) }
+        guard
+            let uuid = IORegistryEntryCreateCFProperty(
+                media,
+                "VolGroupUUID" as CFString,
+                kCFAllocatorDefault,
+                0
+            )?.takeRetainedValue() as? String,
+            uuid != "00000000-0000-0000-0000-000000000000"
+        else { return nil }
+        return uuid
     }
 
     /// True for volumes whose real mount point is under /System/Volumes
