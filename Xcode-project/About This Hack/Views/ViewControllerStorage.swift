@@ -70,6 +70,8 @@ private struct StorageCard: View {
     let volume: StorageVolume
     @Binding var cachedDetails: [DetailItem]?
     @State private var showPopover = false
+    @State private var isEjecting = false
+    @State private var ejectError: String?
 
     private var tintColor: Color {
         if volume.usedFraction >= 0.9 { return .red }
@@ -112,12 +114,89 @@ private struct StorageCard: View {
         .contentShape(Rectangle())
         .linkPointer()
         .onTapGesture { showPopover.toggle() }
+        .overlay(alignment: .topTrailing) {
+            if volume.isEjectable {
+                EjectButton(isEjecting: isEjecting, action: eject)
+            }
+        }
         .popover(isPresented: $showPopover, arrowEdge: .bottom) {
             StorageDetailsPopover(
                 volume: volume,
                 cachedDetails: $cachedDetails
             )
         }
+        .alert(
+            String(
+                format: NSLocalizedString(
+                    "storage.eject_error_title",
+                    comment: "Eject failed alert title"
+                ),
+                volume.name
+            ),
+            isPresented: Binding(
+                get: { ejectError != nil },
+                set: { if !$0 { ejectError = nil } }
+            )
+        ) {
+            // No actions: SwiftUI adds a localized OK button
+        } message: {
+            Text(ejectError ?? "")
+        }
+    }
+
+    private func eject() {
+        guard !isEjecting else { return }
+        isEjecting = true
+        showPopover = false
+        Task {
+            do {
+                // On success the unmount notification removes this card
+                try await StorageViewModel.eject(mountPoint: volume.id)
+            } catch {
+                ejectError = error.localizedDescription
+            }
+            isEjecting = false
+        }
+    }
+}
+
+// MARK: - Eject Button
+
+private struct EjectButton: View {
+    let isEjecting: Bool
+    let action: () -> Void
+    @State private var isHovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Group {
+                if isEjecting {
+                    ProgressView()
+                        .controlSize(.small)
+                } else {
+                    Image(systemName: "eject.fill")
+                        .font(.system(size: 11, weight: .bold))
+                }
+            }
+            .foregroundColor(.primary.opacity(isHovering ? 0.95 : 0.65))
+            .frame(width: 26, height: 26)
+            .background(
+                Circle().fill(Color.primary.opacity(isHovering ? 0.18 : 0.07))
+            )
+            .overlay(
+                Circle().stroke(
+                    Color.primary.opacity(isHovering ? 0.3 : 0.12),
+                    lineWidth: 1
+                )
+            )
+            .scaleEffect(isHovering ? 1.08 : 1.0)
+            .animation(.easeOut(duration: 0.15), value: isHovering)
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(isEjecting)
+        .help(NSLocalizedString("storage.eject", comment: "Eject button"))
+        .onHover { isHovering = $0 }
     }
 }
 
@@ -181,6 +260,9 @@ struct StorageVolume: Identifiable, Sendable {
     /// Two lines: "Name (Location Protocol)" and size / available space.
     let summary: String
     let usedFraction: Double
+    /// Shows the eject button: external disks, removable media and disk
+    /// images (never the startup disk).
+    var isEjectable = false
     /// Mount point, file system and protocol, shown in the popover while
     /// the hardware details load.
     let baseDetails: [DetailItem]
@@ -333,6 +415,12 @@ enum StorageViewModel {
             let isDiskImage =
                 media.isDiskImage || rawProtocol == "Disk Image"
                 || rawProtocol == "Virtual Interface"
+            let isEjectable =
+                !isInternal || isDiskImage
+                || description[kDADiskDescriptionMediaEjectableKey as String]
+                    as? Bool ?? false
+                || description[kDADiskDescriptionMediaRemovableKey as String]
+                    as? Bool ?? false
 
             // Same wording as diskutil, which the startup disk line uses.
             let location = isInternal ? "Internal" : "External"
@@ -365,6 +453,7 @@ enum StorageViewModel {
                 ),
                 summary: summary,
                 usedFraction: 1 - freeFraction,
+                isEjectable: isEjectable,
                 baseDetails: baseDetails(
                     mountPoint: path,
                     fileSystem: values.volumeLocalizedFormatDescription,
@@ -382,6 +471,67 @@ enum StorageViewModel {
             return $0.volume.id.localizedStandardCompare($1.volume.id)
                 == .orderedAscending
         }.map(\.volume)
+    }
+
+    // MARK: Eject
+
+    /// Ejects the whole device behind the volume, like Finder: every volume
+    /// on it is unmounted and a disk image is detached.
+    /// `NSWorkspace.unmountAndEjectDevice` alone only unmounts an APFS volume
+    /// and leaves its image attached, so `diskutil eject` is used on the whole
+    /// disk (for APFS, the synthesized container; diskutil also ejects its
+    /// physical store).
+    nonisolated static func eject(mountPoint: String) async throws {
+        // Blocking calls: keep them off the main thread
+        try await Task.detached(priority: .userInitiated) {
+            if let wholeDisk = wholeDiskBSDName(forVolume: mountPoint) {
+                try runDiskutilEject(wholeDisk)
+            } else {
+                try NSWorkspace.shared.unmountAndEjectDevice(
+                    at: URL(fileURLWithPath: mountPoint)
+                )
+            }
+        }.value
+    }
+
+    nonisolated private static func wholeDiskBSDName(
+        forVolume mountPoint: String
+    ) -> String? {
+        guard let session = DASessionCreate(kCFAllocatorDefault),
+            let disk = DADiskCreateFromVolumePath(
+                kCFAllocatorDefault,
+                session,
+                URL(fileURLWithPath: mountPoint) as CFURL
+            ),
+            let whole = DADiskCopyWholeDisk(disk),
+            let name = DADiskGetBSDName(whole)
+        else { return nil }
+        return String(cString: name)
+    }
+
+    nonisolated private static func runDiskutilEject(_ bsdName: String) throws {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/sbin/diskutil")
+        process.arguments = ["eject", bsdName]
+        let errorPipe = Pipe()
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = errorPipe
+        try process.run()
+        let errorData = errorPipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else {
+            // diskutil explains the failure (e.g. a volume in use) on stderr
+            let message = String(decoding: errorData, as: UTF8.self)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            throw NSError(
+                domain: "StorageViewModel.eject",
+                code: Int(process.terminationStatus),
+                userInfo: [
+                    NSLocalizedDescriptionKey: message.isEmpty
+                        ? "diskutil eject \(bsdName) failed" : message
+                ]
+            )
+        }
     }
 
     /// True for volumes whose real mount point is under /System/Volumes

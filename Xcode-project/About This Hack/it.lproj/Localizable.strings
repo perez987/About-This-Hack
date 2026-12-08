@@ -27,6 +27,8 @@
 
 /* Storage */
 "storage.available" = "Disponibile";
+"storage.eject" = "Espelli";
+"storage.eject_error_title" = "Impossibile espellere “%@”";
 
 /* Loading Indicator */
 "loading.data.message" = "Caricamento dati...";

@@ -26,6 +26,8 @@
 
 /* Storage */
 "storage.available" = "Disponible";
+"storage.eject" = "Expulsar";
+"storage.eject_error_title" = "No se ha podido expulsar «%@»";
 
 /* Loading Indicator */
 "loading.data.message" = "Cargando datos...";

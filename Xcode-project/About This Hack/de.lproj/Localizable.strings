@@ -27,6 +27,8 @@
 
 /* Storage */
 "storage.available" = "Verfügbar";
+"storage.eject" = "Auswerfen";
+"storage.eject_error_title" = "„%@“ konnte nicht ausgeworfen werden";
 
 /* Loading Indicator */
 "loading.data.message" = "Daten werden geladen...";

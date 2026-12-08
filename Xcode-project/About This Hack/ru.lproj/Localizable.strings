@@ -27,6 +27,8 @@
 
 /* Storage */
 "storage.available" = "Доступно";
+"storage.eject" = "Извлечь";
+"storage.eject_error_title" = "Не удалось извлечь «%@»";
 
 /* Loading Indicator */
 "loading.data.message" = "Загрузка данных...";

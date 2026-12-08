@@ -26,6 +26,8 @@
 
 /* Storage */
 "storage.available" = "Available";
+"storage.eject" = "Eject";
+"storage.eject_error_title" = "The disk “%@” couldn’t be ejected";
 
 /* Loading Indicator */
 "loading.data.message" = "Loading data...";

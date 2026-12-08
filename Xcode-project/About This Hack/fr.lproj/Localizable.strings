@@ -26,6 +26,8 @@
 
 /* Storage */
 "storage.available" = "Disponible";
+"storage.eject" = "Éjecter";
+"storage.eject_error_title" = "Impossible d’éjecter « %@ »";
 
 /* Loading Indicator */
 "loading.data.message" = "Chargement des données...";
