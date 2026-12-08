@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.3.8 - Dec 8, 2026
+
+- Show the installed macOS disk icon for other volumes in Storage
+
 ## 5.3.7 - Dec 8, 2026
 
 - Add eject button to Storage tab
