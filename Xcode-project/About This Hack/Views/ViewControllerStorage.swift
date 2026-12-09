@@ -280,7 +280,7 @@ enum StorageViewModel {
     /// Disk icon name, e.g. "Sequoia External SSD"; StorageVolume.image falls
     /// back to the generic "SSD" / "HDD" when the OS-specific set is missing.
     /// `osName` is the system installed on the volume, a macOS release or
-    /// "Windows" (nil when it holds none: the running release is used).
+    /// "Windows" or "Linux" (nil when it holds none: the running release is used).
     private static func imageName(
         external: Bool,
         solidState: Bool,
@@ -481,6 +481,7 @@ enum StorageViewModel {
             let system =
                 installedSystem(atVolume: path)
                 ?? volumeGroupUUID(of: disk).flatMap { installedByGroup[$0] }
+                ?? installedLinux(atVolume: path, description: description)
             let volume = StorageVolume(
                 id: path,
                 name: name,
@@ -494,7 +495,9 @@ enum StorageViewModel {
                 isEjectable: isEjectable,
                 baseDetails: baseDetails(
                     mountPoint: path,
-                    fileSystem: values.volumeLocalizedFormatDescription,
+                    fileSystem: fileSystemDescription(
+                        values.volumeLocalizedFormatDescription
+                    ),
                     protocol: proto,
                     system: system?.description
                 )
@@ -578,7 +581,7 @@ enum StorageViewModel {
     /// Operating system installed on a volume.
     private struct InstalledSystem {
         /// First word(s) of the disk icon names: a macOS release ("Sequoia")
-        /// or "Windows"; "" for an unknown macOS release, so the generic disk
+        /// "Windows" or "Linux"; "" for an unknown macOS release, so the generic disk
         /// icon is used.
         let iconName: String
         /// Shown in the popover: "macOS Sonoma 14.7 (23H124)",
@@ -678,6 +681,102 @@ enum StorageViewModel {
             description:
                 "Windows\(release.isEmpty ? "" : " \(release)") (\(version.major).\(version.minor).\(version.build))"
         )
+    }
+
+    /// Linux volume, whatever mounts it on macOS (an FSKit module such as
+    /// ExtendFS, Paragon extFS, macFUSE...): recognised by its partition type,
+    /// which the driver does not change, or else by its file system name.
+    /// The distribution comes from os-release when the volume is a root file
+    /// system; a plain data partition gets the icon but no system line.
+    private static func installedLinux(
+        atVolume path: String,
+        description: [String: Any]
+    ) -> InstalledSystem? {
+        let partitionType =
+            (description[kDADiskDescriptionMediaContentKey as String]
+                as? String ?? "").uppercased()
+        let fileSystem =
+            (description[kDADiskDescriptionVolumeKindKey as String]
+                as? String ?? "").lowercased()
+        let distribution = linuxDistribution(atVolume: path)
+        guard
+            linuxPartitionTypes.contains(partitionType)
+                || linuxFileSystems.contains(where: fileSystem.contains)
+                || distribution != nil
+        else { return nil }
+        return InstalledSystem(iconName: "Linux", description: distribution ?? "")
+    }
+
+    /// File system shown in the popover. The ExtendFS app (FSKit) leaves
+    /// macOS without a name for its volumes, "Unknown (ExtendFS)" (localized,
+    /// e.g. "Desconocido (ExtendFS)"), so they read as "extFS 4 (ExtendFS)",
+    /// the name other Linux drivers give.
+    private static func fileSystemDescription(_ described: String?) -> String? {
+        guard let described,
+            let driver = described.range(of: "(ExtendFS)", options: .backwards),
+            driver.upperBound == described.endIndex,
+            !described[..<driver.lowerBound].localizedCaseInsensitiveContains(
+                "ext"
+            )
+        else { return described }
+        return "extFS 4 (ExtendFS)"
+    }
+
+    /// GPT partition types of Linux file systems (generic data, and the
+    /// root, /usr, /home, /srv and /var types of the Discoverable Partitions
+    /// Specification), plus the MBR type 0x83.
+    private static let linuxPartitionTypes: Set<String> = [
+        "0FC63DAF-8483-4772-8E79-3D69D8477DE4",  // Linux filesystem data
+        "44479540-F297-41B2-9AF7-D131D5F0458A",  // root (x86)
+        "4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709",  // root (x86-64)
+        "69DAD710-2CE4-4E3C-B16C-21A1D49ABED3",  // root (ARM)
+        "B921B045-1DF0-41C3-AF44-4C6F280D3FAE",  // root (ARM64)
+        "8484680C-9521-48C6-9C11-B0720656F69E",  // /usr (x86-64)
+        "B0E01050-EE5F-4390-949A-9101B17104E9",  // /usr (ARM64)
+        "933AC7E1-2EB4-4F13-B844-0E14E2AEF915",  // /home
+        "3B8F8425-20E0-4F3B-907F-1A25A76F98E8",  // /srv
+        "4D21B016-B534-45C2-A9FB-5C16E091FD2D",  // /var
+        "7EC6F557-3BC5-4ACA-B293-16EF5DF639D1",  // /var/tmp
+        "0X83",  // MBR "Linux" (uppercased "0x83")
+    ]
+
+    /// Fragments of the file system names that Linux volumes get from the
+    /// drivers that mount them ("ext4", "ExtendFS", "ufsd_ExtFS", "btrfs"...),
+    /// for disks whose partition type says nothing (e.g. an MBR disk).
+    private static let linuxFileSystems = [
+        "ext2", "ext3", "ext4", "extfs", "extendfs", "btrfs", "xfs", "f2fs",
+        "reiserfs", "jfs", "nilfs", "bcachefs",
+    ]
+
+    /// PRETTY_NAME from os-release ("Ubuntu 24.04.4 LTS"); nil when the
+    /// volume holds no Linux root file system. usr/lib/os-release is read
+    /// first because etc/os-release is often a symlink to it.
+    private static func linuxDistribution(atVolume path: String) -> String? {
+        let root = URL(fileURLWithPath: path)
+        for relative in ["usr/lib/os-release", "etc/os-release"] {
+            guard
+                let text = try? String(
+                    contentsOf: root.appendingPathComponent(relative),
+                    encoding: .utf8
+                )
+            else { continue }
+            var fields: [String: String] = [:]
+            for line in text.split(whereSeparator: \.isNewline) {
+                let pair = line.split(separator: "=", maxSplits: 1)
+                guard pair.count == 2 else { continue }
+                fields[String(pair[0]).trimmingCharacters(in: .whitespaces)] =
+                    String(pair[1])
+                    .trimmingCharacters(in: .whitespaces)
+                    .trimmingCharacters(in: CharacterSet(charactersIn: "\"'"))
+            }
+            if let name = fields["PRETTY_NAME"] ?? fields["NAME"],
+                !name.isEmpty
+            {
+                return name
+            }
+            return "Linux"
+        }
+        return nil
     }
 
     /// Item of a folder by name, ignoring case (Windows does not keep a
