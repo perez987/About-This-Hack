@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.4.0</title>
+            <title>Version 5.4.1</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.4.1</h3>
+				<ul>
+					<li>Add high-quality disk icons, thanks to [chris1111](https://github.com/chris1111)</li>
+				</ul>
 				<h3>What's New in About This Hack 5.4.0</h3>
 				<ul>
 					<li>Infinite scroll in the carousel of Storage tab</li>
@@ -70,14 +74,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1690</sparkle:version>
-            <sparkle:shortVersionString>5.4.0</sparkle:shortVersionString>
+            <sparkle:version>1691</sparkle:version>
+            <sparkle:shortVersionString>5.4.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Wed, 09 Dec 2026 12:33:15 +0100</pubDate>
+            <pubDate>Wed, 09 Dec 2026 15:25:38 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.0/About.This.Hack.5.4.0.dmg"
-                length="9760020"
-                sparkle:edSignature="UCnQjZ+Znmkljez/sBFusroFuSCGe9O6ehirUhZnYhg+rJq5spV5Z55GdrT4kyfhdtoBiOjkqUgKh32yI73dBQ=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.1/About.This.Hack.5.4.1.dmg"
+                length="9852095"
+                sparkle:edSignature="nMu+whqs+K2ef9VZH3qC3ktgg6SDCF44pFJRxQmpU7LiD0pws/sC+9k+zHyYQQLaYgiJ8EIT3Vslzr/sLIYYBw=="
                 type="application/octet-stream"
             />
         </item>

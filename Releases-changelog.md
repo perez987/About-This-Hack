@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.4.1 - Dec 9, 2026
+
+- Add high-quality disk icons, thanks to [chris1111](https://github.com/chris1111)
+
 ## 5.4.0 - Dec 9, 2026
 
 - Infinite scroll in the carousel of Storage tab
