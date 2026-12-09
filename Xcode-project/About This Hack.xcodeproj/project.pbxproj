@@ -47,12 +47,12 @@
 		LANGSV000000000000001 /* LanguageSelectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGSV000000000000002 /* LanguageSelectorView.swift */; };
 		LANGWC000000000000001 /* LanguageSelectorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGWC000000000000002 /* LanguageSelectorWindowController.swift */; };
 		LOCBUILD000000000000001 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = LOCVAR00000000000000001 /* Localizable.strings */; };
-		VCAUDIO0000000000000001 /* ViewControllerAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCAUDIO0000000000000002 /* ViewControllerAudio.swift */; };
-		VCBLUETOOTH00000000000001 /* ViewControllerBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */; };
-		VCNETWORK00000000000001 /* ViewControllerNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCNETWORK00000000000002 /* ViewControllerNetwork.swift */; };
 		PAGEDCAROUSEL0000000001 /* PagedCarousel.swift in Sources */ = {isa = PBXBuildFile; fileRef = PAGEDCAROUSEL0000000002 /* PagedCarousel.swift */; };
 		STORAGECARDVIEW00000001 /* StorageCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = STORAGECARDVIEW00000002 /* StorageCardView.swift */; };
 		STORAGEDETAILSPOP000001 /* StorageDetailsPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = STORAGEDETAILSPOP000002 /* StorageDetailsPopover.swift */; };
+		VCAUDIO0000000000000001 /* ViewControllerAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCAUDIO0000000000000002 /* ViewControllerAudio.swift */; };
+		VCBLUETOOTH00000000000001 /* ViewControllerBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */; };
+		VCNETWORK00000000000001 /* ViewControllerNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCNETWORK00000000000002 /* ViewControllerNetwork.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -127,12 +127,12 @@
 		LOCES00000000000000000001 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
 		LOCFR00000000000000000001 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		LOCIT00000000000000000001 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
-		VCAUDIO0000000000000002 /* ViewControllerAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerAudio.swift; sourceTree = "<group>"; };
-		VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerBluetooth.swift; sourceTree = "<group>"; };
-		VCNETWORK00000000000002 /* ViewControllerNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerNetwork.swift; sourceTree = "<group>"; };
 		PAGEDCAROUSEL0000000002 /* PagedCarousel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PagedCarousel.swift; sourceTree = "<group>"; };
 		STORAGECARDVIEW00000002 /* StorageCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageCardView.swift; sourceTree = "<group>"; };
 		STORAGEDETAILSPOP000002 /* StorageDetailsPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageDetailsPopover.swift; sourceTree = "<group>"; };
+		VCAUDIO0000000000000002 /* ViewControllerAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerAudio.swift; sourceTree = "<group>"; };
+		VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerBluetooth.swift; sourceTree = "<group>"; };
+		VCNETWORK00000000000002 /* ViewControllerNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerNetwork.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -598,7 +598,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1689;
+				CURRENT_PROJECT_VERSION = 1690;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
@@ -615,7 +615,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 5.3.9;
+				MARKETING_VERSION = 5.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.0xCUBE.About-This-Hack";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -635,7 +635,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1689;
+				CURRENT_PROJECT_VERSION = 1690;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
@@ -652,7 +652,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 5.3.9;
+				MARKETING_VERSION = 5.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.0xCUBE.About-This-Hack";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
