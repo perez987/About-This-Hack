@@ -28,6 +28,9 @@
 "storage.available" = "Available";
 "storage.eject" = "Eject";
 "storage.eject_error_title" = "The disk “%@” couldn’t be ejected";
+"storage.efi.mount" = "Mount EFI";
+"storage.efi.unmount" = "Unmount EFI";
+"storage.efi.open_finder" = "Show in Finder";
 
 /* Loading Indicator */
 "loading.data.message" = "Loading data...";

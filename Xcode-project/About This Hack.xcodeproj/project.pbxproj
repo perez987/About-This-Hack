@@ -43,13 +43,16 @@
 		DC68705C2A6474B600CAD908 /* HCDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC68705B2A6474B600CAD908 /* HCDisplay.swift */; };
 		HCBLUETOOTH00000000000001 /* HCBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCBLUETOOTH00000000000002 /* HCBluetooth.swift */; };
 		HCNETWORK00000000000001 /* HCNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCNETWORK00000000000002 /* HCNetwork.swift */; };
-		HCSTORAGEINSP000000000001 /* HCStorageInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCSTORAGEINSP000000000002 /* HCStorageInspector.swift */; };
+		HCSTORAGEINSP000000000001 /* StorageHardwareInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCSTORAGEINSP000000000002 /* StorageHardwareInspector.swift */; };
 		LANGSV000000000000001 /* LanguageSelectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGSV000000000000002 /* LanguageSelectorView.swift */; };
 		LANGWC000000000000001 /* LanguageSelectorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGWC000000000000002 /* LanguageSelectorWindowController.swift */; };
 		LOCBUILD000000000000001 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = LOCVAR00000000000000001 /* Localizable.strings */; };
 		VCAUDIO0000000000000001 /* ViewControllerAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCAUDIO0000000000000002 /* ViewControllerAudio.swift */; };
 		VCBLUETOOTH00000000000001 /* ViewControllerBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */; };
 		VCNETWORK00000000000001 /* ViewControllerNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCNETWORK00000000000002 /* ViewControllerNetwork.swift */; };
+		PAGEDCAROUSEL0000000001 /* PagedCarousel.swift in Sources */ = {isa = PBXBuildFile; fileRef = PAGEDCAROUSEL0000000002 /* PagedCarousel.swift */; };
+		STORAGECARDVIEW00000001 /* StorageCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = STORAGECARDVIEW00000002 /* StorageCardView.swift */; };
+		STORAGEDETAILSPOP000001 /* StorageDetailsPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = STORAGEDETAILSPOP000002 /* StorageDetailsPopover.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -117,7 +120,7 @@
 		DC68705B2A6474B600CAD908 /* HCDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCDisplay.swift; sourceTree = "<group>"; };
 		HCBLUETOOTH00000000000002 /* HCBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCBluetooth.swift; sourceTree = "<group>"; };
 		HCNETWORK00000000000002 /* HCNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCNetwork.swift; sourceTree = "<group>"; };
-		HCSTORAGEINSP000000000002 /* HCStorageInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCStorageInspector.swift; sourceTree = "<group>"; };
+		HCSTORAGEINSP000000000002 /* StorageHardwareInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageHardwareInspector.swift; sourceTree = "<group>"; };
 		LANGSV000000000000002 /* LanguageSelectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSelectorView.swift; sourceTree = "<group>"; };
 		LANGWC000000000000002 /* LanguageSelectorWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSelectorWindowController.swift; sourceTree = "<group>"; };
 		LOCEN00000000000000000001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -127,6 +130,9 @@
 		VCAUDIO0000000000000002 /* ViewControllerAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerAudio.swift; sourceTree = "<group>"; };
 		VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerBluetooth.swift; sourceTree = "<group>"; };
 		VCNETWORK00000000000002 /* ViewControllerNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerNetwork.swift; sourceTree = "<group>"; };
+		PAGEDCAROUSEL0000000002 /* PagedCarousel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PagedCarousel.swift; sourceTree = "<group>"; };
+		STORAGECARDVIEW00000002 /* StorageCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageCardView.swift; sourceTree = "<group>"; };
+		STORAGEDETAILSPOP000002 /* StorageDetailsPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageDetailsPopover.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -198,9 +204,8 @@
 			children = (
 				C1EDE5622AC9E72900878889 /* CreateDataFiles.swift */,
 				C1EDE5602AC9E70C00878889 /* InitGlobalVariables.swift */,
-				C1LOADIND000000000000002 /* LoadingIndicatorController.swift */,
+				HCSTORAGEINSP000000000002 /* StorageHardwareInspector.swift */,
 				9664A9122BECC81D00B5E306 /* SystemFunctions.swift */,
-				C1D8307C2AAE57E500ABD4A4 /* Tooltips.swift */,
 				D9BA05872FA7B62F00D73D31 /* UpdateController.swift */,
 			);
 			path = Models;
@@ -212,8 +217,13 @@
 				CV0000000000002 /* ContentView.swift */,
 				LANGSV000000000000002 /* LanguageSelectorView.swift */,
 				LANGWC000000000000002 /* LanguageSelectorWindowController.swift */,
+				C1LOADIND000000000000002 /* LoadingIndicatorController.swift */,
+				PAGEDCAROUSEL0000000002 /* PagedCarousel.swift */,
 				D9E195D92F1184F5009E9F91 /* SettingsView.swift */,
 				D99B37082F1010F400B71FAE /* SettingsWindowController.swift */,
+				STORAGECARDVIEW00000002 /* StorageCardView.swift */,
+				STORAGEDETAILSPOP000002 /* StorageDetailsPopover.swift */,
+				C1D8307C2AAE57E500ABD4A4 /* Tooltips.swift */,
 				115D921326D6F65500F5DF35 /* ViewController.swift */,
 				VCAUDIO0000000000000002 /* ViewControllerAudio.swift */,
 				VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */,
@@ -256,7 +266,6 @@
 				DC6870492A633DDD00CAD908 /* HCMacModel.swift */,
 				HCNETWORK00000000000002 /* HCNetwork.swift */,
 				HCBLUETOOTH00000000000002 /* HCBluetooth.swift */,
-				HCSTORAGEINSP000000000002 /* HCStorageInspector.swift */,
 				DC68704D2A63453900CAD908 /* HCRAM.swift */,
 				DC6870572A6473E400CAD908 /* HCSerialNumber.swift */,
 				DC68704F2A640A9F00CAD908 /* HCStartupDisk.swift */,
@@ -386,7 +395,10 @@
 				VCAUDIO0000000000000001 /* ViewControllerAudio.swift in Sources */,
 				HCNETWORK00000000000001 /* HCNetwork.swift in Sources */,
 				HCBLUETOOTH00000000000001 /* HCBluetooth.swift in Sources */,
-				HCSTORAGEINSP000000000001 /* HCStorageInspector.swift in Sources */,
+				HCSTORAGEINSP000000000001 /* StorageHardwareInspector.swift in Sources */,
+				STORAGEDETAILSPOP000001 /* StorageDetailsPopover.swift in Sources */,
+				STORAGECARDVIEW00000001 /* StorageCardView.swift in Sources */,
+				PAGEDCAROUSEL0000000001 /* PagedCarousel.swift in Sources */,
 				VCNETWORK00000000000001 /* ViewControllerNetwork.swift in Sources */,
 				VCBLUETOOTH00000000000001 /* ViewControllerBluetooth.swift in Sources */,
 				D9E195DA2F1184F5009E9F91 /* SettingsView.swift in Sources */,

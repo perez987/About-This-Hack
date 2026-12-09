@@ -28,6 +28,9 @@
 "storage.available" = "Disponible";
 "storage.eject" = "Éjecter";
 "storage.eject_error_title" = "Impossible d’éjecter « %@ »";
+"storage.efi.mount" = "Monter l’EFI";
+"storage.efi.unmount" = "Démonter l’EFI";
+"storage.efi.open_finder" = "Afficher dans le Finder";
 
 /* Loading Indicator */
 "loading.data.message" = "Chargement des données...";

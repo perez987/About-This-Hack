@@ -1,5 +1,5 @@
 //
-//  HCStorageInspector.swift
+//  StorageHardwareInspector.swift
 //  About This Hack
 //
 //  Hardware details of the physical disk behind a mounted volume, shown in
@@ -291,5 +291,132 @@ enum StorageHardwareInspector {
     nonisolated private static func nonEmpty(_ string: String) -> String? {
         let trimmed = string.trimmingCharacters(in: .whitespaces)
         return trimmed.isEmpty ? nil : trimmed
+    }
+}
+
+// MARK: - EFI Partition
+
+/// The EFI system partition of the physical disk behind a volume.
+/// Based on the EFI mounting added in iTGower/AboutThisMac (commit e6ae2ed).
+struct EFIPartitionInfo: Equatable, Sendable {
+    let bsdName: String  // e.g. "disk0s1"
+    let mountPoint: String?  // e.g. "/Volumes/EFI", nil when not mounted
+    var isMounted: Bool { mountPoint != nil }
+}
+
+extension StorageHardwareInspector {
+
+    private struct EFIError: LocalizedError {
+        let errorDescription: String?
+    }
+
+    /// Blocking (runs `diskutil`): call it off the main thread.
+    /// Finds the EFI partition on the same physical disk as the volume
+    /// mounted at `mountPoint`.
+    nonisolated static func efiPartition(forMountPoint mountPoint: String)
+        -> EFIPartitionInfo?
+    {
+        guard let session = DASessionCreate(kCFAllocatorDefault),
+            let disk = DADiskCreateFromVolumePath(
+                kCFAllocatorDefault,
+                session,
+                URL(fileURLWithPath: mountPoint) as CFURL
+            ),
+            let bsdPtr = DADiskGetBSDName(disk),
+            let physicalDisk = physicalWholeDisk(
+                forVolume: String(cString: bsdPtr)
+            ),
+            isBSDName(physicalDisk),
+            let data = run(
+                "/usr/sbin/diskutil list -plist \(physicalDisk) 2>/dev/null"
+            ).data(using: .utf8), !data.isEmpty,
+            let plist = try? PropertyListSerialization.propertyList(
+                from: data,
+                format: nil
+            ) as? [String: Any],
+            let entries = plist["AllDisksAndPartitions"] as? [[String: Any]]
+        else { return nil }
+
+        let partitions = entries.flatMap {
+            ($0["Partitions"] as? [[String: Any]]) ?? []
+        }
+        guard
+            let efi = partitions.first(where: {
+                ($0["Content"] as? String) == "EFI"
+            }),
+            let efiBSD = efi["DeviceIdentifier"] as? String
+        else { return nil }
+
+        let mounted = (diskutilInfo(efiBSD)?["MountPoint"] as? String)
+            .flatMap(nonEmpty)
+        return EFIPartitionInfo(bsdName: efiBSD, mountPoint: mounted)
+    }
+
+    /// Mounts the EFI partition. Tries as the user first (enough for many
+    /// external disks); if that is refused, asks for an administrator
+    /// password / Touch ID.
+    nonisolated static func mountEFI(_ efi: EFIPartitionInfo) async throws {
+        try await runEFIAction("mount", bsdName: efi.bsdName)
+    }
+
+    /// Unmounts the EFI partition, asking for an administrator password only
+    /// if needed.
+    nonisolated static func unmountEFI(_ efi: EFIPartitionInfo) async throws {
+        try await runEFIAction("unmount", bsdName: efi.bsdName)
+    }
+
+    nonisolated private static func runEFIAction(
+        _ verb: String,
+        bsdName: String
+    ) async throws {
+        // The identifier goes into a shell command line: only accept a plain
+        // partition name
+        guard bsdName.range(of: #"^disk\d+s\d+$"#, options: .regularExpression)
+            != nil
+        else {
+            throw EFIError(errorDescription: "Invalid disk identifier: \(bsdName)")
+        }
+        try await Task.detached(priority: .userInitiated) {
+            if (try? runCapturingError("/usr/sbin/diskutil", [verb, bsdName]))
+                != nil
+            {
+                return
+            }
+            // osascript runs out of process, so the authorization dialog
+            // doesn't block the app
+            let script =
+                "do shell script \"/usr/sbin/diskutil \(verb) \(bsdName)\" with administrator privileges"
+            do {
+                try runCapturingError("/usr/bin/osascript", ["-e", script])
+            } catch let error as EFIError
+                where error.errorDescription?.contains("(-128)") == true
+            {
+                throw CancellationError()  // The user cancelled the password dialog
+            }
+        }.value
+    }
+
+    /// Runs a tool and throws its error output if it fails.
+    nonisolated private static func runCapturingError(
+        _ path: String,
+        _ arguments: [String]
+    ) throws {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: path)
+        process.arguments = arguments
+        let errorPipe = Pipe()
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = errorPipe
+        try process.run()
+        let errorData = errorPipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else {
+            let message = String(data: errorData, encoding: .utf8)?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            throw EFIError(
+                errorDescription: (message?.isEmpty == false)
+                    ? message : "\(path) failed (\(process.terminationStatus))"
+            )
+        }
     }
 }

@@ -29,6 +29,9 @@
 "storage.available" = "Disponibile";
 "storage.eject" = "Espelli";
 "storage.eject_error_title" = "Impossibile espellere “%@”";
+"storage.efi.mount" = "Monta EFI";
+"storage.efi.unmount" = "Smonta EFI";
+"storage.efi.open_finder" = "Mostra nel Finder";
 
 /* Loading Indicator */
 "loading.data.message" = "Caricamento dati...";

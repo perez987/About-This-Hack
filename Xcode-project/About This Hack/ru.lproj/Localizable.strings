@@ -29,6 +29,9 @@
 "storage.available" = "Доступно";
 "storage.eject" = "Извлечь";
 "storage.eject_error_title" = "Не удалось извлечь «%@»";
+"storage.efi.mount" = "Смонтировать EFI";
+"storage.efi.unmount" = "Отключить EFI";
+"storage.efi.open_finder" = "Открыть в Finder";
 
 /* Loading Indicator */
 "loading.data.message" = "Загрузка данных...";
