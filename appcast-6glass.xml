@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.4.1</title>
+            <title>Version 5.4.2</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack-glass 5.4.2</h3>
+				<ul>
+					<li>Use generic disk icons for volumes without an operating system</li>
+				</ul>
 				<h3>What's New in About This Hack-glass 5.4.1</h3>
 				<ul>
 					<li>Add high-quality disk icons, thanks to <a href="https://github.com/chris1111" target="_blank">chris1111</a></li>
@@ -74,14 +78,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1691</sparkle:version>
-            <sparkle:shortVersionString>5.4.1</sparkle:shortVersionString>
+            <sparkle:version>1692</sparkle:version>
+            <sparkle:shortVersionString>5.4.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Wed, 09 Dec 2026 15:25:59 +0100</pubDate>
+            <pubDate>Wed, 09 Dec 2026 18:24:35 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.1/About.This.Hack-glass.5.4.1.dmg"
-                length="9851965"
-                sparkle:edSignature="d1odPFOQiizbTazMh/Z4QtOeqTnSRhuyMba9pPo4lclOZ7g2/WZq4iFictmdqTjfzgN0AbcBq7tOxUAFdeVsBQ=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.2/About.This.Hack-glass.5.4.2.dmg"
+                length="9783283"
+                sparkle:edSignature="7paGcnmJ52g/mrvOpzrqb+O/0aqexs7jgmRtl8TeSergUwdtWq2wE5091Yg1dwr+wmh/zwi/aXkAskRMggt+Cg=="
                 type="application/octet-stream"
             />
         </item>
