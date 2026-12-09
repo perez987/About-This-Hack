@@ -199,7 +199,8 @@ The Audio tab is only shown on Hackintoshes or Macs with OCLP / OpenCore:
 Assets are in `Assets.xcassets`. Notable image sets:
 
 - `Golden Gate`, `Tahoe`, `Sequoia`, `Sonoma`, `Ventura`, `Monterey`, `Big Sur`, etc. – OS badge images used in Overview.
-- `{OS} Internal SSD`, `{OS} External SSD`, `{OS} Internal HDD`, `{OS} External HDD` – Storage tab disk icons.
+- `{OS} Internal SSD`, `{OS} External SSD`, `{OS} Internal HDD`, `{OS} External HDD` – Storage tab disk icons of volumes holding a system (`{OS}` is a macOS release, `Windows` or `Linux`).
+- `internalSSD`, `internalHDD`, `externalSSD`, `externalHDD` – Generic Storage tab disk icons, for volumes without an operating system (or when the OS-specific icon is missing).
 - `genericMacBook`, `genericMacBook{BigSur,Monterey,Ventura,Sonoma,Sequoia,Tahoe,GoldenGate}` – Built-in / MacBook display icons (one per macOS version, selected at runtime by `genericMacBookImageNameForCurrentOS()`).
 -  `genericLCD`, `genericLCD{BigSur,Monterey,Ventura,Sonoma,Sequoia,Tahoe,GoldenGate}` – Generic internal LCD icons (one per macOS version, selected at runtime by `genericLCDImageNameForCurrentOS()`).
 - `genericImac`, `genericImac{BigSur,Monterey,Ventura,Sonoma,Sequoia,Tahoe,GoldenGate}` – Generic internal Imac icons (one per macOS version, selected at runtime by `genericImacImageNameForCurrentOS()`).

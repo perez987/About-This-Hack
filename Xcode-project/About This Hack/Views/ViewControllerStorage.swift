@@ -89,9 +89,12 @@ struct StorageVolume: Identifiable, Sendable {
     /// the hardware details load.
     let baseDetails: [DetailItem]
 
+    /// The generic disk icon stands in for a missing OS-specific one.
     var image: NSImage {
-        NSImage(named: imageName)
-            ?? NSImage(named: imageName.hasSuffix("HDD") ? "HDD" : "SSD")
+        let location = imageName.contains("External") ? "external" : "internal"
+        let type = imageName.hasSuffix("HDD") ? "HDD" : "SSD"
+        return NSImage(named: imageName)
+            ?? NSImage(named: location + type)
             ?? NSImage()
     }
 }
@@ -99,18 +102,20 @@ struct StorageVolume: Identifiable, Sendable {
 // MARK: - View Model
 
 enum StorageViewModel {
-    /// Disk icon name, e.g. "Sequoia External SSD"; StorageVolume.image falls
-    /// back to the generic "SSD" / "HDD" when the OS-specific set is missing.
-    /// `osName` is the system installed on the volume, a macOS release or
-    /// "Windows" or "Linux" (nil when it holds none: the running release is used).
+    /// Disk icon name, e.g. "Sequoia External SSD". `osName` is the system
+    /// installed on the volume: a macOS release, "Windows" or "Linux". When it
+    /// holds none (nil) or an unknown macOS release (""), the generic icon is
+    /// used: "internalSSD", "internalHDD", "externalSSD" or "externalHDD".
     private static func imageName(
         external: Bool,
         solidState: Bool,
-        osName: String? = nil
+        osName: String?
     ) -> String {
-        let location = external ? "External" : "Internal"
-        return
-            "\(osName ?? HCVersion.shared.osName) \(location) \(solidState ? "SSD" : "HDD")"
+        let type = solidState ? "SSD" : "HDD"
+        guard let osName, !osName.isEmpty else {
+            return (external ? "external" : "internal") + type
+        }
+        return "\(osName) \(external ? "External" : "Internal") \(type)"
     }
 
     /// The startup disk, from the data already collected at launch.
