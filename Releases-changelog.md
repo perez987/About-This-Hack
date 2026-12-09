@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.4.2 - Dec 9, 2026
+
+- Use generic disk icons for volumes without an operating system
+
 ## 5.4.1 - Dec 9, 2026
 
 - Add high-quality disk icons, thanks to [chris1111](https://github.com/chris1111)
