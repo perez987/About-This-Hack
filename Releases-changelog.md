@@ -1,5 +1,11 @@
 # Releases Changelog
 
+## 5.4.0 - Dec 9, 2026
+
+- Infinite scroll in the carousel of Storage tab
+- EFI partition controls in the disks popover
+- Storage list reloads when a volume is renamed
+
 ## 5.3.9 - Dec 8, 2026
 
 - Update the Windows drive icons with high-quality alternatives
