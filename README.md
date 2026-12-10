@@ -58,18 +58,19 @@ A throwback to the (better) About This Mac view from pre-Ventura. Get instant ac
 
 Visualize your connected displays with their respective resolutions.
 
-| | |
-| --- | --- |
-| ![Displays](Images/Display1.png) | ![Displays](Images/Display2.png) |
+| |
+| --- |
+| ![Displays](Images/Displays.png) |
 
 ## Storage
 
-Get a clear picture of your connected disks, including name, available space, and disk type, all presented with an easy-to-read usage bar.
+Get a clear picture of your connected disks, including name, available space, and disk type, all presented with an easy-to-read usage bar. Added support for optical drives.
 
 | | |
 | --- | --- |
 | ![Storage](Images/Disk1.png) | ![Storage](Images/Disk2.png) |
 | ![Storage](Images/Disk3.png) | ![Storage](Images/Disk4.png) |
+| ![Storage](Images/Disk5.png) | ![Storage](Images/Disk6.png) |
 
 ## Popover
 
