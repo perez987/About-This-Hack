@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.4.4 - Dec 10, 2026
+
+- Add support for optical drives in Storage tab
+
 ## 5.4.3 - Dec 10, 2026
 
 - Update external and internal disk generic icons
