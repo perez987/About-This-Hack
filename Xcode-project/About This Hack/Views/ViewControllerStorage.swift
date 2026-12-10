@@ -129,8 +129,18 @@ enum StorageViewModel {
     /// The startup disk, from the data already collected at launch.
     static func startupVolume() -> StorageVolume {
         let hc = HardwareCollector.shared
+        let thunderbolt = startupThunderbolt
         let osSpecific =
-            "\(HCVersion.shared.osName) \(hc.deviceLocation) \(hc.storageType ? "SSD" : "HDD")"
+            thunderbolt != nil
+            ? thunderboltImageName
+            : "\(HCVersion.shared.osName) \(hc.deviceLocation) \(hc.storageType ? "SSD" : "HDD")"
+        let summary =
+            thunderbolt != nil
+            ? hc.storageData.replacingOccurrences(
+                of: "(\(hc.deviceLocation) \(hc.deviceProtocol))",
+                with: "(External Thunderbolt)"
+            )
+            : hc.storageData
         let root = try? URL(fileURLWithPath: "/").resourceValues(forKeys: [
             .volumeNameKey, .volumeLocalizedFormatDescriptionKey,
         ])
@@ -138,12 +148,14 @@ enum StorageViewModel {
             id: "/",
             name: root?.volumeName ?? HCStartupDisk.shared.getStartupDisk(),
             imageName: osSpecific,
-            summary: hc.storageData,
+            summary: summary,
             usedFraction: hc.storagePercent,
             baseDetails: baseDetails(
                 mountPoint: "/",
                 fileSystem: root?.volumeLocalizedFormatDescription,
-                protocol: hc.deviceProtocol,
+                protocol: thunderbolt != nil
+                    ? thunderboltProtocol(over: hc.deviceProtocol)
+                    : hc.deviceProtocol,
                 system: runningSystemDescription()
             )
         )
@@ -278,12 +290,19 @@ enum StorageViewModel {
                     as? [String: Any]
             else { continue }
 
+            let media = mediaInfo(of: disk)
+            let isDiskImage =
+                media.isDiskImage || rawProtocol(description) == "Disk Image"
+                || rawProtocol(description) == "Virtual Interface"
+            let thunderbolt =
+                isDiskImage ? nil : ThunderboltDetector.connection(of: disk)
+            // A Thunderbolt disk is always external, even when a tunnelled
+            // NVMe controller claims to be internal (Hackintoshes).
             let isInternal =
-                description[kDADiskDescriptionDeviceInternalKey as String]
-                as? Bool ?? false
-            let rawProtocol =
-                description[kDADiskDescriptionDeviceProtocolKey as String]
-                as? String ?? ""
+                thunderbolt == nil
+                && description[kDADiskDescriptionDeviceInternalKey as String]
+                    as? Bool ?? false
+            let rawProtocol = rawProtocol(description)
             let wholeDisk = DADiskCopyWholeDisk(disk)
                 .flatMap { DADiskGetBSDName($0) }
                 .map { String(cString: $0) }
@@ -307,10 +326,6 @@ enum StorageViewModel {
                 )
                 continue
             }
-            let media = mediaInfo(of: disk)
-            let isDiskImage =
-                media.isDiskImage || rawProtocol == "Disk Image"
-                || rawProtocol == "Virtual Interface"
             let isEjectable =
                 !isInternal || isDiskImage
                 || description[kDADiskDescriptionMediaEjectableKey as String]
@@ -328,10 +343,14 @@ enum StorageViewModel {
                     with: "",
                     options: [.regularExpression, .caseInsensitive]
                 )
+            // The card says "Thunderbolt"; the popover keeps the protocol
+            // macOS reports for the tunnelled controller.
+            let shownProtocol = thunderbolt != nil ? "Thunderbolt" : proto
             let freeFraction = Double(free) / Double(total)
             let summary = summary(
                 name: name,
-                location: proto.isEmpty ? location : "\(location) \(proto)",
+                location: shownProtocol.isEmpty
+                    ? location : "\(location) \(shownProtocol)",
                 total: total,
                 free: free
             )
@@ -343,11 +362,13 @@ enum StorageViewModel {
             let volume = StorageVolume(
                 id: path,
                 name: name,
-                imageName: imageName(
-                    external: !isInternal || isDiskImage,
-                    solidState: media.isSolidState,
-                    osName: system?.iconName
-                ),
+                imageName: thunderbolt != nil
+                    ? thunderboltImageName
+                    : imageName(
+                        external: !isInternal || isDiskImage,
+                        solidState: media.isSolidState,
+                        osName: system?.iconName
+                    ),
                 summary: summary,
                 usedFraction: 1 - freeFraction,
                 isEjectable: isEjectable,
@@ -356,7 +377,8 @@ enum StorageViewModel {
                     fileSystem: fileSystemDescription(
                         values.volumeLocalizedFormatDescription
                     ),
-                    protocol: proto,
+                    protocol: thunderbolt != nil
+                        ? thunderboltProtocol(over: proto) : proto,
                     system: system?.description
                 )
             )
@@ -397,6 +419,28 @@ enum StorageViewModel {
             \(name) (\(location))
             \(String(format: "%.2f", sizeGB)) GB (\(String(format: "%.2f", freeGB)) GB \(available) - \(String(format: "%.2f", freeFraction * 100))%)
             """
+    }
+
+    // MARK: Thunderbolt
+
+    /// Orange Thunderbolt enclosure, for every disk on Thunderbolt (they are
+    /// all external; the OS installed on it is shown in the popover).
+    private static let thunderboltImageName = "externalThunderbolt"
+
+    /// Booting from a Thunderbolt disk (read once: IOKit only, no shell).
+    private static let startupThunderbolt =
+        ThunderboltDetector.connection(ofVolume: "/")
+
+    /// "Thunderbolt (PCI-Express)": the protocol macOS reports is the one of
+    /// the controller in the enclosure.
+    private static func thunderboltProtocol(over proto: String) -> String {
+        proto.isEmpty || proto.localizedCaseInsensitiveContains("Thunderbolt")
+            ? "Thunderbolt" : "Thunderbolt (\(proto))"
+    }
+
+    private static func rawProtocol(_ description: [String: Any]) -> String {
+        description[kDADiskDescriptionDeviceProtocolKey as String]
+            as? String ?? ""
     }
 
     // MARK: Optical drives
