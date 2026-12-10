@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.4.2</title>
+            <title>Version 5.4.3</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.4.3</h3>
+				<ul>
+					<li>Update external and internal disk generic icons</li>
+				</ul>
 				<h3>What's New in About This Hack 5.4.2</h3>
 				<ul>
 					<li>Use generic disk icons for volumes without an operating system</li>
@@ -78,14 +82,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1692</sparkle:version>
-            <sparkle:shortVersionString>5.4.2</sparkle:shortVersionString>
+            <sparkle:version>1693</sparkle:version>
+            <sparkle:shortVersionString>5.4.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Wed, 09 Dec 2026 18:24:06 +0100</pubDate>
+            <pubDate>Thu, 10 Dec 2026 13:06:48 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.2/About.This.Hack.5.4.2.dmg"
-                length="9782066"
-                sparkle:edSignature="ZkIlWxcxhNSLl4YaVF16otPkJHFdyIuXdo4HOxcV9rOZ/SJH2xj8VOamxCofmIieZGgaG5VDLtPD4onzvX42BA=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.3/About.This.Hack.5.4.3.dmg"
+                length="10190153"
+                sparkle:edSignature="+Dz70ztNLUs4KzXxlnz2Emg2x2FFpPdy4sP5zo12iALyjyfU7ZIJcZ0oEns++xv3XuC1uKgQuWLok/mAtXqEDQ=="
                 type="application/octet-stream"
             />
         </item>

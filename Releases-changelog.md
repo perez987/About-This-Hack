@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.4.3 - Dec 10, 2026
+
+- Update external and internal disk generic icons
+
 ## 5.4.2 - Dec 9, 2026
 
 - Use generic disk icons for volumes without an operating system
