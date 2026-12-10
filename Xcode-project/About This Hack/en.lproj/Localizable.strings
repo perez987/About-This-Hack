@@ -250,3 +250,15 @@
 "storage.key.trim" = "TRIM Support";
 "storage.key.block_size" = "Block Size";
 "storage.val.bytes" = "bytes";
+"storage.optical.writer" = "%@ Writer";
+"storage.optical.reader" = "%@ Reader";
+"storage.optical.no_disc" = "No disc";
+"storage.optical.disc_inserted" = "Disc inserted";
+"storage.key.disc" = "Disc";
+"storage.key.drive_type" = "Drive Type";
+"storage.key.cd_write" = "CD-Write";
+"storage.key.dvd_write" = "DVD-Write";
+"storage.key.bd_write" = "BD-Write";
+"storage.key.loading" = "Loading Mechanism";
+"storage.val.tray" = "Tray";
+"storage.val.slot" = "Slot";

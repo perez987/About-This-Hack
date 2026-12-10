@@ -250,3 +250,15 @@
 "storage.key.trim" = "Prise en charge TRIM";
 "storage.key.block_size" = "Taille de bloc";
 "storage.val.bytes" = "octets";
+"storage.optical.writer" = "Graveur %@";
+"storage.optical.reader" = "Lecteur %@";
+"storage.optical.no_disc" = "Aucun disque";
+"storage.optical.disc_inserted" = "Disque inséré";
+"storage.key.disc" = "Disque";
+"storage.key.drive_type" = "Type de lecteur";
+"storage.key.cd_write" = "Gravure CD";
+"storage.key.dvd_write" = "Gravure DVD";
+"storage.key.bd_write" = "Gravure BD";
+"storage.key.loading" = "Mécanisme de chargement";
+"storage.val.tray" = "Tiroir";
+"storage.val.slot" = "Fente";

@@ -251,3 +251,15 @@
 "storage.key.trim" = "Поддержка TRIM";
 "storage.key.block_size" = "Размер блока";
 "storage.val.bytes" = "байт";
+"storage.optical.writer" = "Пишущий привод %@";
+"storage.optical.reader" = "Привод %@";
+"storage.optical.no_disc" = "Нет диска";
+"storage.optical.disc_inserted" = "Диск вставлен";
+"storage.key.disc" = "Диск";
+"storage.key.drive_type" = "Тип привода";
+"storage.key.cd_write" = "Запись CD";
+"storage.key.dvd_write" = "Запись DVD";
+"storage.key.bd_write" = "Запись BD";
+"storage.key.loading" = "Механизм загрузки";
+"storage.val.tray" = "Лоток";
+"storage.val.slot" = "Щелевой";

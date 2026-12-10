@@ -42,6 +42,7 @@
 		DC68705A2A6473F000CAD908 /* HCBootloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC6870592A6473F000CAD908 /* HCBootloader.swift */; };
 		DC68705C2A6474B600CAD908 /* HCDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC68705B2A6474B600CAD908 /* HCDisplay.swift */; };
 		HCBLUETOOTH00000000000001 /* HCBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCBLUETOOTH00000000000002 /* HCBluetooth.swift */; };
+		HCOPTICALDRIVE00000000001 /* HCOpticalDrive.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCOPTICALDRIVE00000000002 /* HCOpticalDrive.swift */; };
 		HCNETWORK00000000000001 /* HCNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCNETWORK00000000000002 /* HCNetwork.swift */; };
 		HCSTORAGEINSP000000000001 /* StorageHardwareInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCSTORAGEINSP000000000002 /* StorageHardwareInspector.swift */; };
 		LANGSV000000000000001 /* LanguageSelectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGSV000000000000002 /* LanguageSelectorView.swift */; };
@@ -119,6 +120,7 @@
 		DC6870592A6473F000CAD908 /* HCBootloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCBootloader.swift; sourceTree = "<group>"; };
 		DC68705B2A6474B600CAD908 /* HCDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCDisplay.swift; sourceTree = "<group>"; };
 		HCBLUETOOTH00000000000002 /* HCBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCBluetooth.swift; sourceTree = "<group>"; };
+		HCOPTICALDRIVE00000000002 /* HCOpticalDrive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCOpticalDrive.swift; sourceTree = "<group>"; };
 		HCNETWORK00000000000002 /* HCNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCNetwork.swift; sourceTree = "<group>"; };
 		HCSTORAGEINSP000000000002 /* StorageHardwareInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageHardwareInspector.swift; sourceTree = "<group>"; };
 		LANGSV000000000000002 /* LanguageSelectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSelectorView.swift; sourceTree = "<group>"; };
@@ -266,6 +268,7 @@
 				DC6870492A633DDD00CAD908 /* HCMacModel.swift */,
 				HCNETWORK00000000000002 /* HCNetwork.swift */,
 				HCBLUETOOTH00000000000002 /* HCBluetooth.swift */,
+				HCOPTICALDRIVE00000000002 /* HCOpticalDrive.swift */,
 				DC68704D2A63453900CAD908 /* HCRAM.swift */,
 				DC6870572A6473E400CAD908 /* HCSerialNumber.swift */,
 				DC68704F2A640A9F00CAD908 /* HCStartupDisk.swift */,
@@ -395,6 +398,7 @@
 				VCAUDIO0000000000000001 /* ViewControllerAudio.swift in Sources */,
 				HCNETWORK00000000000001 /* HCNetwork.swift in Sources */,
 				HCBLUETOOTH00000000000001 /* HCBluetooth.swift in Sources */,
+				HCOPTICALDRIVE00000000001 /* HCOpticalDrive.swift in Sources */,
 				HCSTORAGEINSP000000000001 /* StorageHardwareInspector.swift in Sources */,
 				STORAGEDETAILSPOP000001 /* StorageDetailsPopover.swift in Sources */,
 				STORAGECARDVIEW00000001 /* StorageCardView.swift in Sources */,

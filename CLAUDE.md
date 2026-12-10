@@ -63,6 +63,7 @@ About-This-Hack/
         │   ├── HCGPU.swift
         │   ├── HCMacModel.swift
         │   ├── HCNetwork.swift
+        │   ├── HCOpticalDrive.swift   ← Optical drives (CD/DVD/Blu-ray) from the IORegistry
         │   ├── HCRAM.swift
         │   ├── HCSerialNumber.swift
         │   ├── HCStartupDisk.swift
@@ -153,7 +154,7 @@ Each tab's view file contains both the SwiftUI `View` struct and a `ViewModel` s
 
 - `OverviewView` + `OverviewViewModel: ObservableObject` (class, `@StateObject`). Includes a `SerialRow` private struct with show/hide toggle (`isSerialHidden: Bool`).
 - `DisplaysView` + `DisplaysViewModel` (enum with static factory)
-- `StorageView` + `StorageViewModel` (enum): one card per local volume, startup disk first (from the launch data), then the other volumes under `/Volumes` read with FileManager, DiskArbitration and IOKit off the main thread, refreshed on mount/unmount. A volume holding another system gets its disk icon (`<release> Internal SSD`, `Windows External HDD`…) and an Operating System row in the popover: macOS from `SystemVersion.plist` (shared by the "- Data" volume of the same APFS volume group), Windows from `Windows\System32\ntoskrnl.exe`, its release from the PE version resource of `kernel32.dll`
+- `StorageView` + `StorageViewModel` (enum): one card per local volume, startup disk first (from the launch data), then the other volumes under `/Volumes` read with FileManager, DiskArbitration and IOKit off the main thread, refreshed on mount/unmount. A volume holding another system gets its disk icon (`<release> Internal SSD`, `Windows External HDD`…) and an Operating System row in the popover: macOS from `SystemVersion.plist` (shared by the "- Data" volume of the same APFS volume group), Windows from `Windows\System32\ntoskrnl.exe`, its release from the PE version resource of `kernel32.dll`. Optical drives (`OpticalDriveInspector.drives()` in `HCOpticalDrive.swift`: every `IOCDBlockStorageDevice` nub, i.e. `IOCompactDiscServices` / `IODVDServices` / `IOBDServices`, internal SATA/ATAPI or external USB) get the `opticalDrive` icon: a mounted disc is a normal volume card whose popover shows the drive details (`hardwareDetails`, no inspection, no EFI); a drive with no mounted disc gets its own card without usage bar (eject button when a disc is inserted, `ejectBSDName`). Cards are ordered internal, external, optical, disk images
 - Displays and Storage show two or more cards in `PagedCarousel` (in `ViewControllerDisplays.swift`): one card at a time, chevrons, page dots and swipe, no scroll view (a horizontal `ScrollView` made its scroller flash while the sidebar animated)
 - Display and Storage cards have no tooltips: a click opens a popover (pointing-hand cursor via `linkPointer()`; `DetailItem` / `DetailsGrid` in `ViewControllerDisplays.swift`). The display popover lists the display's and its GPU's `SPDisplaysDataType` lines (`HardwareCollector.displayDetails` / `displayGPUDetails`, keys and values localized). The storage popover shows mount point, file system and protocol at once, then the disk hardware read by `StorageHardwareInspector.inspect(mountPoint:)` off the main thread (cached per mount point while the tab is open)
 - `AudioView` + `AudioViewModel` (plain struct)
@@ -201,6 +202,7 @@ Assets are in `Assets.xcassets`. Notable image sets:
 - `Golden Gate`, `Tahoe`, `Sequoia`, `Sonoma`, `Ventura`, `Monterey`, `Big Sur`, etc. – OS badge images used in Overview.
 - `{OS} Internal SSD`, `{OS} External SSD`, `{OS} Internal HDD`, `{OS} External HDD` – Storage tab disk icons of volumes holding a system (`{OS}` is a macOS release, `Windows` or `Linux`).
 - `internalSSD`, `internalHDD`, `externalSSD`, `externalHDD` – Generic Storage tab disk icons, for volumes without an operating system (or when the OS-specific icon is missing).
+- `opticalDrive` – Storage tab icon of optical drives and their discs (source: `Optical-Drive.html` / `.js` in the sibling `Iconos` repository).
 - `genericMacBook`, `genericMacBook{BigSur,Monterey,Ventura,Sonoma,Sequoia,Tahoe,GoldenGate}` – Built-in / MacBook display icons (one per macOS version, selected at runtime by `genericMacBookImageNameForCurrentOS()`).
 -  `genericLCD`, `genericLCD{BigSur,Monterey,Ventura,Sonoma,Sequoia,Tahoe,GoldenGate}` – Generic internal LCD icons (one per macOS version, selected at runtime by `genericLCDImageNameForCurrentOS()`).
 - `genericImac`, `genericImac{BigSur,Monterey,Ventura,Sonoma,Sequoia,Tahoe,GoldenGate}` – Generic internal Imac icons (one per macOS version, selected at runtime by `genericImacImageNameForCurrentOS()`).

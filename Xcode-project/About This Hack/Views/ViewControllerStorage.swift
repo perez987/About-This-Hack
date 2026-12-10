@@ -88,6 +88,14 @@ struct StorageVolume: Identifiable, Sendable {
     /// Mount point, file system and protocol, shown in the popover while
     /// the hardware details load.
     let baseDetails: [DetailItem]
+    /// Shows the usage bar (not for an optical drive without a mounted disc).
+    var showsUsage = true
+    /// Whole disk ejected by the eject button when the card has no mount
+    /// point (a disc that macOS did not mount: blank, unreadable...).
+    var ejectBSDName: String?
+    /// Hardware details known in advance (optical drives): the popover shows
+    /// them instead of inspecting the disk, and has no EFI section.
+    var hardwareDetails: [DetailItem]?
 
     /// The generic disk icon stands in for a missing OS-specific one.
     var image: NSImage {
@@ -232,7 +240,11 @@ enum StorageViewModel {
             let session = DASessionCreate(kCFAllocatorDefault)
         else { return [] }
 
-        var found: [(volume: StorageVolume, external: Bool, image: Bool)] = []
+        // Order of the cards: internal volumes, external disks, optical
+        // drives, disk images.
+        var found: [(volume: StorageVolume, rank: Int)] = []
+        let opticalDrives = OpticalDriveInspector.drives()
+        var mountedDiscs = Set<String>()
         let installedByGroup = installedSystemByVolumeGroup(
             urls: urls,
             session: session
@@ -272,6 +284,29 @@ enum StorageViewModel {
             let rawProtocol =
                 description[kDADiskDescriptionDeviceProtocolKey as String]
                 as? String ?? ""
+            let wholeDisk = DADiskCopyWholeDisk(disk)
+                .flatMap { DADiskGetBSDName($0) }
+                .map { String(cString: $0) }
+            if let wholeDisk,
+                let drive = opticalDrives.first(where: {
+                    $0.mediaBSDName == wholeDisk
+                })
+            {
+                mountedDiscs.insert(wholeDisk)
+                found.append(
+                    (
+                        mountedDisc(
+                            path: path,
+                            name: name,
+                            values: values,
+                            total: total,
+                            free: free,
+                            drive: drive
+                        ), 2
+                    )
+                )
+                continue
+            }
             let media = mediaInfo(of: disk)
             let isDiskImage =
                 media.isDiskImage || rawProtocol == "Disk Image"
@@ -293,17 +328,13 @@ enum StorageViewModel {
                     with: "",
                     options: [.regularExpression, .caseInsensitive]
                 )
-            let sizeGB = Double(total) / 1_000_000_000
-            let freeGB = Double(free) / 1_000_000_000
             let freeFraction = Double(free) / Double(total)
-            let available = NSLocalizedString(
-                "storage.available",
-                comment: "Available storage label"
+            let summary = summary(
+                name: name,
+                location: proto.isEmpty ? location : "\(location) \(proto)",
+                total: total,
+                free: free
             )
-            let summary = """
-                \(name) (\(proto.isEmpty ? location : "\(location) \(proto)"))
-                \(String(format: "%.2f", sizeGB)) GB (\(String(format: "%.2f", freeGB)) GB \(available) - \(String(format: "%.2f", freeFraction * 100))%)
-                """
 
             let system =
                 installedSystem(atVolume: path)
@@ -329,18 +360,111 @@ enum StorageViewModel {
                     system: system?.description
                 )
             )
-            found.append((volume, !isInternal, isDiskImage))
+            found.append((volume, isDiskImage ? 3 : (isInternal ? 0 : 1)))
         }
 
-        // Internal volumes, then external disks, then disk images.
+        // Drives with no mounted disc get a card of their own.
+        for drive in opticalDrives {
+            if let disc = drive.mediaBSDName, mountedDiscs.contains(disc) {
+                continue
+            }
+            found.append((emptyOpticalDrive(drive), 2))
+        }
+
         return found.sorted {
-            let a = $0.image ? 2 : ($0.external ? 1 : 0)
-            let b = $1.image ? 2 : ($1.external ? 1 : 0)
-            if a != b { return a < b }
+            if $0.rank != $1.rank { return $0.rank < $1.rank }
             return $0.volume.id.localizedStandardCompare($1.volume.id)
                 == .orderedAscending
         }.map(\.volume)
     }
+
+    /// Two summary lines, as the startup disk shows them: "Name (Location
+    /// Protocol)" and size / available space.
+    private static func summary(
+        name: String,
+        location: String,
+        total: Int,
+        free: Int
+    ) -> String {
+        let sizeGB = Double(total) / 1_000_000_000
+        let freeGB = Double(free) / 1_000_000_000
+        let freeFraction = Double(free) / Double(total)
+        let available = NSLocalizedString(
+            "storage.available",
+            comment: "Available storage label"
+        )
+        return """
+            \(name) (\(location))
+            \(String(format: "%.2f", sizeGB)) GB (\(String(format: "%.2f", freeGB)) GB \(available) - \(String(format: "%.2f", freeFraction * 100))%)
+            """
+    }
+
+    // MARK: Optical drives
+
+    /// Mounted disc in an optical drive (CD, DVD, Blu-ray, audio CD).
+    private static func mountedDisc(
+        path: String,
+        name: String,
+        values: URLResourceValues,
+        total: Int,
+        free: Int,
+        drive: OpticalDrive
+    ) -> StorageVolume {
+        StorageVolume(
+            id: path,
+            name: name,
+            imageName: opticalDriveImageName,
+            summary: summary(
+                name: name,
+                location: drive.locationDescription,
+                total: total,
+                free: free
+            ),
+            usedFraction: 1 - Double(free) / Double(total),
+            isEjectable: true,
+            baseDetails: baseDetails(
+                mountPoint: path,
+                fileSystem: values.volumeLocalizedFormatDescription,
+                protocol: drive.interconnect
+            ),
+            hardwareDetails: drive.details(includingProtocol: false)
+        )
+    }
+
+    /// Optical drive that is empty or holds a disc macOS did not mount
+    /// (blank, unreadable...).
+    private static func emptyOpticalDrive(_ drive: OpticalDrive) -> StorageVolume {
+        let disc =
+            drive.mediaType
+            ?? (drive.mediaBSDName == nil
+                ? NSLocalizedString(
+                    "storage.optical.no_disc",
+                    value: "No disc",
+                    comment: "Empty optical drive"
+                )
+                : NSLocalizedString(
+                    "storage.optical.disc_inserted",
+                    value: "Disc inserted",
+                    comment: "Optical drive holding a disc that is not mounted"
+                ))
+        return StorageVolume(
+            id: "optical:\(drive.registryID):\(drive.mediaBSDName ?? "")",
+            name: drive.name,
+            imageName: opticalDriveImageName,
+            summary: """
+                \(drive.name) (\(drive.locationDescription))
+                \(drive.kindDescription) · \(disc)
+                """,
+            usedFraction: 0,
+            isEjectable: drive.mediaBSDName != nil,
+            baseDetails: [],
+            showsUsage: false,
+            ejectBSDName: drive.mediaBSDName,
+            hardwareDetails: drive.details()
+        )
+    }
+
+    private static let opticalDriveImageName = "opticalDrive"
 
     // MARK: Eject
 
@@ -350,10 +474,15 @@ enum StorageViewModel {
     /// and leaves its image attached, so `diskutil eject` is used on the whole
     /// disk (for APFS, the synthesized container; diskutil also ejects its
     /// physical store).
-    nonisolated static func eject(mountPoint: String) async throws {
+    nonisolated static func eject(
+        mountPoint: String,
+        bsdName: String? = nil
+    ) async throws {
         // Blocking calls: keep them off the main thread
         try await Task.detached(priority: .userInitiated) {
-            if let wholeDisk = wholeDiskBSDName(forVolume: mountPoint) {
+            if let wholeDisk = bsdName
+                ?? wholeDiskBSDName(forVolume: mountPoint)
+            {
                 try runDiskutilEject(wholeDisk)
             } else {
                 try NSWorkspace.shared.unmountAndEjectDevice(

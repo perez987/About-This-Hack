@@ -42,6 +42,9 @@ struct AudioView: View {
             }
             Spacer()
         }
+        // Raise the speaker image: the extra bottom padding moves the whole
+        // group up and the larger gap under the image keeps the specs in place.
+        .padding(.bottom, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 

@@ -31,9 +31,12 @@ struct StorageDetailsPopover: View {
 
             Divider()
 
-            DetailsGrid(items: volume.baseDetails + (cachedDetails ?? []))
+            DetailsGrid(
+                items: volume.baseDetails
+                    + (volume.hardwareDetails ?? cachedDetails ?? [])
+            )
 
-            if cachedDetails == nil {
+            if volume.hardwareDetails == nil, cachedDetails == nil {
                 HStack(spacing: 8) {
                     ProgressView()
                         .controlSize(.small)
@@ -58,6 +61,8 @@ struct StorageDetailsPopover: View {
         .padding(16)
         .frame(minWidth: 340, maxWidth: 420)
         .task {
+            // Optical drives: details known in advance, no EFI partition
+            guard volume.hardwareDetails == nil else { return }
             let mountPoint = volume.id
             efiInfo = await Task.detached(priority: .userInitiated) {
                 StorageHardwareInspector.efiPartition(forMountPoint: mountPoint)

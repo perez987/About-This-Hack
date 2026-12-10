@@ -36,23 +36,8 @@ struct StorageCard: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            VStack(spacing: 4) {
-                ProgressView(value: volume.usedFraction, total: 1.0)
-                    .progressViewStyle(.linear)
-                    .tint(tintColor)
-                    .frame(maxWidth: 260)
-                HStack {
-                    Spacer()
-                    Text(
-                        String(
-                            format: "%.0f%%",
-                            min(volume.usedFraction * 100, 100)
-                        )
-                    )
-                    .font(.system(size: 14, weight: .regular))
-                    .foregroundColor(.primary)
-                }
-                .frame(maxWidth: 260)
+            if volume.showsUsage {
+                usageBar
             }
         }
         .contentShape(Rectangle())
@@ -88,6 +73,27 @@ struct StorageCard: View {
         }
     }
 
+    private var usageBar: some View {
+        VStack(spacing: 4) {
+            ProgressView(value: volume.usedFraction, total: 1.0)
+                .progressViewStyle(.linear)
+                .tint(tintColor)
+                .frame(maxWidth: 260)
+            HStack {
+                Spacer()
+                Text(
+                    String(
+                        format: "%.0f%%",
+                        min(volume.usedFraction * 100, 100)
+                    )
+                )
+                .font(.system(size: 14, weight: .regular))
+                .foregroundColor(.primary)
+            }
+            .frame(maxWidth: 260)
+        }
+    }
+
     private func eject() {
         guard !isEjecting else { return }
         isEjecting = true
@@ -95,7 +101,10 @@ struct StorageCard: View {
         Task {
             do {
                 // On success the unmount notification removes this card
-                try await StorageViewModel.eject(mountPoint: volume.id)
+                try await StorageViewModel.eject(
+                    mountPoint: volume.id,
+                    bsdName: volume.ejectBSDName
+                )
             } catch {
                 ejectError = error.localizedDescription
             }
