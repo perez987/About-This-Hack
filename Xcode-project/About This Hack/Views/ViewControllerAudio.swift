@@ -16,13 +16,16 @@ struct AudioView: View {
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
-            VStack(spacing: 20) {
-                Image("Audio")
+            VStack(spacing: 10) {
+                Image(systemName: "speaker.wave.2")
                     .resizable()
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(Color.accentColor)
                     .aspectRatio(contentMode: .fit)
-                    .frame(width: 120, height: 120)
+                    .frame(width: 110, height: 110)
+                    .fontWeight(.semibold)
                     .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
-                    .padding(.bottom, 28)
+                    .padding(.bottom, 40)
 
                 if viewModel.hasData {
                     specsSection
