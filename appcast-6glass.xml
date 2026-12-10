@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.4.3</title>
+            <title>Version 5.4.4</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack-glass 5.4.4</h3>
+				<ul>
+					<li>Add support for optical drives in Storage tab</li>
+				</ul>
 				<h3>What's New in About This Hack-glass 5.4.3</h3>
 				<ul>
 					<li>Update external and internal disk generic icons</li>
@@ -82,14 +86,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1693</sparkle:version>
-            <sparkle:shortVersionString>5.4.3</sparkle:shortVersionString>
+            <sparkle:version>1694</sparkle:version>
+            <sparkle:shortVersionString>5.4.4</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Thu, 10 Dec 2026 13:07:44 +0100</pubDate>
+            <pubDate>Thu, 10 Dec 2026 22:37:22 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.3/About.This.Hack-glass.5.4.3.dmg"
-                length="10191368"
-                sparkle:edSignature="AuOMynTuWiVUsDa9GX618MYVwP04GDTu/kuykeuop+WdpUc8MpYKZH5qaFj/Esd3NRYfQ/pbey2OwFB/0nE0Bw=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.4/About.This.Hack-glass.5.4.4.dmg"
+                length="10187184"
+                sparkle:edSignature="RdCeVGPqbKm7NitZHBPLq4igSUkFacVP06Cs/HYPNnFRyEBsp9wBAfd2WtrbMJmFyG4YtP+g/I2UHVSguoLXDQ=="
                 type="application/octet-stream"
             />
         </item>
