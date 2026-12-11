@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.4.8 - Dec 11, 2026
+
+- Update logo for Thunderbolt buses in the Storage tab
+
 ## 5.4.7 - Dec 11, 2026
 
 - Add detection of Thunderbolt buses, Bluetooth controls and system report export

@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.4.7</title>
+            <title>Version 5.4.8</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.4.8</h3>
+				<ul>
+					<li>Update logo for Thunderbolt buses in the Storage tab</li>
+				</ul>
 				<h3>What's New in About This Hack 5.4.7</h3>
 				<ul>
 					<li>Add detection of Thunderbolt buses, Bluetooth controls and system report export</li>
@@ -100,14 +104,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1697</sparkle:version>
-            <sparkle:shortVersionString>5.4.7</sparkle:shortVersionString>
+            <sparkle:version>1698</sparkle:version>
+            <sparkle:shortVersionString>5.4.8</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Fri, 11 Dec 2026 16:51:54 +0100</pubDate>
+            <pubDate>Fri, 11 Dec 2026 22:30:49 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.7/About.This.Hack.5.4.7.dmg"
-                length="9972986"
-                sparkle:edSignature="RHCHYN72ZB2IOsuYfyYobvmoxO8Ngd+q/9IFmnA8IJt1A/XYSkSGpf1Q7jheI8NG1gp+87u3WHLk0fcAYtSGAA=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.8/About.This.Hack.5.4.8.dmg"
+                length="10050992"
+                sparkle:edSignature="Qc8VIzhy+Dyvw3O4Y0N9hm4VARy3xkxfrzu7/8H92X031d20W/Q754LhDh2PiNdhtoZIvIeJ1DsHh2CjLUtNCg=="
                 type="application/octet-stream"
             />
         </item>
