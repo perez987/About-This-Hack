@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.4.7 - Dec 11, 2026
+
+- Add detection of Thunderbolt buses, Bluetooth controls and system report export
+
 ## 5.4.6 - Dec 11, 2026
 
 - Update external and internal optical drive icons
