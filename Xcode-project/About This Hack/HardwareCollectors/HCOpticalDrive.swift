@@ -103,6 +103,11 @@ struct OpticalDrive: Sendable {
         bdFeatures & Self.bdWrite != 0 ? "-R, -RE" : ""
     }
 
+    /// Storage tab icon: the external one has the orange tint.
+    var imageName: String {
+        isInternal ? "internalOpticalDrive" : "externalOpticalDrive"
+    }
+
     /// Location and interconnect, as the other Storage cards show them:
     /// "External USB".
     var locationDescription: String {
@@ -213,7 +218,10 @@ enum OpticalDriveInspector {
             product: text("Product Name"),
             firmware: text("Product Revision Level"),
             interconnect: proto["Physical Interconnect"] as? String ?? "",
-            isInternal: location == "Internal",
+            isInternal: isInternal(
+                location: location,
+                interconnect: proto["Physical Interconnect"] as? String ?? ""
+            ),
             loadingMechanism: text("Loading Mechanism"),
             cdFeatures: features("CD Features"),
             dvdFeatures: features("DVD Features"),
@@ -221,6 +229,22 @@ enum OpticalDriveInspector {
             mediaBSDName: media?.bsdName,
             mediaType: media?.type
         )
+    }
+
+    /// "Physical Interconnect Location" settles it when present ("Internal" or
+    /// "External"). Some drivers leave it out: then a USB, FireWire or
+    /// Thunderbolt drive is external and anything else (SATA, ATAPI, SAS...)
+    /// internal.
+    private static func isInternal(location: String, interconnect: String)
+        -> Bool
+    {
+        switch location.lowercased() {
+        case "internal": return true
+        case "external": return false
+        default:
+            let external = ["usb", "firewire", "thunderbolt"]
+            return !external.contains { interconnect.lowercased().contains($0) }
+        }
     }
 
     /// The whole-disc IOMedia below the drive's nub, if a disc is inserted.

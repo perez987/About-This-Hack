@@ -457,7 +457,7 @@ enum StorageViewModel {
         StorageVolume(
             id: path,
             name: name,
-            imageName: opticalDriveImageName,
+            imageName: drive.imageName,
             summary: summary(
                 name: name,
                 location: drive.locationDescription,
@@ -494,7 +494,7 @@ enum StorageViewModel {
         return StorageVolume(
             id: "optical:\(drive.registryID):\(drive.mediaBSDName ?? "")",
             name: drive.name,
-            imageName: opticalDriveImageName,
+            imageName: drive.imageName,
             summary: """
                 \(drive.name) (\(drive.locationDescription))
                 \(drive.kindDescription) · \(disc)
@@ -507,8 +507,6 @@ enum StorageViewModel {
             hardwareDetails: drive.details()
         )
     }
-
-    private static let opticalDriveImageName = "opticalDrive"
 
     // MARK: Eject
 
