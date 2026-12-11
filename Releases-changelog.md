@@ -4,6 +4,7 @@
 
 - Use separate icons for internal and external optical drives
 - Update icons without the general style, thanks to [chris1111](https://github.com/chris1111)
+- Add support for Thunderbolt drives
 
 ## 5.4.4 - Dec 10, 2026
 
