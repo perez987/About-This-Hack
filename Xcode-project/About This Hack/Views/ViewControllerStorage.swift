@@ -97,6 +97,15 @@ struct StorageVolume: Identifiable, Sendable {
     /// them instead of inspecting the disk, and has no EFI section.
     var hardwareDetails: [DetailItem]?
 
+    /// Image of a Thunderbolt bus card (asset logoThunderbolt).
+    static let thunderboltBusImageName = "logoThunderbolt"
+
+    /// Side of the card icon: a Thunderbolt bus logo is no larger than the
+    /// Network and Bluetooth tab icons (84 pt), disks keep 120 pt.
+    var iconSize: CGFloat {
+        imageName == Self.thunderboltBusImageName ? 100 : 120
+    }
+
     /// The generic disk icon stands in for a missing OS-specific one.
     var image: NSImage {
         // SF Symbol cards (Thunderbolt buses): "symbol:bolt.horizontal"
@@ -106,7 +115,7 @@ struct StorageVolume: Identifiable, Sendable {
                 accessibilityDescription: nil
             )
             return symbol?.withSymbolConfiguration(
-                .init(pointSize: 96, weight: .bold)
+                .init(pointSize: 96, weight: .light)
             ) ?? NSImage()
         }
         let location = imageName.contains("External") ? "external" : "internal"
@@ -567,7 +576,7 @@ enum StorageViewModel {
         return StorageVolume(
             id: bus.id,
             name: bus.name,
-            imageName: "symbol:bolt.horizontal",
+            imageName: StorageVolume.thunderboltBusImageName,
             summary: """
                 \(bus.name)
                 \(bus.localizedSpeed ?? bus.kind) · \(devices)
