@@ -2,8 +2,13 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.4.4</title>
+            <title>Version 5.4.5</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.4.5</h3>
+				<ul>
+					<li>Use separate icons for internal and external optical drives</li>
+					<li>Update icons without the general style, thanks to [chris1111](https://github.com/chris1111)</li>
+				</ul>
 				<h3>What's New in About This Hack 5.4.4</h3>
 				<ul>
 					<li>Add support for optical drives in Storage tab</li>
@@ -86,14 +91,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1694</sparkle:version>
-            <sparkle:shortVersionString>5.4.4</sparkle:shortVersionString>
+            <sparkle:version>1695</sparkle:version>
+            <sparkle:shortVersionString>5.4.5</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Thu, 10 Dec 2026 22:36:57 +0100</pubDate>
+            <pubDate>Fri, 11 Dec 2026 09:41:42 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.4/About.This.Hack.5.4.4.dmg"
-                length="10186320"
-                sparkle:edSignature="BJwqpap1WG2cG/B2OVNkQRN5FTO55L8aKRo8GTfpwfc2GtQcBBuYy3jjPnHNoRFJkqcatY3e+ZRSh6JoNm+nAg=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.5/About.This.Hack.5.4.5.dmg"
+                length="9889858"
+                sparkle:edSignature="D0pfkuMOZGgH89dxGH+ndjkaXKwEnD47S5MaO0ZAh3o63R+6/fjwYlm8/aMvAJF250XK/mAB/hbOrN4Axa5UCQ=="
                 type="application/octet-stream"
             />
         </item>
