@@ -22,6 +22,8 @@
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>About This Hack turns Bluetooth on or off from the Bluetooth tab.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>2021-2026 Alexander Skula
 2026 Emilio P Egido</string>

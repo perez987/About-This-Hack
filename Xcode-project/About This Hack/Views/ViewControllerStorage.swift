@@ -99,6 +99,16 @@ struct StorageVolume: Identifiable, Sendable {
 
     /// The generic disk icon stands in for a missing OS-specific one.
     var image: NSImage {
+        // SF Symbol cards (Thunderbolt buses): "symbol:bolt.horizontal"
+        if imageName.hasPrefix("symbol:") {
+            let symbol = NSImage(
+                systemSymbolName: String(imageName.dropFirst("symbol:".count)),
+                accessibilityDescription: nil
+            )
+            return symbol?.withSymbolConfiguration(
+                .init(pointSize: 96, weight: .bold)
+            ) ?? NSImage()
+        }
         let location = imageName.contains("External") ? "external" : "internal"
         let type = imageName.hasSuffix("HDD") ? "HDD" : "SSD"
         return NSImage(named: imageName)
@@ -393,6 +403,12 @@ enum StorageViewModel {
             found.append((emptyOpticalDrive(drive), 2))
         }
 
+        // Thunderbolt / USB4 buses, with or without devices, after the
+        // optical drives
+        for bus in ThunderboltBusInspector.buses() {
+            found.append((thunderboltBus(bus), 2))
+        }
+
         return found.sorted {
             if $0.rank != $1.rank { return $0.rank < $1.rank }
             return $0.volume.id.localizedStandardCompare($1.volume.id)
@@ -505,6 +521,61 @@ enum StorageViewModel {
             showsUsage: false,
             ejectBSDName: drive.mediaBSDName,
             hardwareDetails: drive.details()
+        )
+    }
+
+    /// Card of a Thunderbolt / USB4 bus: no usage bar, no eject button,
+    /// details known in advance (no EFI section in the popover).
+    private static func thunderboltBus(_ bus: ThunderboltBusItem) -> StorageVolume {
+        let devices: String
+        switch bus.devices.count {
+        case 0:
+            devices = NSLocalizedString("storage.tb.no_devices", value: "No devices connected", comment: "")
+        case 1:
+            devices = bus.devices[0].name
+        default:
+            devices = String(
+                format: NSLocalizedString("storage.tb.devices_count", value: "%d devices connected", comment: ""),
+                bus.devices.count
+            )
+        }
+        var details: [DetailItem] = []
+        if let port = bus.port {
+            details.append(DetailItem(key: NSLocalizedString("storage.tb.port_key", value: "Port", comment: ""), value: port))
+        }
+        if let speed = bus.localizedSpeed {
+            details.append(DetailItem(key: NSLocalizedString("storage.tb.speed", value: "Speed", comment: ""), value: speed))
+        }
+        if let vendor = bus.vendor {
+            details.append(DetailItem(key: NSLocalizedString("storage.tb.vendor", value: "Vendor", comment: ""), value: vendor))
+        }
+        if let firmware = bus.firmware {
+            details.append(DetailItem(key: NSLocalizedString("storage.tb.firmware", value: "Firmware", comment: ""), value: firmware))
+        }
+        let devicesKey = NSLocalizedString("storage.tb.devices", value: "Devices", comment: "")
+        if bus.devices.isEmpty {
+            details.append(DetailItem(key: devicesKey, value: devices))
+        } else {
+            for (index, device) in bus.devices.enumerated() {
+                let extra = [device.vendor, device.localizedSpeed].compactMap { $0 }.joined(separator: " · ")
+                details.append(DetailItem(
+                    key: index == 0 ? devicesKey : "",
+                    value: extra.isEmpty ? device.name : "\(device.name) (\(extra))"
+                ))
+            }
+        }
+        return StorageVolume(
+            id: bus.id,
+            name: bus.name,
+            imageName: "symbol:bolt.horizontal",
+            summary: """
+                \(bus.name)
+                \(bus.localizedSpeed ?? bus.kind) · \(devices)
+                """,
+            usedFraction: 0,
+            baseDetails: [],
+            showsUsage: false,
+            hardwareDetails: details
         )
     }
 

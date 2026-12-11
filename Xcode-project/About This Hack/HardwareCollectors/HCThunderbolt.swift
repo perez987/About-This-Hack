@@ -208,3 +208,130 @@ enum ThunderboltDetector {
         return String(decoding: bytes, as: UTF8.self)
     }
 }
+
+// MARK: - Thunderbolt / USB4 Buses
+//
+// Every Thunderbolt or USB4 bus of the Mac, with or without devices connected,
+// read from system_profiler SPThunderboltDataType. Apple Silicon Macs show one
+// "thunderboltusb4_bus_N" per port; Intel Macs show "thunderbolt_bus_N".
+// Based on iTGower/AboutThisMac (commit 2431155).
+
+struct ThunderboltDeviceItem: Identifiable, Hashable, Sendable {
+    let id: String
+    let name: String
+    let vendor: String?
+    let speed: String?
+    let firmware: String?
+}
+
+struct ThunderboltBusItem: Identifiable, Hashable, Sendable {
+    let id: String
+    let number: Int
+    let isUSB4: Bool
+    /// Physical port (receptacle) number.
+    let port: String?
+    let speed: String?
+    let vendor: String?
+    let firmware: String?
+    /// Every device on the bus, daisy-chained ones included.
+    let devices: [ThunderboltDeviceItem]
+
+    var kind: String { isUSB4 ? "Thunderbolt / USB4" : "Thunderbolt" }
+
+    var name: String {
+        String(
+            format: NSLocalizedString("storage.tb.bus_name", value: "%@ · Bus %d", comment: "Thunderbolt bus card title"),
+            kind, number
+        )
+    }
+}
+
+enum ThunderboltBusInspector {
+
+    nonisolated static func buses() -> [ThunderboltBusItem] {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/sbin/system_profiler")
+        process.arguments = ["SPThunderboltDataType", "-json"]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = FileHandle.nullDevice
+        guard (try? process.run()) != nil else { return [] }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        guard
+            let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+            let items = root["SPThunderboltDataType"] as? [[String: Any]]
+        else { return [] }
+
+        return items.enumerated().map { index, bus in
+            let raw = (bus["_name"] as? String) ?? ""
+            let number = raw.split(separator: "_").last.flatMap { Int($0) } ?? index
+            let receptacle = bus["receptacle_1_tag"] as? [String: Any]
+            var devices: [ThunderboltDeviceItem] = []
+            collectDevices(bus["_items"] as? [[String: Any]], busNumber: number, into: &devices)
+            return ThunderboltBusItem(
+                id: "tb-\(raw.isEmpty ? String(index) : raw)",
+                number: number,
+                isUSB4: raw.contains("usb4"),
+                port: receptacle?["receptacle_id_key"] as? String,
+                speed: (receptacle?["current_speed_key"] as? String) ?? (bus["current_speed_key"] as? String),
+                vendor: bus["vendor_name_key"] as? String,
+                firmware: (bus["switch_version_key"] as? String) ?? (bus["firmware_version_key"] as? String),
+                devices: devices
+            )
+        }
+        .sorted { $0.number < $1.number }
+    }
+
+    /// Devices hang from the bus and, daisy-chained, from one another.
+    nonisolated private static func collectDevices(
+        _ list: [[String: Any]]?,
+        busNumber: Int,
+        into result: inout [ThunderboltDeviceItem]
+    ) {
+        for device in list ?? [] {
+            let upstream = device["receptacle_upstream_ambiguous_tag"] as? [String: Any]
+            result.append(ThunderboltDeviceItem(
+                id: "tb-\(busNumber)-\(result.count)",
+                name: (device["device_name_key"] as? String) ?? (device["_name"] as? String) ?? "Thunderbolt Device",
+                vendor: device["vendor_name_key"] as? String,
+                speed: (upstream?["current_speed_key"] as? String) ?? (device["current_speed_key"] as? String),
+                firmware: (device["switch_version_key"] as? String) ?? (device["firmware_version_key"] as? String)
+            ))
+            collectDevices(device["_items"] as? [[String: Any]], busNumber: busNumber, into: &result)
+        }
+    }
+}
+
+// MARK: - Localized Speed
+
+extension ThunderboltBusInspector {
+    /// system_profiler reports the speed in English only ("Up to 40 Gb/s",
+    /// "20 Gb/s"): the number is kept and the rest is translated. Anything
+    /// else is shown as is.
+    nonisolated static func localizedSpeed(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        let pattern = #"^\s*(Up to\s+)?([\d.,]+)\s*Gb/s\s*$"#
+        guard
+            let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
+            let match = regex.firstMatch(in: raw, range: NSRange(raw.startIndex..., in: raw)),
+            let numberRange = Range(match.range(at: 2), in: raw)
+        else { return raw }
+        let number = String(raw[numberRange])
+        let upTo = match.range(at: 1).location != NSNotFound
+        return String(
+            format: upTo
+                ? NSLocalizedString("storage.tb.speed_up_to", value: "Up to %@ Gb/s", comment: "Thunderbolt maximum speed")
+                : NSLocalizedString("storage.tb.speed_gbps", value: "%@ Gb/s", comment: "Thunderbolt link speed"),
+            number
+        )
+    }
+}
+
+extension ThunderboltBusItem {
+    var localizedSpeed: String? { ThunderboltBusInspector.localizedSpeed(speed) }
+}
+
+extension ThunderboltDeviceItem {
+    var localizedSpeed: String? { ThunderboltBusInspector.localizedSpeed(speed) }
+}

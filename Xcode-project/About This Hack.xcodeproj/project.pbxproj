@@ -12,6 +12,7 @@
 		115D921426D6F65500F5DF35 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 115D921326D6F65500F5DF35 /* ViewController.swift */; };
 		115D921626D6F65600F5DF35 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 115D921526D6F65600F5DF35 /* Assets.xcassets */; };
 		115D922426D6F6AF00F5DF35 /* InsertExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 115D922326D6F6AE00F5DF35 /* InsertExtension.swift */; };
+		38434730A1EC7DCE89CB7E6B /* SystemReportExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20DBAD393B73E0E48AB2104A /* SystemReportExporter.swift */; };
 		58B988D426D7ABFE0092EC5B /* ViewControllerDisplays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58B988D326D7ABFE0092EC5B /* ViewControllerDisplays.swift */; };
 		58B988D926D7ACD80092EC5B /* ViewControllerStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58B988D626D7ACD70092EC5B /* ViewControllerStorage.swift */; };
 		58B988DA26D7ACD80092EC5B /* ViewControllerSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58B988D726D7ACD80092EC5B /* ViewControllerSupport.swift */; };
@@ -89,6 +90,7 @@
 		115D921A26D6F65600F5DF35 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		115D921B26D6F65600F5DF35 /* About_This_Hack.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = About_This_Hack.entitlements; sourceTree = "<group>"; };
 		115D922326D6F6AE00F5DF35 /* InsertExtension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = InsertExtension.swift; sourceTree = "<group>"; };
+		20DBAD393B73E0E48AB2104A /* SystemReportExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemReportExporter.swift; sourceTree = "<group>"; };
 		58B988D326D7ABFE0092EC5B /* ViewControllerDisplays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerDisplays.swift; sourceTree = "<group>"; };
 		58B988D626D7ACD70092EC5B /* ViewControllerStorage.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ViewControllerStorage.swift; sourceTree = "<group>"; };
 		58B988D726D7ACD80092EC5B /* ViewControllerSupport.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ViewControllerSupport.swift; sourceTree = "<group>"; };
@@ -211,6 +213,7 @@
 				HCSTORAGEINSP000000000002 /* StorageHardwareInspector.swift */,
 				9664A9122BECC81D00B5E306 /* SystemFunctions.swift */,
 				D9BA05872FA7B62F00D73D31 /* UpdateController.swift */,
+				20DBAD393B73E0E48AB2104A /* SystemReportExporter.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -413,6 +416,7 @@
 				DC6870562A6473AE00CAD908 /* HCGPU.swift in Sources */,
 				DC6870462A63334400CAD908 /* HCVersion.swift in Sources */,
 				D9BA05882FA7B63900D73D31 /* UpdateController.swift in Sources */,
+				38434730A1EC7DCE89CB7E6B /* SystemReportExporter.swift in Sources */,
 				C1BAD6FF26D70091008460FB /* WindowController.swift in Sources */,
 				C1LOADIND000000000000001 /* LoadingIndicatorController.swift in Sources */,
 				DC6870482A63336E00CAD908 /* HardwareCollector.swift in Sources */,
@@ -607,7 +611,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1696;
+				CURRENT_PROJECT_VERSION = 1697;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
@@ -624,7 +628,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 5.4.6;
+				MARKETING_VERSION = 5.4.7;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.0xCUBE.About-This-Hack";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -645,7 +649,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1696;
+				CURRENT_PROJECT_VERSION = 1697;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
@@ -662,7 +666,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 5.4.6;
+				MARKETING_VERSION = 5.4.7;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.0xCUBE.About-This-Hack";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

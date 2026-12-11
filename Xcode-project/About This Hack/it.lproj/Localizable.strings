@@ -263,3 +263,30 @@
 "storage.key.loading" = "Meccanismo di caricamento";
 "storage.val.tray" = "Vassoio";
 "storage.val.slot" = "Slot";
+
+/* Thunderbolt buses, Bluetooth controls, report export */
+"storage.tb.bus_name" = "%@ · Bus %d";
+"storage.tb.no_devices" = "Nessun dispositivo collegato";
+"storage.tb.devices_count" = "%d dispositivi collegati";
+"storage.tb.port" = "Porta %@";
+"storage.tb.port_key" = "Porta";
+"storage.tb.in_use" = "In uso";
+"storage.tb.free" = "Libera";
+"storage.tb.speed" = "Velocità";
+"storage.tb.vendor" = "Produttore";
+"storage.tb.firmware" = "Firmware";
+"storage.tb.devices" = "Dispositivi";
+"bluetooth.power_help" = "Attiva o disattiva il Bluetooth";
+"bluetooth.restart_service" = "Riavvia servizio";
+"bluetooth.restart_service_help" = "Riavvia bluetoothd (richiede la password di amministratore)";
+"bluetooth.open_settings" = "Impostazioni Bluetooth";
+"support.export_report" = "Esporta rapporto…";
+"support.export_report_help" = "Salva un rapporto di sistema in Markdown, JSON o testo";
+"menu.app.export_report" = "Esporta rapporto di sistema…";
+"report.format_label" = "Formato del rapporto:";
+"report.format_text" = "Testo semplice (.txt)";
+"report.redact_sensitive" = "Nascondi numeri di serie, indirizzi MAC e IP";
+
+/* Thunderbolt buses, Bluetooth controls, report export */
+"storage.tb.speed_up_to" = "Fino a %@ Gb/s";
+"storage.tb.speed_gbps" = "%@ Gb/s";

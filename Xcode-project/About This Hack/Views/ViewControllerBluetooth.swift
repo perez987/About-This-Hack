@@ -19,6 +19,8 @@ struct BluetoothView: View {
         .cachedBluetoothInfo()
 
     private let labelWidth: CGFloat = 154
+    @State private var isChangingPower = false
+    @State private var isRestartingDaemon = false
 
     var body: some View {
         Group {
@@ -49,6 +51,8 @@ struct BluetoothView: View {
 
                 if info.hasData {
                     specsSection(info)
+                    controls(info)
+                        .padding(.top, 18)
                 } else {
                     Text(
                         NSLocalizedString(
@@ -87,6 +91,84 @@ struct BluetoothView: View {
                     value: info.macAddress
                 )
             }
+        }
+    }
+
+    // MARK: - Controls
+
+    /// Power switch, bluetoothd restart and Bluetooth Settings shortcut.
+    private func controls(_ info: BluetoothInfo) -> some View {
+        HStack(spacing: 18) {
+            if info.isOn != nil {
+                Toggle(isOn: Binding(
+                    get: { info.isOn ?? false },
+                    set: { setPower($0) }
+                )) {
+                    Text(NSLocalizedString("bluetooth.title", value: "Bluetooth", comment: ""))
+                        .font(.system(size: 12))
+                }
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .disabled(isChangingPower)
+                .help(NSLocalizedString("bluetooth.power_help", value: "Turn Bluetooth on or off", comment: ""))
+            }
+
+            Button {
+                restartDaemon()
+            } label: {
+                HStack(spacing: 5) {
+                    if isRestartingDaemon {
+                        ProgressView().controlSize(.mini)
+                    } else {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                    }
+                    Text(NSLocalizedString("bluetooth.restart_service", value: "Restart Service", comment: ""))
+                }
+            }
+            .controlSize(.small)
+            .disabled(isRestartingDaemon)
+            .help(NSLocalizedString("bluetooth.restart_service_help", value: "Restarts bluetoothd (requires an administrator password)", comment: ""))
+
+            Button {
+                BluetoothControls.openSettings()
+            } label: {
+                Label(NSLocalizedString("bluetooth.open_settings", value: "Bluetooth Settings", comment: ""), systemImage: "gear")
+            }
+            .controlSize(.small)
+        }
+    }
+
+    private func setPower(_ on: Bool) {
+        guard !isChangingPower else { return }
+        isChangingPower = true
+        info?.isOn = on
+        Task {
+            info = await Task.detached(priority: .userInitiated) {
+                _ = BluetoothControls.setPower(on)
+                for _ in 0..<15 {
+                    try? await Task.sleep(nanoseconds: 200_000_000)
+                    if BluetoothControls.powerState() == on { break }
+                }
+                return HCBluetooth.shared.refresh()
+            }.value
+            isChangingPower = false
+        }
+    }
+
+    private func restartDaemon() {
+        guard !isRestartingDaemon else { return }
+        isRestartingDaemon = true
+        Task {
+            let restarted = await Task.detached(priority: .userInitiated) {
+                BluetoothControls.restartDaemon()
+            }.value
+            if restarted {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                info = await Task.detached(priority: .userInitiated) {
+                    HCBluetooth.shared.refresh()
+                }.value
+            }
+            isRestartingDaemon = false
         }
     }
 

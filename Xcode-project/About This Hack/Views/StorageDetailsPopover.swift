@@ -23,6 +23,8 @@ struct StorageDetailsPopover: View {
             HStack(spacing: 8) {
                 Image(nsImage: volume.image)
                     .resizable()
+                    // Tints only template images: the SF Symbol of a Thunderbolt bus
+                    .foregroundStyle(Color.accentColor)
                     .aspectRatio(contentMode: .fit)
                     .frame(width: 20, height: 20)
                 Text(volume.name)

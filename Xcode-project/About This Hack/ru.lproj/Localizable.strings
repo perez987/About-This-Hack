@@ -263,3 +263,30 @@
 "storage.key.loading" = "Механизм загрузки";
 "storage.val.tray" = "Лоток";
 "storage.val.slot" = "Щелевой";
+
+/* Thunderbolt buses, Bluetooth controls, report export */
+"storage.tb.bus_name" = "%@ · Шина %d";
+"storage.tb.no_devices" = "Устройства не подключены";
+"storage.tb.devices_count" = "Подключено устройств: %d";
+"storage.tb.port" = "Порт %@";
+"storage.tb.port_key" = "Порт";
+"storage.tb.in_use" = "Используется";
+"storage.tb.free" = "Свободен";
+"storage.tb.speed" = "Скорость";
+"storage.tb.vendor" = "Производитель";
+"storage.tb.firmware" = "Прошивка";
+"storage.tb.devices" = "Устройства";
+"bluetooth.power_help" = "Включить или выключить Bluetooth";
+"bluetooth.restart_service" = "Перезапустить службу";
+"bluetooth.restart_service_help" = "Перезапускает bluetoothd (нужен пароль администратора)";
+"bluetooth.open_settings" = "Настройки Bluetooth";
+"support.export_report" = "Экспорт отчёта…";
+"support.export_report_help" = "Сохранить отчёт о системе в Markdown, JSON или текст";
+"menu.app.export_report" = "Экспортировать отчёт…";
+"report.format_label" = "Формат отчёта:";
+"report.format_text" = "Простой текст (.txt)";
+"report.redact_sensitive" = "Скрыть серийные номера, MAC и IP";
+
+/* Thunderbolt buses, Bluetooth controls, report export */
+"storage.tb.speed_up_to" = "До %@ Гбит/с";
+"storage.tb.speed_gbps" = "%@ Гбит/с";

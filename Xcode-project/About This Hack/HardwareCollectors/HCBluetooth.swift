@@ -10,6 +10,7 @@
 //  (e.g. HS07), read from the IORegistry.
 //
 
+import AppKit
 import Foundation
 import IOKit
 import IOKit.kext
@@ -252,6 +253,56 @@ final class HCBluetooth: @unchecked Sendable {
             }
             IOObjectRelease(current)
             current = parent
+        }
+    }
+}
+
+// MARK: - Bluetooth Controls
+//
+// Power switch, bluetoothd restart and Bluetooth Settings shortcut.
+// Based on iTGower/AboutThisMac (commit 2431155).
+
+enum BluetoothControls {
+
+    /// Turns the Bluetooth controller on or off with the private IOBluetooth
+    /// call that blueutil also uses. Returns false when it is not available.
+    nonisolated static func setPower(_ on: Bool) -> Bool {
+        guard
+            let handle = dlopen("/System/Library/Frameworks/IOBluetooth.framework/IOBluetooth", RTLD_NOW),
+            let symbol = dlsym(handle, "IOBluetoothPreferenceSetControllerPowerState")
+        else { return false }
+        typealias SetPowerFunction = @convention(c) (Int32) -> Void
+        unsafeBitCast(symbol, to: SetPowerFunction.self)(on ? 1 : 0)
+        return true
+    }
+
+    /// Current power state, read from IOBluetooth (faster than system_profiler).
+    nonisolated static func powerState() -> Bool? {
+        guard
+            let handle = dlopen("/System/Library/Frameworks/IOBluetooth.framework/IOBluetooth", RTLD_NOW),
+            let symbol = dlsym(handle, "IOBluetoothPreferenceGetControllerPowerState")
+        else { return nil }
+        typealias GetPowerFunction = @convention(c) () -> Int32
+        return unsafeBitCast(symbol, to: GetPowerFunction.self)() != 0
+    }
+
+    /// Kills bluetoothd (launchd starts it again at once). Asks for an
+    /// administrator password; returns false if the user cancels.
+    nonisolated static func restartDaemon() -> Bool {
+        let script = "do shell script \"/usr/bin/killall bluetoothd\" with administrator privileges"
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+        process.arguments = ["-e", script]
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        guard (try? process.run()) != nil else { return false }
+        process.waitUntilExit()
+        return process.terminationStatus == 0
+    }
+
+    @MainActor static func openSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.BluetoothSettings") {
+            NSWorkspace.shared.open(url)
         }
     }
 }

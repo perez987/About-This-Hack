@@ -54,6 +54,22 @@ struct SupportView: View {
                 ForEach(links, id: \.title) { link in
                     SupportLinkButton(title: link.title, urlString: link.url)
                 }
+
+                Divider()
+                    .frame(maxWidth: 290)
+                    .opacity(0.3)
+                    .padding(.vertical, 2)
+
+                Button {
+                    SystemReportExporter.presentSavePanel()
+                } label: {
+                    Label(
+                        NSLocalizedString("support.export_report", value: "Export Report…", comment: ""),
+                        systemImage: "square.and.arrow.up"
+                    )
+                }
+                .controlSize(.small)
+                .help(NSLocalizedString("support.export_report_help", value: "Save a system report as Markdown, JSON or plain text", comment: ""))
             }
             .padding(.horizontal, 40)
             Spacer()
