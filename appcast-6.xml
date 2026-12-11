@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.4.5</title>
+            <title>Version 5.4.6</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.4.6</h3>
+				<ul>
+					<li>Update external and internal optical drive icons</li>
+				</ul>
 				<h3>What's New in About This Hack 5.4.5</h3>
 				<ul>
 					<li>Use separate icons for internal and external optical drives</li>
@@ -92,14 +96,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1695</sparkle:version>
-            <sparkle:shortVersionString>5.4.5</sparkle:shortVersionString>
+            <sparkle:version>1696</sparkle:version>
+            <sparkle:shortVersionString>5.4.6</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Fri, 11 Dec 2026 09:41:42 +0100</pubDate>
+            <pubDate>Fri, 11 Dec 2026 16:09:10 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.5/About.This.Hack.5.4.5.dmg"
-                length="9889858"
-                sparkle:edSignature="D0pfkuMOZGgH89dxGH+ndjkaXKwEnD47S5MaO0ZAh3o63R+6/fjwYlm8/aMvAJF250XK/mAB/hbOrN4Axa5UCQ=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.6/About.This.Hack.5.4.6.dmg"
+                length="9866011"
+                sparkle:edSignature="Bp/cc+XyWBcexzrtdTbpZ4y1/As9blVDWJfZMuD3ivfv4S+uuqCZP3LxfJ8PnBWKEcanIshsRJYfWBG9Bmy0Bg=="
                 type="application/octet-stream"
             />
         </item>

@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.4.6 - Dec 11, 2026
+
+- Update external and internal optical drive icons
+
 ## 5.4.5 - Dec 11, 2026
 
 - Use separate icons for internal and external optical drives
