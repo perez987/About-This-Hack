@@ -64,12 +64,11 @@ Visualize your connected displays with their respective resolutions.
 
 ## Storage
 
-Get a clear picture of your connected disks, including name, available space, and disk type, all presented with an easy-to-read usage bar. Added support for optical drives.
+Get a clear picture of your connected disks, including name, available space, and disk type, all presented with an easy-to-read usage bar. Added support for optical drives, Thunderbolt buses and drives, and Windows and Linux drives.
 
 | | |
 | --- | --- |
-| ![Storage](Images/Disk1.png) | ![Storage](Images/Disk2.png) |
-| ![Storage](Images/Disk3.png) | ![Storage](Images/Disk4.png) |
+| ![Storage](Images/Disk1.png) | ![Storage](Images/Disk4.png) |
 | ![Storage](Images/Disk5.png) | ![Storage](Images/Disk6.png) |
 
 ## Popover
@@ -114,7 +113,7 @@ The network tab shows information of the active connection:
 
 ## Bluetooth tab
 
-The Bluetooth tab shows information of the active device:
+The Bluetooth tab shows information of the active device in interactive mode: buttons to turn Bluetooth off, on, or restart it, and a button that opens Bluetooth settings.
 
 - The Bluetooth tab displays the driver if it is an Intel chipset: `IntelBluetoothFirmware` or `IntelBTUnified`
 - Co-Authored-By: Claude Opus 5.5.
@@ -125,7 +124,7 @@ The Bluetooth tab shows information of the active device:
 
 ## Support
 
-Access a list of support resources for both Mac and Hackintosh users.
+Access a list of support resources for both Mac and Hackintosh users. It also displays a button to generate a system report in various formats, with sensitive data hidden.
 
 | |
 | --- |
