@@ -2,8 +2,13 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.5.0</title>
+            <title>Version 5.5.1</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack-glass 5.5.1</h3>
+				<ul>
+					<li>Show the real macOS version with SYSTEM_VERSION_COMPAT=1, set by some OCLP users</li>
+					<li>New internal/external optical drive and Thunderbolt icons</li>
+				</ul>
 				<h3>What's New in About This Hack-glass 5.5.0</h3>
 				<ul>
 					<li>Disk icons now tell how the disk is connected, whatever its medium: internal disks get the hard-disk drawing, external disks (and disk images) the solid-state drawing</li>
@@ -109,14 +114,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1700</sparkle:version>
-            <sparkle:shortVersionString>5.5.0</sparkle:shortVersionString>
+            <sparkle:version>1701</sparkle:version>
+            <sparkle:shortVersionString>5.5.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Sat, 12 Dec 2026 01:21:57 +0100</pubDate>
+            <pubDate>Sat, 12 Dec 2026 23:55:42 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.0/About.This.Hack-glass.5.5.0.dmg"
-                length="8224984"
-                sparkle:edSignature="pUODEF3+CJVk/6X9CXuccuAAeKc6+dJZGCU12Q2rUKxVLcONe9nhiEj0PtfMCiuBSsJCD6XJ7rC3NRZv3tmMBg=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.1/About.This.Hack-glass.5.5.1.dmg"
+                length="8238815"
+                sparkle:edSignature="Hdzp4WrhJwBQPuAhFVPJ+bWcfug6B+zdOmW8BmVv+9Kqhv0xfruy/GSIBFm1fzWiIFEX4qmsZnqP5YYulkrdBg=="
                 type="application/octet-stream"
             />
         </item>
