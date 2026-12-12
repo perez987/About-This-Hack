@@ -463,9 +463,8 @@ class OverviewViewModel: ObservableObject {
     }
 
     func showSoftwareUpdate() {
-        let majorVersion = ProcessInfo.processInfo.operatingSystemVersion
-            .majorVersion
-        if majorVersion >= 13,
+        // Not ProcessInfo: it says 10 with SYSTEM_VERSION_COMPAT=1.
+        if HCVersion.shared.osMajorVersion >= 13,
             let url = URL(string: InitGlobVar.softwareUpdateURL)
         {
             NSWorkspace.shared.open(url)

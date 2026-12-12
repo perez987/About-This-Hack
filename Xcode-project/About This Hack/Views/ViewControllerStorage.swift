@@ -687,14 +687,33 @@ enum StorageViewModel {
                 from: data,
                 format: nil
             ) as? [String: Any],
-            let version = info["ProductVersion"] as? String
+            var version = info["ProductVersion"] as? String
         else { return nil }
-        let name = diskIconOSName(forProductVersion: version)
-        let build = (info["ProductBuildVersion"] as? String).map { " (\($0))" }
+        let buildNumber = info["ProductBuildVersion"] as? String
+        var name: String
+        if HCVersion.isCompatVersion(version) {
+            // Read with SYSTEM_VERSION_COMPAT=1 (see HCVersion): the real
+            // version comes from a child process without it, or the release
+            // from the build number, with no version number.
+            if let real = HCVersion.productVersionIgnoringCompat(
+                plistPath: plist.path
+            ) {
+                version = real
+                name = diskIconOSName(forProductVersion: real)
+            } else {
+                version = ""
+                name = HCVersion.name(
+                    of: HCVersion.macOSVersion(forBuild: buildNumber ?? "")
+                )
+            }
+        } else {
+            name = diskIconOSName(forProductVersion: version)
+        }
+        let build = buildNumber.map { " (\($0))" }
+        let words = ["macOS", name, version].filter { !$0.isEmpty }
         return InstalledSystem(
             iconName: name,
-            description:
-                "macOS\(name.isEmpty ? "" : " \(name)") \(version)\(build ?? "")"
+            description: words.joined(separator: " ") + (build ?? "")
         )
     }
 

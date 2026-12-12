@@ -21,8 +21,22 @@ class HCVersion {
         guard !dataHasBeenSet else { return }
 
         osPrefix = "macOS"
-        osNumber = getOSNumber()
         osBuildNumber = getOSBuild()
+        osNumber = getOSNumber()
+        if Self.isCompatVersion(osNumber) {
+            // SYSTEM_VERSION_COMPAT=1 (set globally by some OCLP users for
+            // old apps) makes macOS report 10.16 for any release from Big
+            // Sur on. Ask a child process without that variable, or fall
+            // back on the build number, which is never spoofed.
+            osNumber =
+                Self.productVersionIgnoringCompat(
+                    plistPath: Self.systemVersionPlistPath
+                )
+                ?? Self.darwinMajor(ofBuild: osBuildNumber)
+                .flatMap(Self.macOSMajor(forDarwinMajor:))
+                .map(String.init)
+                ?? osNumber
+        }
         setOSVersion(osNumber: osNumber)
         osName = macOSVersionToString()
         dataHasBeenSet = true
@@ -46,7 +60,67 @@ class HCVersion {
     }
 
     private func setOSVersion(osNumber: String) {
-        osVersion = Self.macOSVersion(forProductVersion: osNumber)
+        osVersion =
+            Self.isCompatVersion(osNumber)
+            ? Self.macOSVersion(forBuild: osBuildNumber)
+            : Self.macOSVersion(forProductVersion: osNumber)
+    }
+
+    /// Major version of the running macOS (15 for "15.4.1").
+    var osMajorVersion: Int {
+        Int(osNumber.split(separator: ".").first ?? "") ?? 0
+    }
+
+    static let systemVersionPlistPath =
+        "/System/Library/CoreServices/SystemVersion.plist"
+
+    /// "10.16" is what macOS reports, from Big Sur on, to processes running
+    /// with SYSTEM_VERSION_COMPAT=1: it then reads SystemVersionCompat.plist
+    /// in place of SystemVersion.plist (also on other volumes) and returns
+    /// 10.16 from ProcessInfo and kern.osproductversion.
+    static func isCompatVersion(_ version: String) -> Bool {
+        let parts = version.split(separator: ".")
+        return parts.count >= 2 && parts[0] == "10" && parts[1] == "16"
+    }
+
+    /// ProductVersion of a SystemVersion.plist read by a child process
+    /// without SYSTEM_VERSION_COMPAT, so it is not redirected to
+    /// SystemVersionCompat.plist. Nil when it can't be read or is still
+    /// 10.16. Runs a shell command: never call it on the main thread.
+    static func productVersionIgnoringCompat(plistPath: String) -> String? {
+        let quoted = "'" + plistPath.replacingOccurrences(of: "'", with: "'\\''") + "'"
+        let version = run(
+            "/usr/bin/env -u SYSTEM_VERSION_COMPAT /usr/bin/plutil -extract ProductVersion raw -o - \(quoted) 2>/dev/null"
+        ).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard
+            !version.isEmpty, !isCompatVersion(version),
+            version.allSatisfy({ $0.isNumber || $0 == "." })
+        else { return nil }
+        return version
+    }
+
+    /// Darwin major version at the start of a build number ("24H232" → 24).
+    static func darwinMajor(ofBuild build: String) -> Int? {
+        Int(build.prefix(while: \.isNumber))
+    }
+
+    /// macOS major version of a Darwin release, from Big Sur (Darwin 20 →
+    /// 11) on. Darwin 25 is macOS 26 (Tahoe): the numbers jumped to the year.
+    static func macOSMajor(forDarwinMajor darwin: Int) -> Int? {
+        switch darwin {
+        case 20...24: darwin - 9
+        case 25...: darwin + 1
+        default: nil
+        }
+    }
+
+    /// Release for a build number such as "24H232", used when the version
+    /// reads 10.16 because of SYSTEM_VERSION_COMPAT.
+    static func macOSVersion(forBuild build: String) -> MacOSVersion {
+        guard let darwin = darwinMajor(ofBuild: build),
+            let major = macOSMajor(forDarwinMajor: darwin)
+        else { return .unknown }
+        return macOSVersion(forProductVersion: String(major))
     }
 
     /// Release for a ProductVersion such as "15.4.1" (also used for the

@@ -130,7 +130,7 @@ AppState receives DataFilesCreatedNotification
 |---|---|
 | `AppState.shared` | `ObservableObject` injected via `.environmentObject`. Drives navigation (`selectedSection`), loading state (`isDataLoaded`), sidebar visibility (`isSidebarVisible`). Also determines `isHackintosh` and `shouldShowAudioTab`. Persists window frame via `savedWindowFrame(for:)` / `saveWindowFrame(_:)`. |
 | `HardwareCollector.shared` | Central cache. Holds parsed display/storage arrays. `getCachedFileContent(_:)` reads temp files once and caches them. `storeCachedFileContent(_:content:)` populates the cache directly (used for SPDisplaysDataType). |
-| `HCVersion.shared` | OS version string, build number, `MacOSVersion` enum (`.sierra`→`.tahoe`), OS image name. |
+| `HCVersion.shared` | OS version string, build number, `MacOSVersion` enum (`.bigSur`→`.goldengate`), OS image name. With `SYSTEM_VERSION_COMPAT=1` (set globally by some OCLP users, e.g. with a LaunchAgent running `launchctl setenv`) macOS reports `10.16` from Big Sur on (`ProcessInfo`, `kern.osproductversion`, and `SystemVersion.plist` is redirected to `SystemVersionCompat.plist`, on every volume): `isCompatVersion` detects it, `productVersionIgnoringCompat(plistPath:)` reads the plist with `plutil` in a child process without the variable, and `macOSVersion(forBuild:)` falls back on the build number (Darwin major). The Storage tab does the same for other volumes. Use `osMajorVersion`, not `ProcessInfo`, for version checks. |
 | `HCCPU.shared` | CPU brand string and info. |
 | `HCRAM.shared` | RAM size string. |
 | `HCGPU.shared` | GPU name and info (lazy, reset-able). |

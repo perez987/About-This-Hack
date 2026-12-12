@@ -53,6 +53,34 @@ final class FormattingTests: XCTestCase {
         XCTAssertEqual(reportedVersion.majorVersion, version.majorVersion)
         XCTAssertEqual(reportedVersion.minorVersion, version.minorVersion)
     }
+
+    /// SYSTEM_VERSION_COMPAT=1 makes macOS report 10.16: the release then
+    /// comes from the build number.
+    func testCompatVersionFallsBackOnBuild() {
+        XCTAssertTrue(HCVersion.isCompatVersion("10.16"))
+        XCTAssertTrue(HCVersion.isCompatVersion("10.16.1"))
+        XCTAssertFalse(HCVersion.isCompatVersion("10.15.7"))
+        XCTAssertFalse(HCVersion.isCompatVersion("15.6"))
+        XCTAssertEqual(HCVersion.macOSVersion(forBuild: "20G1427"), .bigSur)
+        XCTAssertEqual(HCVersion.macOSVersion(forBuild: "24H232"), .sequoia)
+        XCTAssertEqual(HCVersion.macOSVersion(forBuild: "25A354"), .tahoe)
+        XCTAssertEqual(HCVersion.macOSVersion(forBuild: "26C60"), .goldengate)
+        XCTAssertEqual(HCVersion.macOSVersion(forBuild: "19H2036"), .unknown)
+        XCTAssertEqual(HCVersion.macOSVersion(forBuild: ""), .unknown)
+    }
+
+    func testProductVersionIgnoringCompatReadsSystemVersion() {
+        HCVersion.shared.getVersion()
+        XCTAssertEqual(
+            HCVersion.productVersionIgnoringCompat(
+                plistPath: HCVersion.systemVersionPlistPath
+            ),
+            HCVersion.shared.osNumber
+        )
+        XCTAssertNil(
+            HCVersion.productVersionIgnoringCompat(plistPath: "/nonexistent/it's")
+        )
+    }
 }
 
 final class GPUFallbackTests: XCTestCase {
