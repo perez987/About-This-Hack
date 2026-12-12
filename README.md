@@ -68,7 +68,8 @@ Get a clear picture of your connected disks, including name, available space, an
 
 | | |
 | --- | --- |
-| ![Storage](Images/Disk1.png) | ![Storage](Images/Disk4.png) |
+| ![Storage](Images/Disk1.png) | ![Storage](Images/Disk2.png) |
+| ![Storage](Images/Disk3.png) | ![Storage](Images/Disk4.png) |
 | ![Storage](Images/Disk5.png) | ![Storage](Images/Disk6.png) |
 
 ## Popover
