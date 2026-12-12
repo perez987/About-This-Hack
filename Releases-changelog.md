@@ -1,5 +1,10 @@
 # Releases Changelog
 
+## 5.5.0 - Dec 12, 2026
+
+- Disk icons now tell how the disk is connected, whatever its medium: internal disks get the hard-disk drawing, external disks (and disk images) the solid-state drawing
+- Fix the phantom Thunderbolt bus 0 card shown on systems without Thunderbolt
+
 ## 5.4.8 - Dec 11, 2026
 
 - Update logo for Thunderbolt buses in the Storage tab
