@@ -2,8 +2,13 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.4.8</title>
+            <title>Version 5.5.0</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack-glass 5.5.0</h3>
+				<ul>
+					<li>Disk icons now tell how the disk is connected, whatever its medium: internal disks get the hard-disk drawing, external disks (and disk images) the solid-state drawing</li>
+					<li>Fix the phantom Thunderbolt bus 0 card shown on systems without Thunderbolt</li>
+				</ul>
 				<h3>What's New in About This Hack-glass 5.4.8</h3>
 				<ul>
 					<li>Update logo for Thunderbolt buses in the Storage tab</li>
@@ -104,14 +109,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1698</sparkle:version>
-            <sparkle:shortVersionString>5.4.8</sparkle:shortVersionString>
+            <sparkle:version>1700</sparkle:version>
+            <sparkle:shortVersionString>5.5.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Fri, 11 Dec 2026 22:31:04 +0100</pubDate>
+            <pubDate>Sat, 12 Dec 2026 01:21:57 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.4.8/About.This.Hack-glass.5.4.8.dmg"
-                length="10052190"
-                sparkle:edSignature="/J16OaV4YpG1KsA73FXzs1cpW9H2BcVfnEFH/5+dfKNVt81mqHcRdvU6UOOUJtLVZFVNMkaZWnpr9ScEXx8bDA=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.0/About.This.Hack-glass.5.5.0.dmg"
+                length="8224984"
+                sparkle:edSignature="pUODEF3+CJVk/6X9CXuccuAAeKc6+dJZGCU12Q2rUKxVLcONe9nhiEj0PtfMCiuBSsJCD6XJ7rC3NRZv3tmMBg=="
                 type="application/octet-stream"
             />
         </item>
