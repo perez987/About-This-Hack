@@ -1,5 +1,10 @@
 # Releases Changelog
 
+## 5.5.1 - Dec 12, 2026
+
+- Show the real macOS version with SYSTEM_VERSION_COMPAT=1, set by some OCLP users
+- New internal/external optical drive and Thunderbolt icons
+
 ## 5.5.0 - Dec 12, 2026
 
 - Disk icons now tell how the disk is connected, whatever its medium: internal disks get the hard-disk drawing, external disks (and disk images) the solid-state drawing
