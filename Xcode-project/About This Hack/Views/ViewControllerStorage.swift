@@ -118,10 +118,9 @@ struct StorageVolume: Identifiable, Sendable {
                 .init(pointSize: 96, weight: .light)
             ) ?? NSImage()
         }
-        let location = imageName.contains("External") ? "external" : "internal"
-        let type = imageName.hasSuffix("HDD") ? "HDD" : "SSD"
+        let location = imageName.hasSuffix("External") ? "external" : "internal"
         return NSImage(named: imageName)
-            ?? NSImage(named: location + type)
+            ?? NSImage(named: location + "Disk")
             ?? NSImage()
     }
 }
@@ -129,20 +128,18 @@ struct StorageVolume: Identifiable, Sendable {
 // MARK: - View Model
 
 enum StorageViewModel {
-    /// Disk icon name, e.g. "Sequoia External SSD". `osName` is the system
-    /// installed on the volume: a macOS release, "Windows" or "Linux". When it
-    /// holds none (nil) or an unknown macOS release (""), the generic icon is
-    /// used: "internalSSD", "internalHDD", "externalSSD" or "externalHDD".
-    private static func imageName(
-        external: Bool,
-        solidState: Bool,
-        osName: String?
-    ) -> String {
-        let type = solidState ? "SSD" : "HDD"
+    /// Disk icon name, e.g. "Sequoia External". The icon depends only on
+    /// how the disk is connected, whatever its medium (SSD, HDD, flash):
+    /// internal disks get the hard disk drawing, external ones the solid
+    /// state drawing. `osName` is the system installed on the volume: a macOS
+    /// release, "Windows" or "Linux". When it holds none (nil) or an unknown
+    /// macOS release (""), the generic icon is used: "internalDisk" or
+    /// "externalDisk".
+    private static func imageName(external: Bool, osName: String?) -> String {
         guard let osName, !osName.isEmpty else {
-            return (external ? "external" : "internal") + type
+            return external ? "externalDisk" : "internalDisk"
         }
-        return "\(osName) \(external ? "External" : "Internal") \(type)"
+        return "\(osName) \(external ? "External" : "Internal")"
     }
 
     /// The startup disk, from the data already collected at launch.
@@ -152,7 +149,10 @@ enum StorageViewModel {
         let osSpecific =
             thunderbolt != nil
             ? thunderboltImageName
-            : "\(HCVersion.shared.osName) \(hc.deviceLocation) \(hc.storageType ? "SSD" : "HDD")"
+            : imageName(
+                external: hc.deviceLocation == "External",
+                osName: HCVersion.shared.osName
+            )
         let summary =
             thunderbolt != nil
             ? hc.storageData.replacingOccurrences(
@@ -309,9 +309,8 @@ enum StorageViewModel {
                     as? [String: Any]
             else { continue }
 
-            let media = mediaInfo(of: disk)
             let isDiskImage =
-                media.isDiskImage || rawProtocol(description) == "Disk Image"
+                isDiskImageMedia(disk) || rawProtocol(description) == "Disk Image"
                 || rawProtocol(description) == "Virtual Interface"
             let thunderbolt =
                 isDiskImage ? nil : ThunderboltDetector.connection(of: disk)
@@ -385,7 +384,6 @@ enum StorageViewModel {
                     ? thunderboltImageName
                     : imageName(
                         external: !isInternal || isDiskImage,
-                        solidState: media.isSolidState,
                         osName: system?.iconName
                     ),
                 summary: summary,
@@ -948,19 +946,16 @@ enum StorageViewModel {
     }
 
     /// Walks up the IOService plane from the volume's IOMedia: disk images are
-    /// recognised by their IOHDIX driver, SSD/HDD by the "Medium Type" the
-    /// storage device declares (no declaration counts as solid state, as for
-    /// most USB flash drives).
-    private static func mediaInfo(of disk: DADisk) -> (
-        isSolidState: Bool, isDiskImage: Bool
-    ) {
+    /// recognised by their IOHDIX driver; a storage device that declares its
+    /// "Medium Type" is a physical disk.
+    private static func isDiskImageMedia(_ disk: DADisk) -> Bool {
         var entry = DADiskCopyIOMedia(disk)
         while entry != 0 {
             if IOObjectConformsTo(entry, "IOHDIXHDDrive") != 0
                 || IOObjectConformsTo(entry, "IOHDIXController") != 0
             {
                 IOObjectRelease(entry)
-                return (true, true)
+                return true
             }
             if let characteristics = IORegistryEntryCreateCFProperty(
                 entry,
@@ -968,10 +963,10 @@ enum StorageViewModel {
                 kCFAllocatorDefault,
                 0
             )?.takeRetainedValue() as? [String: Any],
-                let medium = characteristics["Medium Type"] as? String
+                characteristics["Medium Type"] is String
             {
                 IOObjectRelease(entry)
-                return (medium != "Rotational", false)
+                return false
             }
             var parent: io_registry_entry_t = 0
             let status = IORegistryEntryGetParentEntry(
@@ -983,6 +978,6 @@ enum StorageViewModel {
             guard status == KERN_SUCCESS else { break }
             entry = parent
         }
-        return (true, false)
+        return false
     }
 }

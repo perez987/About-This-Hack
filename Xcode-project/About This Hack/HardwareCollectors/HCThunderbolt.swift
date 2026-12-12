@@ -263,7 +263,16 @@ enum ThunderboltBusInspector {
             let items = root["SPThunderboltDataType"] as? [[String: Any]]
         else { return [] }
 
-        return items.enumerated().map { index, bus in
+        // Without Thunderbolt hardware system_profiler does not return an
+        // empty list but a single placeholder, {"Thunderbolt": "no_hardware"}:
+        // only entries named like a bus ("thunderbolt_bus_N",
+        // "thunderboltusb4_bus_N") are buses.
+        let busEntries = items.filter {
+            (($0["_name"] as? String) ?? "").contains("_bus")
+                && !$0.values.contains { ($0 as? String) == "no_hardware" }
+        }
+
+        return busEntries.enumerated().map { index, bus in
             let raw = (bus["_name"] as? String) ?? ""
             let number = raw.split(separator: "_").last.flatMap { Int($0) } ?? index
             let receptacle = bus["receptacle_1_tag"] as? [String: Any]
