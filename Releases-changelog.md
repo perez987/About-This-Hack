@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.5.3 - Dec 13, 2026
+
+- Show Thunderbolt 1 speed as 10 Gb/s x2 on recent macOS
+
 ## 5.5.2 - Dec 13, 2026
 
 - Network tab: carousel with one card per active connection
