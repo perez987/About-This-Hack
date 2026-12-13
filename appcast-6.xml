@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.5.2</title>
+            <title>Version 5.5.3</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.5.3</h3>
+				<ul>
+					<li>Show Thunderbolt 1 speed as 10 Gb/s x2 on recent macOS</li>
+				</ul>
 				<h3>What's New in About This Hack 5.5.2</h3>
 				<ul>
 					<li>Network tab: carousel with one card per active connection</li>
@@ -118,14 +122,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1702</sparkle:version>
-            <sparkle:shortVersionString>5.5.2</sparkle:shortVersionString>
+            <sparkle:version>1703</sparkle:version>
+            <sparkle:shortVersionString>5.5.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Sun, 13 Dec 2026 11:35:25 +0100</pubDate>
+            <pubDate>Sun, 13 Dec 2026 18:11:46 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.2/About.This.Hack.5.5.2.dmg"
-                length="8247824"
-                sparkle:edSignature="oVLyPzhWJNlC9iN4AS7Pow5MKLcmyvG3QBfizebTRCbQyfGCvTRHO75Vud/b3UGciLWYmuvC1j7RxW0sEDJqDg=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.3/About.This.Hack.5.5.3.dmg"
+                length="8222473"
+                sparkle:edSignature="IcVM2wVVXB8Mn3j60hr9WpFNFiRd6zW/RuLAlI0wKsXoXYri9PEh7moFIr2D8k81HwunwA7YaQyr9xUcIeD+BQ=="
                 type="application/octet-stream"
             />
         </item>
