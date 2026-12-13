@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.5.2 - Dec 13, 2026
+
+- Network tab: carousel with one card per active connection
+
 ## 5.5.1 - Dec 12, 2026
 
 - Show the real macOS version with SYSTEM_VERSION_COMPAT=1, set by some OCLP users
