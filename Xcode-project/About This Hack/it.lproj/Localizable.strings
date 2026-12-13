@@ -150,6 +150,7 @@
 "segment.tooltip.network" = "Connessione di rete attiva";
 "menu.window.network" = "Rete";
 "network.none" = "Nessuna connessione di rete attiva";
+"network.primary" = "Connessione principale";
 "network.type.ethernet" = "Ethernet";
 "network.type.wifi" = "Wi-Fi";
 "network.type.iphone" = "iPhone (USB)";

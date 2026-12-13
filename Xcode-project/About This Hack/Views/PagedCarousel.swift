@@ -2,7 +2,7 @@
 //  PagedCarousel.swift
 //  About This Hack
 //
-//  Carousel shared by the Displays and Storage tabs, with wrap-around paging
+//  Carousel shared by the Displays, Storage and Network tabs, with wrap-around paging
 //  (based on HardwareCarouselView from iTGower/AboutThisMac, commit b6b6ae8).
 //
 

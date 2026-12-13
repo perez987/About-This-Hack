@@ -2,7 +2,8 @@
 //  ViewControllerNetwork.swift
 //  About This Hack
 //
-//  SwiftUI Network tab: details of the active (primary) network connection.
+//  SwiftUI Network tab: one card per active network connection (primary first),
+//  in the same carousel as the Displays and Storage tabs.
 //
 
 import SwiftUI
@@ -13,12 +14,12 @@ struct NetworkView: View {
     /// Starts with the value pre-warmed in the background when the app launches
     /// (nil while that first collection is still running), then refreshes on a
     /// background thread each time the tab appears.
-    @State private var info: NetworkInfo? = HCNetwork.shared.cachedNetworkInfo()
+    @State private var connections: [NetworkInfo]? = HCNetwork.shared.cachedNetworkInfo()
 
     var body: some View {
         Group {
-            if let info {
-                content(info)
+            if let connections {
+                content(connections)
             } else {
                 LoadingView()
             }
@@ -27,28 +28,20 @@ struct NetworkView: View {
             let fresh = await Task.detached(priority: .userInitiated) {
                 HCNetwork.shared.refresh()
             }.value
-            if fresh != info {
-                info = fresh
+            if fresh != connections {
+                connections = fresh
             }
         }
     }
 
-    private func content(_ info: NetworkInfo) -> some View {
+    @ViewBuilder
+    private func content(_ connections: [NetworkInfo]) -> some View {
         VStack(spacing: 0) {
             Spacer()
-            VStack(spacing: 20) {
-                Image(systemName: info.kind.systemImage)
-                    .resizable()
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(Color.accentColor)
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 84, height: 84)
-                    .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
-                    .padding(.bottom, 14)
-
-                if info.hasData {
-                    specsSection(info)
-                } else {
+            if connections.isEmpty {
+                VStack(spacing: 20) {
+                    NetworkIcon(kind: .other)
+                        .padding(.bottom, 14)
                     Text(
                         NSLocalizedString(
                             "network.none",
@@ -58,6 +51,14 @@ struct NetworkView: View {
                     .font(.system(size: 13))
                     .foregroundColor(.secondary)
                 }
+            } else {
+                // Chevrons, dots and swipe only appear with two or more connections.
+                PagedCarousel(items: connections, pageWidth: 400) { info in
+                    NetworkCard(
+                        info: info,
+                        showsPrimaryBadge: connections.count > 1
+                    )
+                }
             }
             Spacer()
         }
@@ -65,10 +66,65 @@ struct NetworkView: View {
         .padding(.bottom, 36)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+}
+
+// MARK: - Network Icon
+
+private struct NetworkIcon: View {
+    let kind: NetworkKind
+
+    var body: some View {
+        Image(systemName: kind.systemImage)
+            .resizable()
+            .symbolRenderingMode(.hierarchical)
+            .foregroundStyle(Color.accentColor)
+            .aspectRatio(contentMode: .fit)
+            .frame(width: 84, height: 84)
+            .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
+    }
+}
+
+// MARK: - Network Card
+
+private struct NetworkCard: View {
+    let info: NetworkInfo
+    /// "Primary" under the service name, only when there is more than one card.
+    let showsPrimaryBadge: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            NetworkIcon(kind: info.kind)
+
+            // Service name as in System Settings ("Ethernet 2", "iPhone USB"...),
+            // to tell apart two connections of the same type.
+            Text(info.serviceName)
+                .font(.system(size: 13, weight: .medium))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .padding(.top, 14)
+
+            Text(
+                NSLocalizedString(
+                    "network.primary",
+                    comment: "Badge of the connection macOS routes traffic through"
+                )
+            )
+            .font(.system(size: 11, weight: .bold))
+            .foregroundColor(.secondary)
+            .padding(.top, 3)
+            // Space kept on every card so the specs start at the same height.
+            .opacity(showsPrimaryBadge && info.isPrimary ? 1 : 0)
+            .accessibilityHidden(!(showsPrimaryBadge && info.isPrimary))
+
+            specsSection
+                .padding(.top, 14)
+        }
+        .frame(maxWidth: .infinity)
+    }
 
     // MARK: - Specs Section
 
-    private func specsSection(_ info: NetworkInfo) -> some View {
+    private var specsSection: some View {
         VStack(alignment: .leading, spacing: 7) {
             row("network.spec.type", info.typeName)
             row("network.spec.interface", info.bsdName)
@@ -84,7 +140,11 @@ struct NetworkView: View {
             //            row("network.spec.dns", info.dns)
             //            row("network.spec.ipv6", info.ipv6)
             if !info.macAddress.isEmpty {
-                MACAddressRow(value: info.macAddress)
+                MACAddressRow(
+                    value: info.macAddress,
+                    labelWidth: NetworkSpecRow.cardLabelWidth,
+                    trailingPadding: 0
+                )
             }
         }
     }
@@ -103,10 +163,14 @@ struct NetworkView: View {
 // MARK: - Network Spec Row
 
 private struct NetworkSpecRow: View {
+    /// Label column inside a 400-pt carousel page: wide enough to put the
+    /// label/value split near the card center, since values are usually short.
+    static let cardLabelWidth: CGFloat = 180
+
     let label: String
     let value: String
 
-    private let labelWidth: CGFloat = 154
+    private let labelWidth = cardLabelWidth
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
@@ -118,9 +182,9 @@ private struct NetworkSpecRow: View {
             Text(value)
                 .font(.system(size: 13))
                 .textSelection(.enabled)
-                .frame(minWidth: labelWidth + 8, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: 400 - labelWidth - 8, alignment: .leading)
         }
-        .padding(.trailing, 50)
     }
 }
 
@@ -131,9 +195,9 @@ private struct NetworkSpecRow: View {
 struct MACAddressRow: View {
     var labelKey = "network.spec.mac"
     let value: String
+    var labelWidth: CGFloat = 154
+    var trailingPadding: CGFloat = 50
     @State private var isHidden = true
-
-    private let labelWidth: CGFloat = 154
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
@@ -165,6 +229,6 @@ struct MACAddressRow: View {
             }
             .frame(minWidth: labelWidth + 8, alignment: .leading)
         }
-        .padding(.trailing, 50)
+        .padding(.trailing, trailingPadding)
     }
 }

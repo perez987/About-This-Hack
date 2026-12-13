@@ -35,7 +35,7 @@ Some will like it, some won't, and many others would have done it differently (p
 - App is certified by Apple
 - Fast first data display
 - Scripts to automate the release creation and the DMG upload to GitHub with app cast.xml update
-- Add network tab showing info of the active connection
+- Add network tab showing info of the active connections (one card per connection)
 - Add Bluetooth tab showing device information.
 
 You can read about the migration process in [AppKit-XIB to SwiftUI](DOCS/AppKit-XIB-to-SwiftUI.md).
@@ -104,8 +104,10 @@ When SimpleHDA is active alongside AppleALC, the integrated audio driver is show
 
 ## Network tab
 
-The network tab shows information of the active connection:
+The network tab shows information of the active connections, one card per connection in a carousel (as in the Displays tab):
 
+- A connection is active when it has an IPv4 address that is not self-assigned (169.254.x.x): the ones System Settings shows as Connected
+- The primary connection (the one macOS routes traffic through) comes first and, when there is more than one, is marked as such; the others follow in System Settings service order
 - `itlwm` systems (seen by macOS as Ethernet) are shown as Wi-Fi
 - Co-Authored-By: Claude Opus 5.5.
 

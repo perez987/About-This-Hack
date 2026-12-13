@@ -2,9 +2,11 @@
 //  HCNetwork.swift
 //  About This Hack
 //
-//  Collects information about the active (primary) network connection.
-//  The primary interface comes from SystemConfiguration (the same source macOS
-//  uses for routing); details come from `system_profiler SPNetworkDataType`,
+//  Collects information about every active network connection: each network
+//  service with an IPv4 address that is not self-assigned (169.254.x.x), the
+//  ones System Settings shows as Connected. The primary interface (from
+//  SystemConfiguration, the same source macOS uses for routing) comes first,
+//  then the others in service order. Details come from `system_profiler SPNetworkDataType`,
 //  `SPEthernetDataType` (controller name), CoreWLAN (Wi-Fi; `SPAirPortDataType` only as
 //  a fallback because it takes several seconds) and `ifconfig`.
 //
@@ -31,7 +33,9 @@ enum NetworkKind: Sendable {
     }
 }
 
-struct NetworkInfo: Sendable, Equatable {
+struct NetworkInfo: Sendable, Equatable, Identifiable {
+    /// The interface macOS routes traffic through.
+    var isPrimary = false
     var kind: NetworkKind = .other
     var typeName = ""
     var serviceName = ""
@@ -54,6 +58,7 @@ struct NetworkInfo: Sendable, Equatable {
     var txRate = ""
 
     var hasData: Bool { !bsdName.isEmpty && !ipv4.isEmpty }
+    var id: String { bsdName + "/" + serviceName }
 }
 
 // MARK: - HCNetwork Collector
@@ -65,21 +70,22 @@ final class HCNetwork: @unchecked Sendable {
     static let redactedMAC = "02:00:00:00:00:00"
 
     private let condition = NSCondition()
-    private var cached: NetworkInfo?
+    private var cached: [NetworkInfo]?
     private var isComputing = false
 
     private init() {}
 
-    /// Cached info, or nil while the first collection is still running. Never blocks:
-    /// safe on the main thread.
-    func cachedNetworkInfo() -> NetworkInfo? {
+    /// Cached active connections (primary first), or nil while the first collection
+    /// is still running. Never blocks: safe on the main thread.
+    func cachedNetworkInfo() -> [NetworkInfo]? {
         condition.lock()
         defer { condition.unlock() }
         return cached
     }
 
-    /// Cached info. The first call computes it; never call it first from the main thread.
-    func getNetworkInfo() -> NetworkInfo {
+    /// Cached active connections. The first call computes them; never call it first
+    /// from the main thread.
+    func getNetworkInfo() -> [NetworkInfo] {
         cachedNetworkInfo() ?? refresh()
     }
 
@@ -95,11 +101,11 @@ final class HCNetwork: @unchecked Sendable {
     /// collection is already running, waits for it and returns its result instead
     /// of starting a second one.
     @discardableResult
-    func refresh() -> NetworkInfo {
+    func refresh() -> [NetworkInfo] {
         condition.lock()
         if isComputing {
             while isComputing { condition.wait() }
-            let value = cached ?? NetworkInfo()
+            let value = cached ?? []
             condition.unlock()
             return value
         }
@@ -118,27 +124,45 @@ final class HCNetwork: @unchecked Sendable {
 
     // MARK: - Compute
 
-    private func compute() -> NetworkInfo {
+    private func compute() -> [NetworkInfo] {
         let services = jsonArray(
             run("system_profiler SPNetworkDataType -json 2>/dev/null"),
             key: "SPNetworkDataType"
         )
         let primary = primaryInterface()
 
-        // Primary interface first (the one macOS routes traffic through). Fallback when there is
-        // none (e.g. a VPN utun is primary): the service with an IPv4 address whose BSD name comes
-        // first in numeric order (en2 before en10), then by service order.
-        let active =
-            services.first {
-                ($0["interface"] as? String) == primary
-                    && !ipv4Addresses($0).isEmpty
+        // Active: an IPv4 address that is not self-assigned. One card per interface
+        // (the first service in order when several share it).
+        var seen = Set<String>()
+        let active = services
+            .filter { !Self.routableIPv4(ipv4Addresses($0)).isEmpty }
+            .sorted { Self.displayOrder($0, $1, primary: primary) }
+            .filter { seen.insert($0["interface"] as? String ?? UUID().uuidString).inserted }
+
+        // Read once for all the cards, only when a card needs them.
+        var ethernetControllers: [[String: Any]]?
+        return active.map { service in
+            var info = details(service)
+            info.isPrimary = info.bsdName == primary
+            switch info.kind {
+            case .ethernet:
+                if ethernetControllers == nil {
+                    ethernetControllers = jsonArray(
+                        run("system_profiler SPEthernetDataType -json 2>/dev/null"),
+                        key: "SPEthernetDataType"
+                    )
+                }
+                addEthernetController(to: &info, controllers: ethernetControllers ?? [])
+            case .wifi: addWiFiDetails(to: &info)
+            default: break
             }
-            ?? services
-            .filter { !ipv4Addresses($0).isEmpty }
-            .min { Self.fallbackOrder($0, $1) }
+            addRegistryController(to: &info)
+            return info
+        }
+    }
 
-        guard let service = active else { return NetworkInfo() }
-
+    /// Fields read from the SPNetworkDataType service and from ifconfig.
+    private func details(_ service: [String: Any]) -> NetworkInfo {
         var info = NetworkInfo()
         info.serviceName = service["_name"] as? String ?? ""
         info.bsdName = service["interface"] as? String ?? ""
@@ -152,7 +176,8 @@ final class HCNetwork: @unchecked Sendable {
         info.typeName = Self.typeName(info.kind, fallback: type)
 
         let ipv4 = service["IPv4"] as? [String: Any] ?? [:]
-        info.ipv4 = ipv4Addresses(service).joined(separator: ", ")
+        info.ipv4 = Self.routableIPv4(ipv4Addresses(service))
+            .joined(separator: ", ")
         info.router = ipv4["Router"] as? String ?? ""
         info.configMethod = ipv4["ConfigMethod"] as? String ?? ""
 
@@ -198,12 +223,10 @@ final class HCNetwork: @unchecked Sendable {
             }
         }
 
-        switch info.kind {
-        case .ethernet: addEthernetController(to: &info)
-        case .wifi: addWiFiDetails(to: &info)
-        default: break
-        }
+        return info
+    }
 
+    private func addRegistryController(to info: inout NetworkInfo) {
         // Fallback (and itlwm detection) from the IORegistry when system_profiler
         // does not list the controller (e.g. Hackintosh kexts such as itlwm).
         if info.kind == .ethernet || info.kind == .wifi, info.driver.isEmpty,
@@ -215,10 +238,9 @@ final class HCNetwork: @unchecked Sendable {
             // itlwm drives Intel Wi-Fi cards but presents them to macOS as Ethernet.
             if registry.driver.lowercased() == "itlwm" {
                 info.kind = .wifi
-                info.typeName = Self.typeName(.wifi, fallback: type)
+                info.typeName = Self.typeName(.wifi, fallback: info.typeName)
             }
         }
-        return info
     }
 
     /// Driver class, model and PCI IDs of the controller behind a BSD interface, read from the IORegistry.
@@ -291,11 +313,10 @@ final class HCNetwork: @unchecked Sendable {
         return (driver, model, ids)
     }
 
-    private func addEthernetController(to info: inout NetworkInfo) {
-        let controllers = jsonArray(
-            run("system_profiler SPEthernetDataType -json 2>/dev/null"),
-            key: "SPEthernetDataType"
-        )
+    private func addEthernetController(
+        to info: inout NetworkInfo,
+        controllers: [[String: Any]]
+    ) {
         guard
             let controller = controllers.first(where: {
                 ($0["spethernet_BSD_Device_Name"] as? String) == info.bsdName
@@ -422,19 +443,28 @@ final class HCNetwork: @unchecked Sendable {
         return json[key] as? [[String: Any]] ?? []
     }
 
-    /// True when `lhs` should be picked before `rhs`: BSD name in numeric order, then service order.
-    static func fallbackOrder(_ lhs: [String: Any], _ rhs: [String: Any])
-        -> Bool
-    {
+    /// IPv4 addresses that are not self-assigned (169.254.x.x, what macOS gives an
+    /// interface without a DHCP answer, which System Settings does not show as Connected).
+    static func routableIPv4(_ addresses: [String]) -> [String] {
+        addresses.filter { !$0.hasPrefix("169.254.") }
+    }
+
+    /// True when `lhs` goes before `rhs`: the primary interface first, then service order
+    /// (as in System Settings), then BSD name in numeric order (en2 before en10).
+    static func displayOrder(
+        _ lhs: [String: Any],
+        _ rhs: [String: Any],
+        primary: String?
+    ) -> Bool {
         let lhsName = lhs["interface"] as? String ?? ""
         let rhsName = rhs["interface"] as? String ?? ""
-        if lhsName != rhsName {
-            if lhsName.isEmpty || rhsName.isEmpty { return !lhsName.isEmpty }
-            return lhsName.compare(rhsName, options: .numeric)
-                == .orderedAscending
+        if let primary, (lhsName == primary) != (rhsName == primary) {
+            return lhsName == primary
         }
-        return (lhs["spnetwork_service_order"] as? Int ?? .max)
-            < (rhs["spnetwork_service_order"] as? Int ?? .max)
+        let lhsOrder = lhs["spnetwork_service_order"] as? Int ?? .max
+        let rhsOrder = rhs["spnetwork_service_order"] as? Int ?? .max
+        if lhsOrder != rhsOrder { return lhsOrder < rhsOrder }
+        return lhsName.compare(rhsName, options: .numeric) == .orderedAscending
     }
 
     static func kind(name: String, type: String, hardware: String)

@@ -149,6 +149,7 @@
 "segment.tooltip.network" = "Active network connection";
 "menu.window.network" = "Network";
 "network.none" = "No active network connection";
+"network.primary" = "Primary connection";
 "network.type.ethernet" = "Ethernet";
 "network.type.wifi" = "Wi-Fi";
 "network.type.iphone" = "iPhone (USB)";
