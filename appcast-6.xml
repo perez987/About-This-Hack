@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.5.1</title>
+            <title>Version 5.5.2</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.5.2</h3>
+				<ul>
+					<li>Network tab: carousel with one card per active connection</li>
+				</ul>
 				<h3>What's New in About This Hack 5.5.1</h3>
 				<ul>
 					<li>Show the real macOS version with SYSTEM_VERSION_COMPAT=1, set by some OCLP users</li>
@@ -114,14 +118,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1701</sparkle:version>
-            <sparkle:shortVersionString>5.5.1</sparkle:shortVersionString>
+            <sparkle:version>1702</sparkle:version>
+            <sparkle:shortVersionString>5.5.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Sat, 12 Dec 2026 23:55:14 +0100</pubDate>
+            <pubDate>Sun, 13 Dec 2026 11:35:25 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.1/About.This.Hack.5.5.1.dmg"
-                length="8236564"
-                sparkle:edSignature="tkfMiuQggMIMbAttBTYmBYBRAq4DzbAEmlKl7NmgJg+MFhOhLttU9TXo5ZpOGVKNTQQ2DvN1cKqnUIIG9J2lBA=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.2/About.This.Hack.5.5.2.dmg"
+                length="8247824"
+                sparkle:edSignature="oVLyPzhWJNlC9iN4AS7Pow5MKLcmyvG3QBfizebTRCbQyfGCvTRHO75Vud/b3UGciLWYmuvC1j7RxW0sEDJqDg=="
                 type="application/octet-stream"
             />
         </item>
