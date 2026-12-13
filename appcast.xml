@@ -3,16 +3,16 @@
     <channel>
     <title>About This Hack</title>
        <item>
-            <title>Version 4.6.5</title>
+            <title>Version 4.6.7</title>
             <description></description>
-            <sparkle:version>1662</sparkle:version>
-            <sparkle:shortVersionString>4.6.5</sparkle:shortVersionString>
+            <sparkle:version>1667</sparkle:version>
+            <sparkle:shortVersionString>4.6.7</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>11</sparkle:minimumSystemVersion>
             <pubDate>Sat, 05 Dec 2026 21:24:31 +0000</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/4.6.5/About.This.Hack.4.6.5.dmg"
-                length="9334109"
-                sparkle:edSignature="JMZ9KIVHCvgU7rFnwgTyfj5HqMLaQLeAbdmW9jmMARyxov0LfWlmTyyAOELQ8EduiBbCFEOFIxEIzZWTcjx1CQ=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/4.6.7/About.This.Hack.4.6.7.dmg"
+                length="9359522"
+                sparkle:edSignature="74ULOH8t20EfBpIC3wqD1MNB3G+dAV3TN3URtK5vD3vQNe5ZyMCz+L6NSUI7t54Z1eYWHNBD9EO2OUSUOOsKBQ=="
                 type="application/octet-stream"
             />
         </item>     
