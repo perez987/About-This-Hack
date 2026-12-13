@@ -535,3 +535,37 @@ final class LiveHardwareTests: XCTestCase {
         )
     }
 }
+
+final class ThunderboltSpeedTests: XCTestCase {
+    func testSwitchUIDMatchesIORegistryNumber() {
+        // MacBookPro10,1 (Cactus Ridge): system_profiler and IORegistry UID.
+        XCTAssertEqual(ThunderboltBusInspector.parseUID("0x0001000D1A6EE020"), 281_531_254_759_456)
+        XCTAssertNil(ThunderboltBusInspector.parseUID("not a uid"))
+    }
+
+    func testThunderbolt1SpeedIsNotShownAsThunderbolt2() {
+        XCTAssertEqual(
+            ThunderboltBusInspector.correctedSpeed("Up to 20 Gb/s", thunderboltVersion: 1),
+            "Up to 10 Gb/s x2"
+        )
+        XCTAssertEqual(
+            ThunderboltBusInspector.correctedSpeed("Up to 10 Gb/s x2", thunderboltVersion: 1),
+            "Up to 10 Gb/s x2"
+        )
+        XCTAssertEqual(
+            ThunderboltBusInspector.correctedSpeed("Up to 20 Gb/s", thunderboltVersion: 2),
+            "Up to 20 Gb/s"
+        )
+        XCTAssertEqual(
+            ThunderboltBusInspector.correctedSpeed("Up to 20 Gb/s", thunderboltVersion: nil),
+            "Up to 20 Gb/s"
+        )
+    }
+
+    func testChannelCountIsKeptWhenLocalized() throws {
+        let speed = try XCTUnwrap(ThunderboltBusInspector.localizedSpeed("Up to 10 Gb/s x2"))
+        XCTAssertTrue(speed.contains("10"))
+        XCTAssertTrue(speed.hasSuffix(" x2"))
+        XCTAssertFalse(try XCTUnwrap(ThunderboltBusInspector.localizedSpeed("Up to 40 Gb/s")).contains("x"))
+    }
+}

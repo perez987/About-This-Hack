@@ -272,8 +272,11 @@ enum ThunderboltBusInspector {
                 && !$0.values.contains { ($0 as? String) == "no_hardware" }
         }
 
+        let versions = switchVersions()
+
         return busEntries.enumerated().map { index, bus in
             let raw = (bus["_name"] as? String) ?? ""
+            let version = (bus["switch_uid_key"] as? String).flatMap(parseUID).flatMap { versions[$0] }
             let number = raw.split(separator: "_").last.flatMap { Int($0) } ?? index
             let receptacle = bus["receptacle_1_tag"] as? [String: Any]
             var devices: [ThunderboltDeviceItem] = []
@@ -283,13 +286,58 @@ enum ThunderboltBusInspector {
                 number: number,
                 isUSB4: raw.contains("usb4"),
                 port: receptacle?["receptacle_id_key"] as? String,
-                speed: (receptacle?["current_speed_key"] as? String) ?? (bus["current_speed_key"] as? String),
+                speed: correctedSpeed(
+                    (receptacle?["current_speed_key"] as? String) ?? (bus["current_speed_key"] as? String),
+                    thunderboltVersion: version
+                ),
                 vendor: bus["vendor_name_key"] as? String,
                 firmware: (bus["switch_version_key"] as? String) ?? (bus["firmware_version_key"] as? String),
                 devices: devices
             )
         }
         .sorted { $0.number < $1.number }
+    }
+
+    /// "Thunderbolt Version" of every Thunderbolt switch (router) in the
+    /// IORegistry, keyed by its UID, the same number system_profiler shows in
+    /// hex as "switch_uid_key".
+    nonisolated private static func switchVersions() -> [UInt64: Int] {
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(
+            kIOMainPortDefault, IOServiceMatching("IOThunderboltSwitch"), &iterator
+        ) == KERN_SUCCESS else { return [:] }
+        defer { IOObjectRelease(iterator) }
+        var result: [UInt64: Int] = [:]
+        while case let service = IOIteratorNext(iterator), service != 0 {
+            defer { IOObjectRelease(service) }
+            func number(_ key: String) -> NSNumber? {
+                IORegistryEntryCreateCFProperty(service, key as CFString, kCFAllocatorDefault, 0)?
+                    .takeRetainedValue() as? NSNumber
+            }
+            if let uid = number("UID"), let version = number("Thunderbolt Version") {
+                result[uid.uint64Value] = version.intValue
+            }
+        }
+        return result
+    }
+
+    /// "0x0001000D1A6EE020" → 0x0001000D1A6EE020.
+    nonisolated static func parseUID(_ text: String) -> UInt64? {
+        var hex = text.trimmingCharacters(in: .whitespaces)
+        if hex.lowercased().hasPrefix("0x") { hex.removeFirst(2) }
+        return UInt64(hex, radix: 16)
+    }
+
+    /// A Thunderbolt 1 port (Light Ridge, Cactus Ridge) has two independent
+    /// 10 Gb/s channels: up to Big Sur system_profiler says "Up to 10 Gb/s x2",
+    /// later releases add them up as "Up to 20 Gb/s", the speed of Thunderbolt
+    /// 2, whose channels are bonded. The Thunderbolt 1 wording is restored.
+    nonisolated static func correctedSpeed(_ raw: String?, thunderboltVersion: Int?) -> String? {
+        guard let raw, thunderboltVersion == 1 else { return raw }
+        let pattern = #"^\s*Up to\s+20\s*Gb/s\s*$"#
+        guard raw.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+        else { return raw }
+        return "Up to 10 Gb/s x2"
     }
 
     /// Devices hang from the bus and, daisy-chained, from one another.
@@ -316,11 +364,12 @@ enum ThunderboltBusInspector {
 
 extension ThunderboltBusInspector {
     /// system_profiler reports the speed in English only ("Up to 40 Gb/s",
-    /// "20 Gb/s"): the number is kept and the rest is translated. Anything
-    /// else is shown as is.
+    /// "20 Gb/s", "Up to 10 Gb/s x2" for the two channels of Thunderbolt 1):
+    /// the number and the channel count are kept and the rest is translated.
+    /// Anything else is shown as is.
     nonisolated static func localizedSpeed(_ raw: String?) -> String? {
         guard let raw else { return nil }
-        let pattern = #"^\s*(Up to\s+)?([\d.,]+)\s*Gb/s\s*$"#
+        let pattern = #"^\s*(Up to\s+)?([\d.,]+)\s*Gb/s(?:\s*[x×]\s*(\d+))?\s*$"#
         guard
             let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
             let match = regex.firstMatch(in: raw, range: NSRange(raw.startIndex..., in: raw)),
@@ -328,12 +377,13 @@ extension ThunderboltBusInspector {
         else { return raw }
         let number = String(raw[numberRange])
         let upTo = match.range(at: 1).location != NSNotFound
+        let channels = Range(match.range(at: 3), in: raw).map { " x\(raw[$0])" } ?? ""
         return String(
             format: upTo
                 ? NSLocalizedString("storage.tb.speed_up_to", value: "Up to %@ Gb/s", comment: "Thunderbolt maximum speed")
                 : NSLocalizedString("storage.tb.speed_gbps", value: "%@ Gb/s", comment: "Thunderbolt link speed"),
             number
-        )
+        ) + channels
     }
 }
 

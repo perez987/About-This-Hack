@@ -28,3 +28,28 @@ Running `sudo killall taskgated` restarts the daemon and clears whatever transie
 - It has nothing to do with `gdb` not being installed.
 
 Conclusion: This is a macOS environment/system warning, not an app bug. It cannot be fixed from within your application's code. You can safely skip it. If it becomes persistent, `sudo killall taskgated` or a system restart resolves it.
+
+## Console warning when opening a popover
+
+Clicking a card in the Storage or Displays tab to open its popover can print this warning in the Xcode console:
+
+`Warning: Invalid attempt to open a new transaction during CA commit. This is likely to break AppKit transactional behavior. Break on NSCGSTransactionCreatedDuringCommitError to debug.`
+
+This warning does not require code changes and can be safely ignored.
+
+### What the warning means
+
+An `NSPopover` is a window. AppKit warns that a window was created or resized while Core Animation was committing a frame to the screen.
+
+### Why it appears
+
+The popovers are plain SwiftUI `.popover` modifiers (`StorageCardView.swift`, `ViewControllerDisplays.swift`), with no AppKit code of our own. SwiftUI creates the popover window and chooses when to do it; the app cannot change that moment. It is known SwiftUI behavior on macOS Sequoia and Tahoe and also shows up in sample projects.
+
+The warning appears in the Displays popover too, whose content is ready before it opens, so it is not caused by the Storage popover growing when the disk details arrive in the background.
+
+### Why it's harmless
+
+- The popover opens in the right place, without flicker or delay, and closes normally.
+- Nothing is lost or left in a wrong state.
+
+Look into it again only if a popover starts to misbehave (flickers, jumps after opening, opens late or closes by itself).
