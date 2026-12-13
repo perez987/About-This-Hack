@@ -387,10 +387,37 @@ final class AudioDriverTests: XCTestCase {
         XCTAssertNotEqual(info.driver, "SimpleHDA")
     }
 
+    func testIOAudioHDAReportsActiveControllerCodec() {
+        let ioreg = """
+            +-o IOAudioHDAController  <class IOAudioHDAController, id 0x100000353, registered>
+                {
+                  "IOAudioHDAState" = "detected-no-output"
+                  "IOAudioHDAController" = "1002:ab28 GCAP=0x5001 HDA 1.0 OSS=5 ISS=0 BSS=0"
+                  "IOAudioHDACodecs" = ({"Address"=0,"VendorID"="0x1002aa01","FunctionGroups"=()})
+                }
+            +-o IOAudioHDAController  <class IOAudioHDAController, id 0x100000305, registered>
+                {
+                  "IOAudioDeviceManufacturerName" = "chris1111"
+                  "IOAudioHDACodecs" = ({"Address"=0,"VendorID"="0x10ec1220","FunctionGroups"=()})
+                  "IOAudioHDAController" = "8086:a348 GCAP=0x9701 HDA 1.0 OSS=9 ISS=7 BSS=0"
+                  "IOAudioHDAState" = "engine-active-in-out"
+                }
+            """
+        let info = HCAudio { command in
+            command.contains("-c IOAudioHDAController") ? ioreg : ""
+        }.getAudioInfo()
+
+        XCTAssertEqual(info.driver, "IOAudioHDA")
+        XCTAssertEqual(info.codecName, "Realtek ALC1220")
+        XCTAssertEqual(info.vendorName, "Realtek Semiconductor Co., Ltd.")
+        XCTAssertEqual(info.deviceName, "Intel Cannon Lake PCH cAVS")
+        XCTAssertEqual(info.layoutId, "")
+    }
+
     func testSimpleHDAIsRecognizedForAudioTabVisibility() {
         for driver in [
-            "AppleALC", "SimpleHDA", "HDAUniversal", "VoodooHDA", "USB",
-            "eqMac", "HDMI", "DisplayPort",
+            "AppleALC", "SimpleHDA", "HDAUniversal", "IOAudioHDA", "VoodooHDA",
+            "USB", "eqMac", "HDMI", "DisplayPort",
         ] {
             XCTAssertTrue(AppState.hackintoshAudioDrivers.contains(driver))
         }

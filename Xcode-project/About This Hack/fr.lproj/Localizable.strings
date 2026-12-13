@@ -92,6 +92,7 @@
 "audio.spec.transport" = "Classe";
 "audio.spec.product" = "Périphérique";
 "audio.spec.graphics_card" = "Carte graphique";
+"audio.spec.developer" = "Développeur";
 
 /* Onglet Assistance – titres des liens */
 "support.macos_user_guide" = "Guide de l'utilisateur macOS";

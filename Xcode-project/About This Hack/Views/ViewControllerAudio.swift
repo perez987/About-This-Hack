@@ -68,6 +68,16 @@ struct AudioView: View {
                     value: viewModel.driver
                 )
             }
+            if viewModel.driver == "IOAudioHDA" {
+                // Credit to the developer of IOAudioHDA (chris1111).
+                AudioSpecRow(
+                    label: NSLocalizedString(
+                        "audio.spec.developer",
+                        comment: "Developer label (IOAudioHDA only)"
+                    ),
+                    value: "chris1111"
+                )
+            }
             if !viewModel.codecName.isEmpty {
                 AudioSpecRow(
                     label: (viewModel.driver == "USB"

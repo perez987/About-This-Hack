@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.5.4 - Dec 13, 2026
+
+- Add IOAudioHDA detection, it appears on the Audio tab
+
 ## 5.5.3 - Dec 13, 2026
 
 - Show Thunderbolt 1 speed as 10 Gb/s x2 on recent macOS
@@ -182,6 +186,19 @@
 - Higher minimum requirements:
    - macOS 15 Sequoia
    - Xcode supporting Swift 6
+
+## 4.6.7 - Dec 13, 2026
+
+- Support IOAudioHDA in the Audio tab 
+
+## 4.6.6 - Dec 13, 2026
+
+- Show Thunderbolt 1 speed as 10 Gb/s x2 on recent macOS
+
+## 4.6.5 - Dec 13, 2026
+
+- Lower target to macOS 11 Big Sur
+- Port Storage and Displays tabs from 5.x.x version
 
 ## 4.6.0 - Dec 5, 2026
 

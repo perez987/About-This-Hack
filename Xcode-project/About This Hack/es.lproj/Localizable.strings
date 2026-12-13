@@ -92,6 +92,7 @@
 "audio.spec.transport" = "Clase";
 "audio.spec.product" = "Dispositivo";
 "audio.spec.graphics_card" = "Tarjeta gráfica";
+"audio.spec.developer" = "Desarrollador";
 
 /* Pestaña Soporte – títulos de enlaces */
 "support.macos_user_guide" = "Guía del usuario de macOS";

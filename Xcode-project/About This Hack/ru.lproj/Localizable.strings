@@ -93,6 +93,7 @@
 "audio.spec.transport" = "Класс";
 "audio.spec.product" = "Устройство";
 "audio.spec.graphics_card" = "Видеокарта";
+"audio.spec.developer" = "Разработчик";
 
 /* Support tab – link titles */
 "support.macos_user_guide" = "Руководство пользователя macOS";

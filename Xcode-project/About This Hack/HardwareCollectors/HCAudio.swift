@@ -114,6 +114,13 @@ final class HCAudio: @unchecked Sendable {
             deviceId: pciDevice
         )
 
+        // 3b. IOAudioHDA (chris1111): standalone HDA driver (no Lilu, no AppleHDA,
+        //     no layouts). It owns the HDA controller with a high probe score, so
+        //     when it is loaded AppleHDA (and the IOHDACodecDevice nodes) are absent.
+        if let ioAudioHDAInfo = computeIOAudioHDAInfo() {
+            return ioAudioHDAInfo
+        }
+
         // 4. AppleALC (with SimpleHDA when present): exposes IOHDACodecDevice nodes.
         if !codecOutput.isEmpty {
             let vendorIdInt = parseVendorId(from: codecOutput)
@@ -271,6 +278,102 @@ final class HCAudio: @unchecked Sendable {
         }
 
         return emptyAudioInfo
+    }
+
+    // MARK: - IOAudioHDA Detection
+
+    /// IOAudioHDA (https://github.com/chris1111/IOAudioHDA) attaches an
+    /// `IOAudioHDAController` to every HDA controller (HDEF and the GPU's HDAU).
+    /// Each one publishes the controller PCI IDs (`"IOAudioHDAController" = "8086:a348 GCAP=…"`),
+    /// its state (`"IOAudioHDAState" = "engine-active-in-out"`) and the codecs it found
+    /// (`"IOAudioHDACodecs" = ({…"VendorID"="0x10ec1220"…})`).
+    /// The controller whose engine is active is reported; HDMI-only controllers
+    /// (`detected-no-output`) are used only when no other one exists.
+    private func computeIOAudioHDAInfo() -> AudioInfo? {
+        let output = runCommand(
+            "ioreg -p IOService -l -r -c IOAudioHDAController -d 1 -w 0 2>/dev/null"
+        )
+        guard !output.isEmpty else { return nil }
+
+        // One block per controller, each starting with its "+-o IOAudioHDAController" line.
+        var blocks: [String] = []
+        for line in output.components(separatedBy: .newlines) {
+            if line.contains("+-o ") {
+                blocks.append(line)
+            } else if !blocks.isEmpty {
+                blocks[blocks.count - 1] += "\n" + line
+            }
+        }
+        guard !blocks.isEmpty else { return nil }
+
+        let block =
+            blocks.first(where: {
+                ioregStringValue(key: "IOAudioHDAState", in: $0)
+                    .hasPrefix("engine-active")
+            }) ?? blocks[0]
+
+        // Codec: the first non-HDMI codec (Intel, NVIDIA and AMD codecs are HDMI/DP),
+        // or the first one when there is no other.
+        var codecIds: [UInt32] = []
+        for line in block.components(separatedBy: .newlines)
+        where line.contains("\"IOAudioHDACodecs\"") {
+            var rest = Substring(line)
+            while let keyRange = rest.range(of: "\"VendorID\"=\"0x") {
+                let hex = rest[keyRange.upperBound...].prefix(while: {
+                    $0.isHexDigit
+                })
+                if let id = UInt32(hex, radix: 16), id > 0 { codecIds.append(id) }
+                rest = rest[keyRange.upperBound...]
+            }
+        }
+        let hdmiVendors: Set<UInt32> = [0x8086, 0x10DE, 0x1002]
+        let codecId =
+            codecIds.first(where: { !hdmiVendors.contains(($0 >> 16) & 0xFFFF) })
+            ?? codecIds.first ?? 0
+
+        let (codecName, codecHex) =
+            codecId > 0 ? lookupCodecName(vendorId: codecId) : ("", "")
+        let (vendorName, vendorHex) =
+            codecId > 0
+            ? lookupAudioVendorName(vendorCode: (codecId >> 16) & 0xFFFF)
+            : ("", "")
+
+        // Controller: "8086:a348 GCAP=0x9701 HDA 1.0 …"
+        let controller = ioregStringValue(key: "IOAudioHDAController", in: block)
+        let ids = controller.split(separator: " ").first?.split(separator: ":")
+        var deviceName = ""
+        var deviceHex = ""
+        if let ids, ids.count == 2,
+            let pciVendor = UInt32(ids[0], radix: 16),
+            let pciDevice = UInt32(ids[1], radix: 16)
+        {
+            (deviceName, deviceHex) = lookupPciDeviceName(
+                vendorId: pciVendor,
+                deviceId: pciDevice
+            )
+        }
+
+        return AudioInfo(
+            codecName: codecName.isEmpty ? "IOAudioHDA" : codecName,
+            vendorName: vendorName,
+            deviceName: deviceName,
+            layoutId: "",  // IOAudioHDA does not use layout-id
+            driver: "IOAudioHDA",
+            codecHex: codecHex,
+            vendorHex: vendorHex,
+            deviceHex: deviceHex
+        )
+    }
+
+    /// Value of a string property (`"key" = "value"`) in ioreg -l output.
+    private func ioregStringValue(key: String, in output: String) -> String {
+        let searchKey = "\"\(key)\" = \""
+        for line in output.components(separatedBy: .newlines) {
+            guard let keyRange = line.range(of: searchKey) else { continue }
+            let rest = line[keyRange.upperBound...]
+            return String(rest.prefix(while: { $0 != "\"" }))
+        }
+        return ""
     }
 
     // MARK: - getdump Helpers

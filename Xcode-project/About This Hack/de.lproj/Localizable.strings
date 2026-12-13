@@ -93,6 +93,7 @@
 "audio.spec.transport" = "Verbindungstyp";
 "audio.spec.product" = "Gerät";
 "audio.spec.graphics_card" = "Grafikkarte";
+"audio.spec.developer" = "Entwickler";
 
 /* Support tab – link titles */
 "support.macos_user_guide" = "macOS-Benutzerhandbuch";
