@@ -2,8 +2,13 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.5.4</title>
+            <title>Version 5.5.5</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack-glass 5.5.5</h3>
+				<ul>
+					<li>Move Thunderbolt to its own tab</li>
+					<li>One card per Thunderbolt / USB4 bus, then one card per connected device</li>
+				</ul>
 				<h3>What's New in About This Hack-glass 5.5.4</h3>
 				<ul>
 					<li>Support IOAudioHDA in the Audio tab</li>
@@ -126,14 +131,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1704</sparkle:version>
-            <sparkle:shortVersionString>5.5.4</sparkle:shortVersionString>
+            <sparkle:version>1705</sparkle:version>
+            <sparkle:shortVersionString>5.5.5</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Sun, 13 Dec 2026 21:21:31 +0100</pubDate>
+            <pubDate>Mon, 14 Dec 2026 15:10:07 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.4/About.This.Hack-glass.5.5.4.dmg"
-                length="8260914"
-                sparkle:edSignature="TRJCO6PAfVdGEYSDv++DBPxoyCuixiAdDSMTrBIu7MG3/euM2I+bYdrb91tjteZFtYEy2/krD/7B92YrpXuwAQ=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.5/About.This.Hack-glass.5.5.5.dmg"
+                length="8261398"
+                sparkle:edSignature="90V2bqIdru9VBiaubfIa4i4TQnt9YTUbDFTxSzOThyGjuGQAPM0GF3LNRP0E5dw/7BC30I9le9Yn4552U3uZAQ=="
                 type="application/octet-stream"
             />
         </item>
