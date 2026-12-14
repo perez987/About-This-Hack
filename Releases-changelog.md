@@ -1,5 +1,10 @@
 # Releases Changelog
 
+## 5.5.5 - Dec 14, 2026
+
+- Move Thunderbolt to its own tab
+- One card per Thunderbolt / USB4 bus, then one card per connected device
+
 ## 5.5.4 - Dec 13, 2026
 
 - Add IOAudioHDA detection, it appears on the Audio tab
