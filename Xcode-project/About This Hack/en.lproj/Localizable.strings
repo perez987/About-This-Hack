@@ -266,17 +266,14 @@
 "storage.val.slot" = "Slot";
 
 /* Thunderbolt buses, Bluetooth controls, report export */
-"storage.tb.bus_name" = "%@ · Bus %d";
-"storage.tb.no_devices" = "No devices connected";
-"storage.tb.devices_count" = "%d devices connected";
-"storage.tb.port" = "Port %@";
-"storage.tb.port_key" = "Port";
-"storage.tb.in_use" = "In use";
-"storage.tb.free" = "Free";
-"storage.tb.speed" = "Speed";
-"storage.tb.vendor" = "Vendor";
-"storage.tb.firmware" = "Firmware";
-"storage.tb.devices" = "Devices";
+"thunderbolt.bus_name" = "%@ · Bus %d";
+"thunderbolt.no_devices" = "No devices connected";
+"thunderbolt.devices_count" = "%d devices connected";
+"thunderbolt.port" = "Port";
+"thunderbolt.speed" = "Speed";
+"thunderbolt.vendor" = "Vendor";
+"thunderbolt.firmware" = "Firmware";
+"thunderbolt.devices" = "Devices";
 "bluetooth.power_help" = "Turn Bluetooth on or off";
 "bluetooth.restart_service" = "Restart Service";
 "bluetooth.restart_service_help" = "Restarts bluetoothd (requires an administrator password)";
@@ -289,5 +286,15 @@
 "report.redact_sensitive" = "Hide serial numbers, MAC and IP addresses";
 
 /* Thunderbolt buses, Bluetooth controls, report export */
-"storage.tb.speed_up_to" = "Up to %@ Gb/s";
-"storage.tb.speed_gbps" = "%@ Gb/s";
+"thunderbolt.speed_up_to" = "Up to %@ Gb/s";
+"thunderbolt.speed_gbps" = "%@ Gb/s";
+
+/* Thunderbolt tab */
+"segment.title.thunderbolt" = "Thunderbolt";
+"segment.tooltip.thunderbolt" = "Thunderbolt / USB4 buses and connected devices";
+"menu.window.thunderbolt" = "Thunderbolt";
+"thunderbolt.none" = "No Thunderbolt or USB4 buses";
+"thunderbolt.type" = "Type";
+"thunderbolt.bus" = "Bus";
+"thunderbolt.connected_to" = "Connected to";
+"thunderbolt.device" = "Thunderbolt device";

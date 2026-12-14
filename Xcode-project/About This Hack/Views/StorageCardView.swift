@@ -27,11 +27,7 @@ struct StorageCard: View {
         VStack(spacing: 16) {
             Image(nsImage: volume.image)
                 .resizable()
-                // Tints only template images: the SF Symbol of a Thunderbolt bus
-                .foregroundStyle(Color.accentColor)
                 .aspectRatio(contentMode: .fit)
-                .frame(width: volume.iconSize, height: volume.iconSize)
-                // Same slot for every card, so text and bar stay aligned
                 .frame(width: 120, height: 120)
                 .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
 

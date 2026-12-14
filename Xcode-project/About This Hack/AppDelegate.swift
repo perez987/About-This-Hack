@@ -169,6 +169,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         bringMainWindowToFront()
     }
 
+    @IBAction func showThunderbolt(_: Any) {
+        AppState.shared.selectedSection = .thunderbolt
+        bringMainWindowToFront()
+    }
+
     @IBAction func showHelp(_: Any) {
         AppState.shared.selectedSection = .support
         bringMainWindowToFront()
@@ -449,10 +454,21 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         bluetoothItem.target = self
         windowMenu.addItem(bluetoothItem)
 
+        let thunderboltItem = NSMenuItem(
+            title: NSLocalizedString(
+                "menu.window.thunderbolt",
+                comment: "Thunderbolt"
+            ),
+            action: #selector(showThunderbolt(_:)),
+            keyEquivalent: "7"
+        )
+        thunderboltItem.target = self
+        windowMenu.addItem(thunderboltItem)
+
         let supportItem = NSMenuItem(
             title: NSLocalizedString("menu.window.support", comment: "Support"),
             action: #selector(showHelp(_:)),
-            keyEquivalent: "7"
+            keyEquivalent: "8"
         )
         supportItem.target = self
         windowMenu.addItem(supportItem)

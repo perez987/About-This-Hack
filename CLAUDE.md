@@ -68,7 +68,7 @@ About-This-Hack/
         │   ├── HCRAM.swift
         │   ├── HCSerialNumber.swift
         │   ├── HCStartupDisk.swift
-        │   ├── HCThunderbolt.swift    ← Thunderbolt / USB4 disk detection from the IORegistry
+        │   ├── HCThunderbolt.swift    ← Thunderbolt / USB4 disk detection (IORegistry), buses and devices (SPThunderboltDataType), ThunderboltStore cache
         │   ├── HCStorageInspector.swift  ← Disk hardware details for the Storage popover
         │   └── HCVersion.swift
         ├── Models/                    ← Shared state, data init, utilities
@@ -91,6 +91,7 @@ About-This-Hack/
         │   ├── ViewControllerAudio.swift    ← AudioView + AudioViewModel
         │   ├── ViewControllerNetwork.swift  ← NetworkView: one card per active connection in PagedCarousel
         │   ├── ViewControllerBluetooth.swift ← BluetoothView + Bluetooth rune icon (MAC uses MACAddressRow from the Network tab)
+        │   ├── ViewControllerThunderbolt.swift ← ThunderboltView: bus cards, then device cards, in PagedCarousel
         │   ├── ViewControllerSupport.swift  ← SupportView
         │   ├── SettingsView.swift           ← Settings window (custom logo)
         │   ├── SettingsWindowController.swift
@@ -142,11 +143,12 @@ AppState receives DataFilesCreatedNotification
 | `HCAudio.shared` | Audio codec info (driver, codec, vendor, device, layout). |
 | `HCNetwork.shared` | Active network connections, one `NetworkInfo` each: every `SPNetworkDataType` service with an IPv4 address that is not self-assigned (169.254.x.x), one per interface; the primary interface (SystemConfiguration `State:/Network/Global/IPv4`) first and marked `isPrimary`, then service order. Details from `SPNetworkDataType`, `SPEthernetDataType`, CoreWLAN for Wi-Fi (`SPAirPortDataType` only as fallback: it takes several seconds), `ifconfig` and the IORegistry (controller/driver fallback, itlwm shown as Wi-Fi). Without Location Services permission macOS returns `02:00:00:00:00:00` as the Wi-Fi MAC; the factory MAC from `SPNetworkDataType` is shown instead. Pre-warmed by `prewarmInBackground()` at launch (`AppState.startLoading()`), in parallel and outside `getAllData()`, so the Network tab does not wait for `isDataLoaded`; refreshed in the background each time the tab appears (`refresh()` joins a collection already running). |
 | `HCBluetooth.shared` | Bluetooth controller from `SPBluetoothDataType` (state, chipset, firmware, vendor ID, transport, MAC; supported services as the chipset tooltip). The Driver row shows the Intel community kexts (`IntelBluetoothFirmware`, `IntelBTUnified`) when loaded, read with `KextManagerCopyLoadedKextInfo`. For a USB controller the Transport row adds, on Hackintoshes only (`AppState.isHackintoshEarly`: `isHackintosh` answered from the bootloader before data has loaded when that settles it), the XHC root port it hangs from (`USB (HS07 port)`): found by walking up the IOService plane from the Bluetooth HCI interface (class 0xE0/1/1) to the port whose parent conforms to `AppleUSBXHCI`. Pre-warmed like `HCNetwork` (`prewarmInBackground()` in `AppState.startLoading()`), refreshed in the background each time the tab appears. |
+| `ThunderboltStore.shared` | Cache of the Thunderbolt / USB4 buses (`ThunderboltBusInspector.buses()`, `system_profiler SPThunderboltDataType -json`, each bus with its devices, daisy-chained ones included, `upstreamDevice` naming the device in front). Pre-warmed like `HCNetwork` in `AppState.startLoading()`, refreshed in the background each time the Thunderbolt tab appears. |
 | `Tooltips.shared` | Lazy tooltip strings used by OverviewViewModel. |
 
 ### Navigation
 
-`AppSection` enum (`.overview`, `.displays`, `.storage`, `.audio`, `.network`, `.bluetooth`, `.support`) is the navigation token. It lives in `AppState.selectedSection`. `ContentView` (via `FakeSidebarLayout`) switches the detail panel by reading this value. The macOS `Window` menu items call `AppDelegate` actions that write to `AppState.selectedSection` directly.
+`AppSection` enum (`.overview`, `.displays`, `.storage`, `.audio`, `.network`, `.bluetooth`, `.thunderbolt`, `.support`) is the navigation token. It lives in `AppState.selectedSection`. `ContentView` (via `FakeSidebarLayout`) switches the detail panel by reading this value. The macOS `Window` menu items call `AppDelegate` actions that write to `AppState.selectedSection` directly.
 
 The sidebar is a plain `HStack` (not `NavigationSplitView`), to avoid tap-event reliability issues on macOS Tahoe.
 
@@ -157,7 +159,8 @@ Each tab's view file contains both the SwiftUI `View` struct and a `ViewModel` s
 - `OverviewView` + `OverviewViewModel: ObservableObject` (class, `@StateObject`). Includes a `SerialRow` private struct with show/hide toggle (`isSerialHidden: Bool`).
 - `DisplaysView` + `DisplaysViewModel` (enum with static factory)
 - `StorageView` + `StorageViewModel` (enum): one card per local volume, startup disk first (from the launch data), then the other volumes under `/Volumes` read with FileManager, DiskArbitration and IOKit off the main thread, refreshed on mount/unmount. A volume holding another system gets its disk icon (`<release> Internal`, `Windows External`…; the icon depends only on the connection, not on SSD/HDD) and an Operating System row in the popover: macOS from `SystemVersion.plist` (shared by the "- Data" volume of the same APFS volume group), Windows from `Windows\System32\ntoskrnl.exe`, its release from the PE version resource of `kernel32.dll`. Optical drives (`OpticalDriveInspector.drives()` in `HCOpticalDrive.swift`: every `IOCDBlockStorageDevice` nub, i.e. `IOCompactDiscServices` / `IODVDServices` / `IOBDServices`, internal SATA/ATAPI or external USB; `isInternal` from `Physical Interconnect Location`, or from the interconnect when that is missing) get the `internalOpticalDrive` or `externalOpticalDrive` icon (`OpticalDrive.imageName`): a mounted disc is a normal volume card whose popover shows the drive details (`hardwareDetails`, no inspection, no EFI); a drive with no mounted disc gets its own card without usage bar (eject button when a disc is inserted, `ejectBSDName`). Disks on Thunderbolt or USB4 (`ThunderboltDetector` in `HCThunderbolt.swift`: `Physical Interconnect` = Thunderbolt, `IOPCITunnelled`, the Hackintosh `PCI-Thunderbolt` property, a `*Thunderbolt*` IOKit class or an Intel Thunderbolt bridge ID above the disk) get the `externalThunderbolt` icon, `External Thunderbolt` in the card and `Thunderbolt (<protocol>)` in the popover, and always count as external; untested on real hardware, see `DOCS/Thunderbolt-testing.md`. Cards are ordered internal, external, optical, disk images
-- Displays, Storage and Network show two or more cards in `PagedCarousel` (`PagedCarousel.swift`): one card at a time, chevrons, page dots and swipe, no scroll view (a horizontal `ScrollView` made its scroller flash while the sidebar animated)
+- `ThunderboltView` (no VM; data from `ThunderboltStore.shared`): one card per bus (`logoThunderbolt`, type, port, speed, vendor, firmware, devices), then one card per connected device (SF Symbol guessed from its name, vendor, bus, port, connected to, speed, firmware), page width 400 as Network. Thunderbolt disks keep their Storage cards too; the buses are only in this tab. Window menu: Thunderbolt ⌘7, Support ⌘8
+- Displays, Storage, Network and Thunderbolt show two or more cards in `PagedCarousel` (`PagedCarousel.swift`): one card at a time, chevrons, page dots and swipe, no scroll view (a horizontal `ScrollView` made its scroller flash while the sidebar animated)
 - Display and Storage cards have no tooltips: a click opens a popover (pointing-hand cursor via `linkPointer()`; `DetailItem` / `DetailsGrid` in `ViewControllerDisplays.swift`). The display popover lists the display's and its GPU's `SPDisplaysDataType` lines (`HardwareCollector.displayDetails` / `displayGPUDetails`, keys and values localized). The storage popover shows mount point, file system and protocol at once, then the disk hardware read by `StorageHardwareInspector.inspect(mountPoint:)` off the main thread (cached per mount point while the tab is open)
 - `AudioView` + `AudioViewModel` (plain struct)
 - `NetworkView` + `NetworkCard` (no VM; data from `HCNetwork.shared`, `[NetworkInfo]`): one card per active connection in `PagedCarousel` (page width 400): icon, service name, "Primary connection" badge (only with two or more cards; its space is kept on every card so the rows line up) and the detail rows. `NetworkSpecRow.cardLabelWidth` (180) puts the label/value split near the card center; `MACAddressRow` takes the same width (the Bluetooth tab keeps its defaults)
@@ -290,6 +293,7 @@ Paths are relative to `Xcode-project/`.
 - Audio tab: `About This Hack/Views/ViewControllerAudio.swift`
 - Network tab: `About This Hack/Views/ViewControllerNetwork.swift` + `HardwareCollectors/HCNetwork.swift`
 - Bluetooth tab: `About This Hack/Views/ViewControllerBluetooth.swift` + `HardwareCollectors/HCBluetooth.swift`
+- Thunderbolt tab: `About This Hack/Views/ViewControllerThunderbolt.swift` + `HardwareCollectors/HCThunderbolt.swift`
 - Support tab: `About This Hack/Views/ViewControllerSupport.swift`
 - Settings + custom logo flow: `About This Hack/Views/SettingsView.swift`
 - Language picker window: `About This Hack/Views/LanguageSelectorView.swift`

@@ -29,6 +29,7 @@
 import DiskArbitration
 import Foundation
 import IOKit
+import os
 
 struct ThunderboltConnection: Sendable {
     /// The signal that matched, e.g. "IOPCITunnelled (IOPP)" or
@@ -222,6 +223,11 @@ struct ThunderboltDeviceItem: Identifiable, Hashable, Sendable {
     let vendor: String?
     let speed: String?
     let firmware: String?
+    /// Number of the bus the device (or the first device of its chain) hangs from.
+    let busNumber: Int
+    /// Upstream device of a daisy-chained device; nil when it is plugged
+    /// straight into the bus port.
+    let upstreamDevice: String?
 }
 
 struct ThunderboltBusItem: Identifiable, Hashable, Sendable {
@@ -240,7 +246,7 @@ struct ThunderboltBusItem: Identifiable, Hashable, Sendable {
 
     var name: String {
         String(
-            format: NSLocalizedString("storage.tb.bus_name", value: "%@ · Bus %d", comment: "Thunderbolt bus card title"),
+            format: NSLocalizedString("thunderbolt.bus_name", value: "%@ · Bus %d", comment: "Thunderbolt bus card title"),
             kind, number
         )
     }
@@ -280,7 +286,7 @@ enum ThunderboltBusInspector {
             let number = raw.split(separator: "_").last.flatMap { Int($0) } ?? index
             let receptacle = bus["receptacle_1_tag"] as? [String: Any]
             var devices: [ThunderboltDeviceItem] = []
-            collectDevices(bus["_items"] as? [[String: Any]], busNumber: number, into: &devices)
+            collectDevices(bus["_items"] as? [[String: Any]], busNumber: number, upstream: nil, into: &devices)
             return ThunderboltBusItem(
                 id: "tb-\(raw.isEmpty ? String(index) : raw)",
                 number: number,
@@ -344,18 +350,22 @@ enum ThunderboltBusInspector {
     nonisolated private static func collectDevices(
         _ list: [[String: Any]]?,
         busNumber: Int,
+        upstream upstreamDevice: String?,
         into result: inout [ThunderboltDeviceItem]
     ) {
         for device in list ?? [] {
-            let upstream = device["receptacle_upstream_ambiguous_tag"] as? [String: Any]
+            let receptacle = device["receptacle_upstream_ambiguous_tag"] as? [String: Any]
+            let name = (device["device_name_key"] as? String) ?? (device["_name"] as? String) ?? "Thunderbolt Device"
             result.append(ThunderboltDeviceItem(
                 id: "tb-\(busNumber)-\(result.count)",
-                name: (device["device_name_key"] as? String) ?? (device["_name"] as? String) ?? "Thunderbolt Device",
+                name: name,
                 vendor: device["vendor_name_key"] as? String,
-                speed: (upstream?["current_speed_key"] as? String) ?? (device["current_speed_key"] as? String),
-                firmware: (device["switch_version_key"] as? String) ?? (device["firmware_version_key"] as? String)
+                speed: (receptacle?["current_speed_key"] as? String) ?? (device["current_speed_key"] as? String),
+                firmware: (device["switch_version_key"] as? String) ?? (device["firmware_version_key"] as? String),
+                busNumber: busNumber,
+                upstreamDevice: upstreamDevice
             ))
-            collectDevices(device["_items"] as? [[String: Any]], busNumber: busNumber, into: &result)
+            collectDevices(device["_items"] as? [[String: Any]], busNumber: busNumber, upstream: name, into: &result)
         }
     }
 }
@@ -380,8 +390,8 @@ extension ThunderboltBusInspector {
         let channels = Range(match.range(at: 3), in: raw).map { " x\(raw[$0])" } ?? ""
         return String(
             format: upTo
-                ? NSLocalizedString("storage.tb.speed_up_to", value: "Up to %@ Gb/s", comment: "Thunderbolt maximum speed")
-                : NSLocalizedString("storage.tb.speed_gbps", value: "%@ Gb/s", comment: "Thunderbolt link speed"),
+                ? NSLocalizedString("thunderbolt.speed_up_to", value: "Up to %@ Gb/s", comment: "Thunderbolt maximum speed")
+                : NSLocalizedString("thunderbolt.speed_gbps", value: "%@ Gb/s", comment: "Thunderbolt link speed"),
             number
         ) + channels
     }
@@ -393,4 +403,37 @@ extension ThunderboltBusItem {
 
 extension ThunderboltDeviceItem {
     var localizedSpeed: String? { ThunderboltBusInspector.localizedSpeed(speed) }
+}
+
+// MARK: - Cache for the Thunderbolt tab
+
+/// Last buses read, so the Thunderbolt tab shows them at once when it is
+/// opened again while it refreshes them in the background.
+/// `system_profiler SPThunderboltDataType` takes a moment: never call
+/// `refresh()` on the main thread.
+final class ThunderboltStore: Sendable {
+    static let shared = ThunderboltStore()
+
+    private let state = OSAllocatedUnfairLock<[ThunderboltBusItem]?>(initialState: nil)
+
+    private init() {}
+
+    /// Buses of the last collection, nil until one has finished.
+    func cachedBuses() -> [ThunderboltBusItem]? {
+        state.withLock { $0 }
+    }
+
+    /// Reads the buses again and caches them.
+    func refresh() -> [ThunderboltBusItem] {
+        let buses = ThunderboltBusInspector.buses()
+        state.withLock { $0 = buses }
+        return buses
+    }
+
+    /// Collects the buses on a background thread at launch.
+    func prewarmInBackground() {
+        DispatchQueue.global(qos: .utility).async {
+            _ = self.refresh()
+        }
+    }
 }

@@ -17,6 +17,7 @@ enum AppSection: String, CaseIterable, Identifiable {
     case audio
     case network
     case bluetooth
+    case thunderbolt
     case support
 
     var id: String {
@@ -36,6 +37,8 @@ enum AppSection: String, CaseIterable, Identifiable {
             NSLocalizedString("segment.title.network", comment: "Network")
         case .bluetooth:
             NSLocalizedString("segment.title.bluetooth", comment: "Bluetooth")
+        case .thunderbolt:
+            NSLocalizedString("segment.title.thunderbolt", comment: "Thunderbolt")
         case .support:
             NSLocalizedString("segment.title.support", comment: "Support")
         }
@@ -49,6 +52,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .audio: "waveform.circle"
         case .network: "network"
         case .bluetooth: "antenna.radiowaves.left.and.right"  // sidebar draws BluetoothSidebarIcon instead
+        case .thunderbolt: "bolt.horizontal"
         case .support: "questionmark.circle"
         }
     }
@@ -82,6 +86,11 @@ enum AppSection: String, CaseIterable, Identifiable {
                 "segment.tooltip.bluetooth",
                 comment: "Bluetooth tooltip"
             )
+        case .thunderbolt:
+            NSLocalizedString(
+                "segment.tooltip.thunderbolt",
+                comment: "Thunderbolt tooltip"
+            )
         case .support:
             NSLocalizedString(
                 "segment.tooltip.support",
@@ -112,6 +121,7 @@ class AppState: ObservableObject {
                 case .audio: "Audio"
                 case .network: "Network"
                 case .bluetooth: "Bluetooth"
+                case .thunderbolt: "Thunderbolt"
                 case .support: "Support"
                 case .none: "Unknown"
                 }
@@ -243,9 +253,10 @@ class AppState: ObservableObject {
         guard !didStartLoading else { return }
         didStartLoading = true
         let displaySummary = OverviewSnapshot.screenSummary()
-        // The Network and Bluetooth tabs do not depend on the data files: collect them in parallel.
+        // The Network, Bluetooth and Thunderbolt tabs do not depend on the data files: collect them in parallel.
         HCNetwork.shared.prewarmInBackground()
         HCBluetooth.shared.prewarmInBackground()
+        ThunderboltStore.shared.prewarmInBackground()
         DispatchQueue.global(qos: .userInitiated).async {
             // Fast path, as upstream commit 064d609: Graphics and Display come from native
             // APIs and Memory only needs the quick SPMemoryDataType report, so the Overview
