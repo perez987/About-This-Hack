@@ -225,24 +225,65 @@ struct ThunderboltDeviceItem: Identifiable, Hashable, Sendable {
     let firmware: String?
     /// Number of the bus the device (or the first device of its chain) hangs from.
     let busNumber: Int
+    /// Receptacle of the bus the device (or the first device of its chain)
+    /// is plugged into.
+    let port: String?
     /// Upstream device of a daisy-chained device; nil when it is plugged
     /// straight into the bus port.
     let upstreamDevice: String?
+    /// A disk enclosure: a disk behind a Thunderbolt tunnel was matched to it.
+    var isStorage = false
+
+    /// SF Symbol guessed from the name: system_profiler gives no device class.
+    /// nil when the name gives nothing away.
+    var guessedSymbol: String? {
+        let name = name.lowercased()
+        func has(_ words: String...) -> Bool { words.contains { name.contains($0) } }
+        if has("display", "monitor", "studio display", "xdr") { return "display" }
+        if has("dock", "hub") { return "cable.connector" }
+        if has("audio", "apollo", "interface", "sound") { return "hifispeaker" }
+        if has("ssd", "drive", "disk", "raid", "storage", "nvme") { return "externaldrive" }
+        if has("gpu", "egpu", "graphics", "razer core", "blackmagic") { return "cpu" }
+        if has("ethernet", "network", "10gbe") { return "network" }
+        return nil
+    }
+}
+
+/// Physical port of a bus. A discrete Intel controller (Alpine Ridge, Titan
+/// Ridge, Maple Ridge…) has one bus with two receptacles; Apple Silicon has
+/// one bus per receptacle.
+struct ThunderboltReceptacle: Hashable, Sendable {
+    /// Receptacle number ("receptacle_id_key").
+    let id: String
+    /// Link speed when a device is connected, otherwise the maximum ("Up to 40 Gb/s").
+    let speed: String?
+    let isConnected: Bool
 }
 
 struct ThunderboltBusItem: Identifiable, Hashable, Sendable {
     let id: String
     let number: Int
     let isUSB4: Bool
-    /// Physical port (receptacle) number.
-    let port: String?
-    let speed: String?
+    /// Physical ports of the bus, by number.
+    let receptacles: [ThunderboltReceptacle]
+    /// Speed of the bus itself, when system_profiler gives no receptacle.
+    let busSpeed: String?
     let vendor: String?
     let firmware: String?
     /// Every device on the bus, daisy-chained ones included.
     let devices: [ThunderboltDeviceItem]
 
     var kind: String { isUSB4 ? "Thunderbolt / USB4" : "Thunderbolt" }
+
+    /// Receptacle numbers, "1" or "1, 2".
+    var port: String? {
+        receptacles.isEmpty ? nil : receptacles.map(\.id).joined(separator: ", ")
+    }
+
+    /// Speed of the connected receptacle, otherwise of the first one.
+    var speed: String? {
+        (receptacles.first { $0.isConnected } ?? receptacles.first)?.speed ?? busSpeed
+    }
 
     var name: String {
         String(
@@ -279,29 +320,124 @@ enum ThunderboltBusInspector {
         }
 
         let versions = switchVersions()
+        let sockets = switchSockets()
 
-        return busEntries.enumerated().map { index, bus in
+        let buses = busEntries.enumerated().map { index, bus in
             let raw = (bus["_name"] as? String) ?? ""
             let version = (bus["switch_uid_key"] as? String).flatMap(parseUID).flatMap { versions[$0] }
             let number = raw.split(separator: "_").last.flatMap { Int($0) } ?? index
-            let receptacle = bus["receptacle_1_tag"] as? [String: Any]
+            let ports = receptacles(of: bus, thunderboltVersion: version)
+            let hostSockets = (bus["switch_uid_key"] as? String).flatMap(parseUID).flatMap { sockets[$0] } ?? [:]
             var devices: [ThunderboltDeviceItem] = []
-            collectDevices(bus["_items"] as? [[String: Any]], busNumber: number, upstream: nil, into: &devices)
+            collectDevices(
+                bus["_items"] as? [[String: Any]], busNumber: number, upstream: nil, port: nil,
+                locate: { portOfDevice(routeString: $0, receptacles: ports, hostSockets: hostSockets) },
+                into: &devices
+            )
             return ThunderboltBusItem(
                 id: "tb-\(raw.isEmpty ? String(index) : raw)",
                 number: number,
                 isUSB4: raw.contains("usb4"),
-                port: receptacle?["receptacle_id_key"] as? String,
-                speed: correctedSpeed(
-                    (receptacle?["current_speed_key"] as? String) ?? (bus["current_speed_key"] as? String),
-                    thunderboltVersion: version
-                ),
+                receptacles: ports,
+                busSpeed: correctedSpeed(bus["current_speed_key"] as? String, thunderboltVersion: version),
                 vendor: bus["vendor_name_key"] as? String,
                 firmware: (bus["switch_version_key"] as? String) ?? (bus["firmware_version_key"] as? String),
                 devices: devices
             )
         }
         .sorted { $0.number < $1.number }
+        return markStorageDevices(buses)
+    }
+
+    // MARK: Storage devices
+
+    /// Marks the devices that hold a disk. A device holds one when its name
+    /// says so ("SSD", "RAID"…), or when a disk behind a Thunderbolt tunnel
+    /// (ThunderboltDetector, as in the Storage tab) names its vendor or its
+    /// name in the IORegistry; a Thunderbolt disk left unmatched goes to the
+    /// only device whose name gives nothing away, if there is just one.
+    nonisolated private static func markStorageDevices(_ buses: [ThunderboltBusItem]) -> [ThunderboltBusItem] {
+        guard buses.contains(where: { !$0.devices.isEmpty }) else { return buses }
+        let disks = thunderboltDiskDescriptions()
+        var storageIDs = Set<String>()
+        var unmatchedDisk = false
+        let devices = buses.flatMap(\.devices)
+        for disk in disks {
+            let owners = devices.filter { device in
+                guard device.guessedSymbol == nil || device.guessedSymbol == "externaldrive" else { return false }
+                return [device.vendor, device.name].compactMap { $0?.lowercased() }
+                    .contains { $0.count > 2 && disk.contains($0) }
+            }
+            if owners.isEmpty { unmatchedDisk = true }
+            storageIDs.formUnion(owners.map(\.id))
+        }
+        for device in devices where device.guessedSymbol == "externaldrive" {
+            storageIDs.insert(device.id)
+        }
+        let unknown = devices.filter { $0.guessedSymbol == nil && !storageIDs.contains($0.id) }
+        if unmatchedDisk, unknown.count == 1 { storageIDs.insert(unknown[0].id) }
+
+        return buses.map { bus in
+            ThunderboltBusItem(
+                id: bus.id, number: bus.number, isUSB4: bus.isUSB4,
+                receptacles: bus.receptacles, busSpeed: bus.busSpeed,
+                vendor: bus.vendor, firmware: bus.firmware,
+                devices: bus.devices.map { device in
+                    var device = device
+                    device.isStorage = storageIDs.contains(device.id)
+                    return device
+                }
+            )
+        }
+    }
+
+    /// One lowercase text per whole disk behind a Thunderbolt tunnel: the
+    /// names, vendors, products and models of the IORegistry entries from the
+    /// disk up to the PCI root.
+    nonisolated private static func thunderboltDiskDescriptions() -> [String] {
+        guard let session = DASessionCreate(kCFAllocatorDefault) else { return [] }
+        let matching = IOServiceMatching("IOMedia") as NSMutableDictionary
+        matching["IOPropertyMatch"] = ["Whole": true]
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, matching, &iterator) == KERN_SUCCESS else { return [] }
+        defer { IOObjectRelease(iterator) }
+        var result: [String] = []
+        while case let media = IOIteratorNext(iterator), media != 0 {
+            defer { IOObjectRelease(media) }
+            guard
+                let disk = DADiskCreateFromIOMedia(kCFAllocatorDefault, session, media),
+                ThunderboltDetector.connection(of: disk) != nil
+            else { continue }
+            result.append(registryText(from: media))
+        }
+        return result
+    }
+
+    nonisolated private static func registryText(from start: io_registry_entry_t) -> String {
+        var parts: [String] = []
+        var entry = start
+        IOObjectRetain(entry)
+        while entry != 0 {
+            var buffer = [CChar](repeating: 0, count: 128)
+            if IORegistryEntryGetName(entry, &buffer) == KERN_SUCCESS {
+                parts.append(String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self))
+            }
+            func property(_ key: String) -> Any? {
+                IORegistryEntryCreateCFProperty(entry, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
+            }
+            if let characteristics = property("Device Characteristics") as? [String: Any] {
+                parts += ["Vendor Name", "Product Name"].compactMap { characteristics[$0] as? String }
+            }
+            for key in ["Model", "Vendor Name", "Product Name", "USB Product Name", "USB Vendor Name"] {
+                if let text = property(key) as? String { parts.append(text) }
+                if let data = property(key) as? Data { parts.append(String(decoding: data.prefix { $0 != 0 }, as: UTF8.self)) }
+            }
+            var parent: io_registry_entry_t = 0
+            let status = IORegistryEntryGetParentEntry(entry, kIOServicePlane, &parent)
+            IOObjectRelease(entry)
+            entry = status == KERN_SUCCESS ? parent : 0
+        }
+        return parts.joined(separator: " ").lowercased()
     }
 
     /// "Thunderbolt Version" of every Thunderbolt switch (router) in the
@@ -325,6 +461,86 @@ enum ThunderboltBusInspector {
             }
         }
         return result
+    }
+
+    /// "receptacle_1_tag", "receptacle_2_tag"… of a bus, by number.
+    nonisolated private static func receptacles(of bus: [String: Any], thunderboltVersion: Int?) -> [ThunderboltReceptacle] {
+        bus.compactMap { key, value -> (Int, ThunderboltReceptacle)? in
+            guard
+                key.hasPrefix("receptacle_"), key.hasSuffix("_tag"),
+                let order = Int(key.dropFirst("receptacle_".count).dropLast("_tag".count)),
+                let info = value as? [String: Any]
+            else { return nil }
+            return (order, ThunderboltReceptacle(
+                id: (info["receptacle_id_key"] as? String) ?? String(order),
+                speed: correctedSpeed(info["current_speed_key"] as? String, thunderboltVersion: thunderboltVersion),
+                isConnected: (info["receptacle_status_key"] as? String) == "receptacle_connected"
+            ))
+        }
+        .sorted { $0.0 < $1.0 }
+        .map(\.1)
+    }
+
+    /// "Socket ID" (receptacle) of every lane adapter of every Thunderbolt
+    /// switch, keyed by the switch UID and the adapter "Port Number". On a
+    /// two-port Intel controller adapters 1–2 are receptacle 1 and 3–4
+    /// receptacle 2.
+    nonisolated private static func switchSockets() -> [UInt64: [Int: String]] {
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(
+            kIOMainPortDefault, IOServiceMatching("IOThunderboltSwitch"), &iterator
+        ) == KERN_SUCCESS else { return [:] }
+        defer { IOObjectRelease(iterator) }
+        var result: [UInt64: [Int: String]] = [:]
+        while case let service = IOIteratorNext(iterator), service != 0 {
+            defer { IOObjectRelease(service) }
+            guard let uid = IORegistryEntryCreateCFProperty(service, "UID" as CFString, kCFAllocatorDefault, 0)?
+                .takeRetainedValue() as? NSNumber
+            else { continue }
+            var children: io_iterator_t = 0
+            guard IORegistryEntryGetChildIterator(service, kIOServicePlane, &children) == KERN_SUCCESS else { continue }
+            defer { IOObjectRelease(children) }
+            var sockets: [Int: String] = [:]
+            while case let child = IOIteratorNext(children), child != 0 {
+                defer { IOObjectRelease(child) }
+                guard IOObjectConformsTo(child, "IOThunderboltPort") != 0 else { continue }
+                func property(_ key: String) -> Any? {
+                    IORegistryEntryCreateCFProperty(child, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
+                }
+                guard let number = property("Port Number") as? NSNumber else { continue }
+                if let socket = property("Socket ID") as? String {
+                    sockets[number.intValue] = socket
+                } else if let socket = property("Socket ID") as? NSNumber {
+                    sockets[number.intValue] = socket.stringValue
+                }
+            }
+            if !sockets.isEmpty { result[uid.uint64Value] = sockets }
+        }
+        return result
+    }
+
+    /// Receptacle a device directly on the bus is plugged into. The lowest
+    /// byte of its route string (hex) is the adapter of the host controller
+    /// it hangs from: its "Socket ID" gives the receptacle. Without it, a bus
+    /// with a single receptacle, or a single one connected, settles it; last,
+    /// two lane adapters per receptacle (1–2 → 1, 3–4 → 2).
+    nonisolated static func portOfDevice(
+        routeString: String?, receptacles: [ThunderboltReceptacle], hostSockets: [Int: String]
+    ) -> String? {
+        if receptacles.count == 1 { return receptacles[0].id }
+        let adapter = routeString
+            .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+            .map { $0.hasPrefix("0x") ? String($0.dropFirst(2)) : $0 }
+            .flatMap { UInt64($0, radix: 16) }
+            .map { Int($0 & 0xFF) }
+        if let adapter, let socket = hostSockets[adapter] { return socket }
+        let connected = receptacles.filter(\.isConnected)
+        if connected.count == 1 { return connected[0].id }
+        if let adapter, adapter > 0 {
+            let id = String((adapter + 1) / 2)
+            if receptacles.contains(where: { $0.id == id }) { return id }
+        }
+        return nil
     }
 
     /// "0x0001000D1A6EE020" → 0x0001000D1A6EE020.
@@ -351,9 +567,13 @@ enum ThunderboltBusInspector {
         _ list: [[String: Any]]?,
         busNumber: Int,
         upstream upstreamDevice: String?,
+        port upstreamPort: String?,
+        locate: (String?) -> String?,
         into result: inout [ThunderboltDeviceItem]
     ) {
         for device in list ?? [] {
+            // A daisy-chained device sits on the receptacle of the first device of its chain.
+            let port = upstreamDevice == nil ? locate(device["route_string_key"] as? String) : upstreamPort
             let receptacle = device["receptacle_upstream_ambiguous_tag"] as? [String: Any]
             let name = (device["device_name_key"] as? String) ?? (device["_name"] as? String) ?? "Thunderbolt Device"
             result.append(ThunderboltDeviceItem(
@@ -363,9 +583,13 @@ enum ThunderboltBusInspector {
                 speed: (receptacle?["current_speed_key"] as? String) ?? (device["current_speed_key"] as? String),
                 firmware: (device["switch_version_key"] as? String) ?? (device["firmware_version_key"] as? String),
                 busNumber: busNumber,
+                port: port,
                 upstreamDevice: upstreamDevice
             ))
-            collectDevices(device["_items"] as? [[String: Any]], busNumber: busNumber, upstream: name, into: &result)
+            collectDevices(
+                device["_items"] as? [[String: Any]], busNumber: busNumber, upstream: name, port: port,
+                locate: locate, into: &result
+            )
         }
     }
 }
@@ -398,6 +622,10 @@ extension ThunderboltBusInspector {
 }
 
 extension ThunderboltBusItem {
+    var localizedSpeed: String? { ThunderboltBusInspector.localizedSpeed(speed) }
+}
+
+extension ThunderboltReceptacle {
     var localizedSpeed: String? { ThunderboltBusInspector.localizedSpeed(speed) }
 }
 

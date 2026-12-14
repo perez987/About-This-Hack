@@ -271,6 +271,7 @@
 "thunderbolt.no_devices" = "Nessun dispositivo collegato";
 "thunderbolt.devices_count" = "%d dispositivi collegati";
 "thunderbolt.port" = "Porta";
+"thunderbolt.port_number" = "Porta %@";
 "thunderbolt.speed" = "Velocità";
 "thunderbolt.vendor" = "Produttore";
 "thunderbolt.firmware" = "Firmware";

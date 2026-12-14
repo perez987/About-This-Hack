@@ -322,11 +322,20 @@ enum SystemReportExporter {
 
     nonisolated private static func thunderboltRows() -> [(key: String, value: String)] {
         ThunderboltBusInspector.buses().map { bus in
-            var parts = [bus.speed ?? bus.kind]
-            if let port = bus.port { parts.append("Port \(port)") }
+            var parts: [String] = []
+            if bus.receptacles.count > 1 {
+                parts.append(bus.receptacles.map { "Port \($0.id) \($0.speed ?? "—")" }.joined(separator: ", "))
+            } else {
+                parts.append(bus.speed ?? bus.kind)
+                if let port = bus.port { parts.append("Port \(port)") }
+            }
             parts.append(bus.devices.isEmpty
                 ? "No devices"
-                : bus.devices.map { [$0.name, $0.vendor].compactMap { $0 }.joined(separator: " — ") }.joined(separator: "; "))
+                : bus.devices.map { device in
+                    var text = [device.name, device.vendor].compactMap { $0 }.joined(separator: " — ")
+                    if bus.receptacles.count > 1, let port = device.port { text += " (Port \(port))" }
+                    return text
+                }.joined(separator: "; "))
             return ("\(bus.kind) Bus \(bus.number)", parts.joined(separator: " · "))
         }
     }

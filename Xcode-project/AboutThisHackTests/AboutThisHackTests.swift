@@ -596,3 +596,36 @@ final class ThunderboltSpeedTests: XCTestCase {
         XCTAssertFalse(try XCTUnwrap(ThunderboltBusInspector.localizedSpeed("Up to 40 Gb/s")).contains("x"))
     }
 }
+
+/// Receptacle of a device on a two-port Intel controller (GIGABYTE Titan Ridge
+/// with a LaCie Rugged THB USB-C, data of a tester): route string 1 on port 1,
+/// 3 on port 2; the host adapters 1–2 have Socket ID 1, 3–4 Socket ID 2.
+final class ThunderboltPortTests: XCTestCase {
+    private func receptacles(connected: String) -> [ThunderboltReceptacle] {
+        ["1", "2"].map {
+            ThunderboltReceptacle(id: $0, speed: $0 == connected ? "10 Gb/s" : "Up to 40 Gb/s", isConnected: $0 == connected)
+        }
+    }
+
+    private let sockets = [1: "1", 2: "1", 3: "2", 4: "2"]
+
+    func testDeviceOnPortFromSocketID() {
+        XCTAssertEqual(ThunderboltBusInspector.portOfDevice(routeString: "1", receptacles: receptacles(connected: "1"), hostSockets: sockets), "1")
+        XCTAssertEqual(ThunderboltBusInspector.portOfDevice(routeString: "3", receptacles: receptacles(connected: "2"), hostSockets: sockets), "2")
+    }
+
+    func testDeviceOnPortWithoutIORegistry() {
+        XCTAssertEqual(ThunderboltBusInspector.portOfDevice(routeString: "3", receptacles: receptacles(connected: "2"), hostSockets: [:]), "2")
+        // Both receptacles in use: two lane adapters per receptacle.
+        let both = ["1", "2"].map { ThunderboltReceptacle(id: $0, speed: "10 Gb/s", isConnected: true) }
+        XCTAssertEqual(ThunderboltBusInspector.portOfDevice(routeString: "1", receptacles: both, hostSockets: [:]), "1")
+        XCTAssertEqual(ThunderboltBusInspector.portOfDevice(routeString: "4", receptacles: both, hostSockets: [:]), "2")
+        // Daisy chain: the lowest byte is the host adapter.
+        XCTAssertEqual(ThunderboltBusInspector.portOfDevice(routeString: "103", receptacles: both, hostSockets: sockets), "2")
+    }
+
+    func testSingleReceptacleBus() {
+        let one = [ThunderboltReceptacle(id: "1", speed: "40 Gb/s", isConnected: true)]
+        XCTAssertEqual(ThunderboltBusInspector.portOfDevice(routeString: "3", receptacles: one, hostSockets: [:]), "1")
+    }
+}

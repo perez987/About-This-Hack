@@ -91,8 +91,12 @@ private struct ThunderboltIcon: View {
 
     var body: some View {
         Group {
-            if case let .device(device, _) = card {
-                Image(systemName: Self.symbol(for: device.name))
+            if case let .device(device, _) = card, device.isStorage {
+                // Thunderbolt disk enclosure: the Storage tab icon.
+                Image("externalThunderbolt")
+                    .resizable()
+            } else if case let .device(device, _) = card {
+                Image(systemName: device.guessedSymbol ?? "bolt.horizontal.circle")
                     .resizable()
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(Color.accentColor)
@@ -104,19 +108,6 @@ private struct ThunderboltIcon: View {
         .aspectRatio(contentMode: .fit)
         .frame(width: 84, height: 84)
         .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
-    }
-
-    /// SF Symbol guessed from the device name: system_profiler gives no device class.
-    private static func symbol(for name: String) -> String {
-        let name = name.lowercased()
-        func has(_ words: String...) -> Bool { words.contains { name.contains($0) } }
-        if has("display", "monitor", "studio display", "xdr") { return "display" }
-        if has("dock", "hub") { return "cable.connector" }
-        if has("audio", "apollo", "interface", "sound") { return "hifispeaker" }
-        if has("ssd", "drive", "disk", "raid", "storage", "nvme") { return "externaldrive" }
-        if has("gpu", "egpu", "graphics", "razer core", "blackmagic") { return "cpu" }
-        if has("ethernet", "network", "10gbe") { return "network" }
-        return "bolt.horizontal.circle"
     }
 }
 
@@ -176,8 +167,21 @@ private struct ThunderboltCard: View {
         switch card {
         case let .bus(bus):
             add("thunderbolt.type", bus.kind)
-            add("thunderbolt.port", bus.port)
-            add("thunderbolt.speed", bus.localizedSpeed)
+            if bus.receptacles.count > 1 {
+                // One row per receptacle: its link speed with a device, its maximum without.
+                for receptacle in bus.receptacles {
+                    rows.append((
+                        String(
+                            format: NSLocalizedString("thunderbolt.port_number", value: "Port %@", comment: "Thunderbolt receptacle row label"),
+                            receptacle.id
+                        ),
+                        receptacle.localizedSpeed ?? "—"
+                    ))
+                }
+            } else {
+                add("thunderbolt.port", bus.port)
+                add("thunderbolt.speed", bus.localizedSpeed)
+            }
             add("thunderbolt.vendor", bus.vendor)
             add("thunderbolt.firmware", bus.firmware)
             if bus.devices.isEmpty {
@@ -193,7 +197,7 @@ private struct ThunderboltCard: View {
         case let .device(device, bus):
             add("thunderbolt.vendor", device.vendor)
             add("thunderbolt.bus", bus.name)
-            add("thunderbolt.port", bus.port)
+            add("thunderbolt.port", device.port)
             add("thunderbolt.connected_to", device.upstreamDevice)
             add("thunderbolt.speed", device.localizedSpeed)
             add("thunderbolt.firmware", device.firmware)
