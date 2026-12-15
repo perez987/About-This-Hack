@@ -300,3 +300,16 @@
 "thunderbolt.bus" = "Bus";
 "thunderbolt.connected_to" = "Verbunden mit";
 "thunderbolt.device" = "Thunderbolt-Gerät";
+
+/* Temperatures tab */
+"segment.title.temperatures" = "Temperaturen";
+"segment.tooltip.temperatures" = "Temperaturen von CPU, GPU, Laufwerken und weiteren Sensoren";
+"menu.window.temperatures" = "Temperaturen";
+"temperatures.none" = "Keine Temperatursensoren gefunden";
+"temperatures.sensor.cpu" = "CPU";
+"temperatures.sensor.gpu" = "GPU";
+"temperatures.sensor.ssd" = "SSD";
+"temperatures.sensor.ram" = "Speicher";
+"temperatures.sensor.wifi" = "WLAN";
+"temperatures.sensor.battery" = "Batterie";
+"temperatures.sensor.airflow" = "Luftstrom";

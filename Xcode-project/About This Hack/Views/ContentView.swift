@@ -172,6 +172,9 @@ private struct FakeSidebarLayout: View {
         case .thunderbolt:
             // Same as Network: the buses are collected on their own background thread.
             ThunderboltView()
+        case .temperatures:
+            // Read live from the sensors, independently of the launch data.
+            TemperaturesView()
         case .support:
             SupportView()
         }

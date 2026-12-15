@@ -174,6 +174,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         bringMainWindowToFront()
     }
 
+    @IBAction func showTemperatures(_: Any) {
+        AppState.shared.selectedSection = .temperatures
+        bringMainWindowToFront()
+    }
+
     @IBAction func showHelp(_: Any) {
         AppState.shared.selectedSection = .support
         bringMainWindowToFront()
@@ -465,10 +470,21 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         thunderboltItem.target = self
         windowMenu.addItem(thunderboltItem)
 
+        let temperaturesItem = NSMenuItem(
+            title: NSLocalizedString(
+                "menu.window.temperatures",
+                comment: "Temperatures"
+            ),
+            action: #selector(showTemperatures(_:)),
+            keyEquivalent: "8"
+        )
+        temperaturesItem.target = self
+        windowMenu.addItem(temperaturesItem)
+
         let supportItem = NSMenuItem(
             title: NSLocalizedString("menu.window.support", comment: "Support"),
             action: #selector(showHelp(_:)),
-            keyEquivalent: "8"
+            keyEquivalent: "9"
         )
         supportItem.target = self
         windowMenu.addItem(supportItem)

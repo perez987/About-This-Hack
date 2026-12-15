@@ -18,6 +18,7 @@ enum AppSection: String, CaseIterable, Identifiable {
     case network
     case bluetooth
     case thunderbolt
+    case temperatures
     case support
 
     var id: String {
@@ -39,6 +40,8 @@ enum AppSection: String, CaseIterable, Identifiable {
             NSLocalizedString("segment.title.bluetooth", comment: "Bluetooth")
         case .thunderbolt:
             NSLocalizedString("segment.title.thunderbolt", comment: "Thunderbolt")
+        case .temperatures:
+            NSLocalizedString("segment.title.temperatures", comment: "Temperatures")
         case .support:
             NSLocalizedString("segment.title.support", comment: "Support")
         }
@@ -52,7 +55,8 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .audio: "waveform.circle"
         case .network: "network"
         case .bluetooth: "antenna.radiowaves.left.and.right"  // sidebar draws BluetoothSidebarIcon instead
-        case .thunderbolt: "bolt.horizontal"
+        case .thunderbolt: "bolt.circle"
+        case .temperatures: "thermometer.medium"
         case .support: "questionmark.circle"
         }
     }
@@ -91,6 +95,11 @@ enum AppSection: String, CaseIterable, Identifiable {
                 "segment.tooltip.thunderbolt",
                 comment: "Thunderbolt tooltip"
             )
+        case .temperatures:
+            NSLocalizedString(
+                "segment.tooltip.temperatures",
+                comment: "Temperatures tooltip"
+            )
         case .support:
             NSLocalizedString(
                 "segment.tooltip.support",
@@ -122,6 +131,7 @@ class AppState: ObservableObject {
                 case .network: "Network"
                 case .bluetooth: "Bluetooth"
                 case .thunderbolt: "Thunderbolt"
+                case .temperatures: "Temperatures"
                 case .support: "Support"
                 case .none: "Unknown"
                 }

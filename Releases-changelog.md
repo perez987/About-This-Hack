@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.5.6 - Dec 15, 2026
+
+- Add Temperatures tab: CPU, GPU, SSD, memory and other sensors, colors readable in light and dark mode
+
 ## 5.5.5 - Dec 14, 2026
 
 - Move Thunderbolt to its own tab

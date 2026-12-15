@@ -13,7 +13,7 @@
 
 2009-Nissan-Cube is the author of the original [About This Hack](https://github.com/2009-Nissan-Cube/About-This-Hack) repository, excellent project that Hackintosh users really like. About This Hack was built with AppKit-Swift. For graphical interfaces, AppKit uses Interface Builder files, which are more complex to manage compared to SwiftUI's simpler code.
 
-I have worked on the migration of the project from AppKit-XIB to pure SwiftUI, adopting a modern interface with a left-hand sidebar containing links to the tabs (Overview, Displays, Storage, Audio, Network, Bluetooth, Thunderbolt and Support), whose values are displayed on the right. Fonts and other elements have been enlarged, improving readability on high-resolution screens.
+I have worked on the migration of the project from AppKit-XIB to pure SwiftUI, adopting a modern interface with a left-hand sidebar containing links to the tabs (Overview, Displays, Storage, Audio, Network, Bluetooth, Thunderbolt, Temperatures and Support), whose values are displayed on the right. Fonts and other elements have been enlarged, improving readability on high-resolution screens.
 
 Some will like it, some won't, and many others would have done it differently (probably better). Therefore, issues and pull requests are welcome.
 
@@ -36,8 +36,9 @@ Some will like it, some won't, and many others would have done it differently (p
 - Fast first data display
 - Scripts to automate the release creation and the DMG upload to GitHub with app cast.xml update
 - Add network tab showing info of the active connections (one card per connection)
-- Add Bluetooth tab showing device information.
-- Add Thunderbolt tab showing the Thunderbolt / USB4 buses and the connected devices.
+- Add Bluetooth tab showing device information
+- Add Thunderbolt tab showing the Thunderbolt / USB4 buses and the connected devices
+- Add Temperatures tab showing the temperature sensors (CPU, GPU, SSD, memory...).
 
 You can read about the migration process in [AppKit-XIB to SwiftUI](DOCS/AppKit-XIB-to-SwiftUI.md).
 
@@ -139,6 +140,21 @@ The Thunderbolt tab shows the Thunderbolt / USB4 buses first, with or without de
 | |
 | --- |
 | ![Network](Images/Thunderbolt.png) | 
+
+## Temperatures tab
+
+The Temperatures tab shows the temperature sensors of the system, one row per sensor with its icon, refreshed every 2 seconds while the tab is open:
+
+- CPU, GPU, SSD, memory, Wi-Fi, battery and airflow, only those that report a value
+- Values in green (below 55 °C), orange (below 75 °C) or red, with shades readable in both light and dark mode
+- Intel Macs and Hackintoshes: SMC keys (VirtualSMC with SMCProcessor, SMCRadeonSensors, FakeSMC...), with the GPU and NVMe readings as fallback
+- Apple Silicon: the system HID temperature sensors
+- Based on the sensors tab of [AboutThisMac](https://github.com/iTGower/AboutThisMac) by iTGower, temperatures only
+- Co-Authored-By: Claude Opus 5.5.
+
+| |
+| --- |
+| ![Temperatures](Images/Sensors.png) | 
 
 ## Support
 

@@ -300,3 +300,16 @@
 "thunderbolt.bus" = "Шина";
 "thunderbolt.connected_to" = "Подключено к";
 "thunderbolt.device" = "Устройство Thunderbolt";
+
+/* Temperatures tab */
+"segment.title.temperatures" = "Температуры";
+"segment.tooltip.temperatures" = "Температуры процессора, видеокарты, дисков и других датчиков";
+"menu.window.temperatures" = "Температуры";
+"temperatures.none" = "Датчики температуры не найдены";
+"temperatures.sensor.cpu" = "Процессор";
+"temperatures.sensor.gpu" = "Видеокарта";
+"temperatures.sensor.ssd" = "SSD";
+"temperatures.sensor.ram" = "Память";
+"temperatures.sensor.wifi" = "Wi-Fi";
+"temperatures.sensor.battery" = "Аккумулятор";
+"temperatures.sensor.airflow" = "Воздушный поток";
