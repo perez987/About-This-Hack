@@ -6,9 +6,12 @@
 //  reader of the upstream AboutThisMac project (iTGower), temperatures only.
 //
 //  - Intel Macs and Hackintoshes: AppleSMC keys (VirtualSMC + SMCProcessor,
-//    SMCRadeonSensors… or FakeSMC on Hackintoshes), then the HID sensors, the
-//    GPU's PerformanceStatistics and the NVMe SMART data as fallbacks.
+//    SMCRadeonSensors… or FakeSMC on Hackintoshes), then the HID sensors and
+//    the GPU's PerformanceStatistics as fallbacks.
 //  - Apple Silicon: the HID temperature sensors (IOHIDEventSystemClient).
+//  - Both: one row per NVMe or SATA SSD, read from its SMART data with the
+//    IOKit SMART plug-ins (no administrator rights needed). Hard disks are
+//    left out: reading their SMART data would wake them up.
 //
 //  Reading takes a few milliseconds but must stay off the main thread.
 //
@@ -41,9 +44,19 @@ enum TemperatureSensorKind: String, CaseIterable, Sendable {
 struct TemperatureReading: Identifiable, Equatable, Sendable {
     let kind: TemperatureSensorKind
     let celsius: Double
+    /// Second line of the row: the drive model and BSD name for SSDs.
+    var detail: String?
+    var isExternal = false
+    /// Tells apart several readings of the same kind: the BSD name of each
+    /// drive, which also gives their order.
+    var key = ""
 
     var id: String {
-        kind.rawValue
+        "\(kind.rawValue)-\(key)"
+    }
+
+    var systemImage: String {
+        kind == .ssd && isExternal ? "externaldrive" : kind.systemImage
     }
 }
 
@@ -57,9 +70,15 @@ enum HCTemperatures {
         #else
             let values = readIntel()
         #endif
-        return TemperatureSensorKind.allCases.compactMap { kind in
-            guard let value = values[kind], value > 0.1 else { return nil }
-            return TemperatureReading(kind: kind, celsius: value)
+        let drives = DriveTemperatures.read()
+        return TemperatureSensorKind.allCases.flatMap { kind -> [TemperatureReading] in
+            // One row per drive when their SMART data can be read, otherwise
+            // the single SSD sensor of the SMC or HID.
+            if kind == .ssd, !drives.isEmpty {
+                return drives
+            }
+            guard let value = values[kind], value > 0.1 else { return [] }
+            return [TemperatureReading(kind: kind, celsius: value)]
         }
     }
 
@@ -90,9 +109,6 @@ enum HCTemperatures {
             if (result[.gpu] ?? 0) <= 0 {
                 result[.gpu] = acceleratorTemperature()
             }
-            if (result[.ssd] ?? 0) <= 0 {
-                result[.ssd] = nvmeTemperature()
-            }
             return result
         }
 
@@ -100,7 +116,7 @@ enum HCTemperatures {
         /// IOAccelerator (AMD GPUs, with or without WhateverGreen).
         private static func acceleratorTemperature() -> Double? {
             var maxTemp = 0.0
-            forEachService("IOAccelerator") { entry in
+            forEachIOService("IOAccelerator") { entry in
                 guard
                     let stats = IORegistryEntryCreateCFProperty(
                         entry, "PerformanceStatistics" as CFString, kCFAllocatorDefault, 0
@@ -115,40 +131,6 @@ enum HCTemperatures {
             return maxTemp > 0 ? maxTemp : nil
         }
 
-        /// Temperature from the NVMe SMART log, when a driver publishes it.
-        private static func nvmeTemperature() -> Double? {
-            var maxTemp = 0.0
-            forEachService("IOBlockStorageDevice") { entry in
-                guard
-                    let data = IORegistryEntrySearchCFProperty(
-                        entry, kIOServicePlane, "NVMeSMARTData" as CFString, kCFAllocatorDefault,
-                        IOOptionBits(kIORegistryIterateRecursively | kIORegistryIterateParents)
-                    ) as? Data, data.count >= 3
-                else { return }
-                let kelvin = Double(UInt16(data[data.startIndex + 1]) | UInt16(data[data.startIndex + 2]) << 8)
-                let celsius = kelvin - 273.15
-                if celsius > 10, celsius < 100 {
-                    maxTemp = max(maxTemp, celsius)
-                }
-            }
-            return maxTemp > 0 ? maxTemp : nil
-        }
-
-        private static func forEachService(_ className: String, _ body: (io_registry_entry_t) -> Void) {
-            var iterator: io_iterator_t = 0
-            guard
-                IOServiceGetMatchingServices(
-                    kIOMainPortDefault, IOServiceMatching(className), &iterator
-                ) == KERN_SUCCESS
-            else { return }
-            defer { IOObjectRelease(iterator) }
-            var entry = IOIteratorNext(iterator)
-            while entry != 0 {
-                body(entry)
-                IOObjectRelease(entry)
-                entry = IOIteratorNext(iterator)
-            }
-        }
     #endif
 
     // MARK: HID sensors (Apple Silicon, fallback on Intel)
@@ -328,3 +310,180 @@ enum HCTemperatures {
         }
     }
 #endif
+
+// MARK: - IORegistry helper
+
+private func forEachIOService(_ className: String, _ body: (io_registry_entry_t) -> Void) {
+    var iterator: io_iterator_t = 0
+    guard
+        IOServiceGetMatchingServices(
+            kIOMainPortDefault, IOServiceMatching(className), &iterator
+        ) == KERN_SUCCESS
+    else { return }
+    defer { IOObjectRelease(iterator) }
+    var entry = IOIteratorNext(iterator)
+    while entry != 0 {
+        body(entry)
+        IOObjectRelease(entry)
+        entry = IOIteratorNext(iterator)
+    }
+}
+
+// MARK: - SSD temperatures (SMART)
+
+/// Temperature of each NVMe and SATA SSD from its SMART data, through the
+/// IONVMeSMART and IOATASMART plug-ins of IOKit (the ones smartctl uses).
+private enum DriveTemperatures {
+    private static var plugInInterfaceID: CFUUID {
+        CFUUIDGetConstantUUIDWithBytes(
+            nil, 0xC2, 0x44, 0xE8, 0x58, 0x10, 0x9C, 0x11, 0xD4,
+            0x91, 0xD4, 0x00, 0x50, 0xE4, 0xC6, 0x42, 0x6F
+        )!
+    }
+    private static var nvmeUserClientID: CFUUID {
+        CFUUIDGetConstantUUIDWithBytes(
+            nil, 0xAA, 0x0F, 0xA6, 0xF9, 0xC2, 0xD6, 0x45, 0x7F,
+            0xB1, 0x0B, 0x59, 0xA1, 0x32, 0x53, 0x29, 0x2F
+        )!
+    }
+    private static var nvmeInterfaceID: CFUUID {
+        CFUUIDGetConstantUUIDWithBytes(
+            nil, 0xCC, 0xD1, 0xDB, 0x19, 0xFD, 0x9A, 0x4D, 0xAF,
+            0xBF, 0x95, 0x12, 0x45, 0x4B, 0x23, 0x0A, 0xB6
+        )!
+    }
+    private static var ataUserClientID: CFUUID {
+        CFUUIDGetConstantUUIDWithBytes(
+            nil, 0x24, 0x51, 0x4B, 0x7A, 0x28, 0x04, 0x11, 0xD6,
+            0x8A, 0x02, 0x00, 0x30, 0x65, 0x70, 0x48, 0x66
+        )!
+    }
+    private static var ataInterfaceID: CFUUID {
+        CFUUIDGetConstantUUIDWithBytes(
+            nil, 0x08, 0xAB, 0xE2, 0x1C, 0x20, 0xD4, 0x11, 0xD6,
+            0x8D, 0xF6, 0x00, 0x03, 0x93, 0x5A, 0x76, 0xB2
+        )!
+    }
+
+    // Both interfaces start with IUNKNOWN_C_GUTS (reserved, QueryInterface,
+    // AddRef, Release) and two UInt16 (version, revision); SMARTReadData is
+    // the first function after them in IONVMeSMARTInterface, and the fifth
+    // in IOATASMARTInterface (after SMARTEnableDisableOperations,
+    // SMARTEnableDisableAutosave, SMARTReturnStatus and
+    // SMARTExecuteOffLineImmediate).
+    private typealias ReadData = @convention(c) (UnsafeMutableRawPointer, UnsafeMutableRawPointer) -> IOReturn
+    private typealias Release = @convention(c) (UnsafeMutableRawPointer) -> UInt32
+    private static let releaseOffset = 24
+    private static let nvmeReadOffset = 40
+    private static let ataReadOffset = 72
+
+    static func read() -> [TemperatureReading] {
+        var readings: [TemperatureReading] = []
+        forEachIOService("IONVMeBlockStorageDevice") { entry in
+            guard isSolidState(entry),
+                  let bytes = readSMART(entry, client: nvmeUserClientID, interface: nvmeInterfaceID,
+                                        readOffset: nvmeReadOffset)
+            else { return }
+            // NVMe SMART / Health log: composite temperature in kelvin, bytes 1-2.
+            let kelvin = Double(UInt16(bytes[1]) | UInt16(bytes[2]) << 8)
+            append(kelvin - 273.15, entry, to: &readings)
+        }
+        forEachIOService("IOAHCIBlockStorageDevice") { entry in
+            guard isSolidState(entry),
+                  let bytes = readSMART(entry, client: ataUserClientID, interface: ataInterfaceID,
+                                        readOffset: ataReadOffset),
+                  let celsius = ataTemperature(bytes)
+            else { return }
+            append(celsius, entry, to: &readings)
+        }
+        // disk0, disk1… as in Disk Utility, whatever the bus.
+        return readings.sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
+    }
+
+    private static func append(_ celsius: Double, _ entry: io_registry_entry_t, to readings: inout [TemperatureReading]) {
+        guard celsius > 0, celsius < 120 else { return }
+        var entryID: UInt64 = 0
+        IORegistryEntryGetRegistryEntryID(entry, &entryID)
+        let bsd = bsdName(entry)
+        let parts = [productName(entry), bsd].compactMap { $0 }
+        readings.append(TemperatureReading(
+            kind: .ssd, celsius: celsius,
+            detail: parts.isEmpty ? nil : parts.joined(separator: " · "),
+            isExternal: isExternal(entry),
+            key: bsd ?? "~\(entryID)"
+        ))
+    }
+
+    /// SMART attribute 194 (temperature), or 190 (airflow temperature): the
+    /// first byte of the raw value. 30 attributes of 12 bytes from offset 2.
+    private static func ataTemperature(_ bytes: [UInt8]) -> Double? {
+        var airflow: Double?
+        for index in 0 ..< 30 {
+            let offset = 2 + index * 12
+            switch bytes[offset] {
+            case 194: return Double(bytes[offset + 5])
+            case 190: airflow = Double(bytes[offset + 5])
+            default: break
+            }
+        }
+        return airflow
+    }
+
+    /// The 512-byte SMART data of a drive, nil when its plug-in is missing.
+    private static func readSMART(
+        _ service: io_service_t, client: CFUUID, interface: CFUUID, readOffset: Int
+    ) -> [UInt8]? {
+        var plugIn: UnsafeMutablePointer<UnsafeMutablePointer<IOCFPlugInInterface>?>?
+        var score: Int32 = 0
+        guard IOCreatePlugInInterfaceForService(service, client, plugInInterfaceID, &plugIn, &score)
+            == KERN_SUCCESS, let plugIn, let plugInTable = plugIn.pointee?.pointee
+        else { return nil }
+        // IODestroyPlugInInterface, not Release: only it closes the drive's
+        // SMART user client, which is exclusive (kIOReturnExclusiveAccess
+        // on every later read otherwise).
+        defer { IODestroyPlugInInterface(plugIn) }
+
+        var smart: LPVOID?
+        guard plugInTable.QueryInterface(plugIn, CFUUIDGetUUIDBytes(interface), &smart) == S_OK,
+              let smart
+        else { return nil }
+        let table = smart.load(as: UnsafeRawPointer.self)
+        let release = unsafeBitCast(table.load(fromByteOffset: releaseOffset, as: UnsafeRawPointer.self), to: Release.self)
+        defer { _ = release(smart) }
+        let readData = unsafeBitCast(table.load(fromByteOffset: readOffset, as: UnsafeRawPointer.self), to: ReadData.self)
+
+        var bytes = [UInt8](repeating: 0, count: 512)
+        let result = bytes.withUnsafeMutableBytes { readData(smart, $0.baseAddress!) }
+        return result == kIOReturnSuccess ? bytes : nil
+    }
+
+    private static func characteristics(_ entry: io_registry_entry_t, _ key: String) -> [String: Any]? {
+        IORegistryEntryCreateCFProperty(entry, key as CFString, kCFAllocatorDefault, 0)?
+            .takeRetainedValue() as? [String: Any]
+    }
+
+    /// Hard disks are skipped so the tab never spins them up.
+    private static func isSolidState(_ entry: io_registry_entry_t) -> Bool {
+        let medium = characteristics(entry, "Device Characteristics")?["Medium Type"] as? String
+        return medium != "Rotational"
+    }
+
+    private static func isExternal(_ entry: io_registry_entry_t) -> Bool {
+        let location = characteristics(entry, "Protocol Characteristics")?["Physical Interconnect Location"] as? String
+        return location == "External"
+    }
+
+    private static func productName(_ entry: io_registry_entry_t) -> String? {
+        let name = (characteristics(entry, "Device Characteristics")?["Product Name"] as? String)?
+            .trimmingCharacters(in: .whitespaces)
+        return name?.isEmpty == false ? name : nil
+    }
+
+    /// BSD name of the whole disk (IOMedia below the device), e.g. "disk2".
+    private static func bsdName(_ entry: io_registry_entry_t) -> String? {
+        IORegistryEntrySearchCFProperty(
+            entry, kIOServicePlane, "BSD Name" as CFString, kCFAllocatorDefault,
+            IOOptionBits(kIORegistryIterateRecursively)
+        ) as? String
+    }
+}

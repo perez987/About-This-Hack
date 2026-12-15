@@ -147,7 +147,8 @@ The Temperatures tab shows the temperature sensors of the system, one row per se
 
 - CPU, GPU, SSD, memory, Wi-Fi, battery and airflow, only those that report a value
 - Values in green (below 55 °C), orange (below 75 °C) or red, with shades readable in both light and dark mode
-- Intel Macs and Hackintoshes: SMC keys (VirtualSMC with SMCProcessor, SMCRadeonSensors, FakeSMC...), with the GPU and NVMe readings as fallback
+- Intel Macs and Hackintoshes: SMC keys (VirtualSMC with SMCProcessor, SMCRadeonSensors, FakeSMC...), with the GPU reading as fallback
+- NVMe and SATA SSDs: one row per drive (model and disk), read from their SMART data; hard disks are left out so they are not woken up
 - Apple Silicon: the system HID temperature sensors
 - Based on the sensors tab of [AboutThisMac](https://github.com/iTGower/AboutThisMac) by iTGower, temperatures only
 - Co-Authored-By: Claude Opus 5.5.

@@ -53,13 +53,18 @@ struct TemperaturesView: View {
                 .font(.system(size: 13))
                 .foregroundColor(.secondary)
             } else {
-                VStack(spacing: 10) {
-                    ForEach(readings) { reading in
-                        row(reading)
+                ScrollView {
+                    VStack(spacing: 10) {
+                        ForEach(readings) { reading in
+                            row(reading)
+                        }
                     }
+                    .frame(maxWidth: 440)
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: 440)
-                .padding(.horizontal, 24)
+                .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
         }
@@ -72,12 +77,21 @@ struct TemperaturesView: View {
         let isHovered = hoveredID == reading.id
         let color = TemperatureColor.color(for: reading.celsius)
         return HStack(alignment: .center, spacing: 12) {
-            Image(systemName: reading.kind.systemImage)
+            Image(systemName: reading.systemImage)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundColor(.accentColor)
                 .frame(width: 24, height: 24, alignment: .center)
-            Text(NSLocalizedString(reading.kind.titleKey, comment: "Temperature sensor"))
-                .font(.system(size: 13, weight: .medium))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(NSLocalizedString(reading.kind.titleKey, comment: "Temperature sensor"))
+                    .font(.system(size: 13, weight: .medium))
+                if let detail = reading.detail {
+                    Text(detail)
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+            }
             Spacer()
             Text(String(format: "%.1f °C", reading.celsius))
                 .font(.system(size: 13, weight: .medium, design: .monospaced))
