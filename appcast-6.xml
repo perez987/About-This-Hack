@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.5.7</title>
+            <title>Version 5.5.8</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.5.8</h3>
+				<ul>
+					<li>Fix IOAudioHDA audio info showing HDMI controller instead of analog codec</li>
+				</ul>
 				<h3>What's New in About This Hack 5.5.7</h3>
 				<ul>
 					<li>Temperatures tab only on real Macs</li>
@@ -137,14 +141,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1707</sparkle:version>
-            <sparkle:shortVersionString>5.5.7</sparkle:shortVersionString>
+            <sparkle:version>1708</sparkle:version>
+            <sparkle:shortVersionString>5.5.8</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Wed, 16 Dec 2026 12:33:05 +0100</pubDate>
+            <pubDate>Wed, 16 Dec 2026 17:54:37 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.7/About.This.Hack.5.5.7.dmg"
-                length="8352073"
-                sparkle:edSignature="+P5JkXQ6kJPZ7pO+U9Z9omMgH1GEQ1dPnAg1nOQW/NFmpMiyMEwUPut7GSHDserCv5rlkQKRYYfSzT32ymZ5Bg=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.8/About.This.Hack.5.5.8.dmg"
+                length="8398178"
+                sparkle:edSignature="w6xzFLFKg83yRwg0JyLvLm66/ExSIMNjAI8LrKZ4gHFhdN+23KjIepdglzUKCCaxYNaUp6szDwMNre/iryptAw=="
                 type="application/octet-stream"
             />
         </item>
