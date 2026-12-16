@@ -203,6 +203,11 @@
    - macOS 15 Sequoia
    - Xcode supporting Swift 6
 
+## 4.6.8 - Dec 16, 2026
+
+- Fix IOAudioHDA audio info showing HDMI controller instead of analog codec
+- Add scripts to automate release publishing
+
 ## 4.6.7 - Dec 13, 2026
 
 - Support IOAudioHDA in the Audio tab 

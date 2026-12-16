@@ -3,16 +3,22 @@
     <channel>
     <title>About This Hack</title>
        <item>
-            <title>Version 4.6.7</title>
-            <description></description>
-            <sparkle:version>1667</sparkle:version>
-            <sparkle:shortVersionString>4.6.7</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>11</sparkle:minimumSystemVersion>
-            <pubDate>Sat, 05 Dec 2026 21:24:31 +0000</pubDate>
+            <title>Version 4.6.8</title>
+            <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 4.6.8</h3>
+				<ul>
+					<li>Fix IOAudioHDA audio info showing HDMI controller instead of analog codec</li>
+					<li>Add scripts to automate release publishing</li>
+				</ul>
+			]]></description>
+            <sparkle:version>1668</sparkle:version>
+            <sparkle:shortVersionString>4.6.8</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>11.0</sparkle:minimumSystemVersion>
+            <pubDate>Wed, 16 Dec 2026 18:07:42 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/4.6.7/About.This.Hack.4.6.7.dmg"
-                length="9359522"
-                sparkle:edSignature="74ULOH8t20EfBpIC3wqD1MNB3G+dAV3TN3URtK5vD3vQNe5ZyMCz+L6NSUI7t54Z1eYWHNBD9EO2OUSUOOsKBQ=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/4.6.8/About.This.Hack.4.6.8.dmg"
+                length="9421946"
+                sparkle:edSignature="tnP4p5kY6sGFXKSC/glPh3SLPc6sqj+UGBDckIlIRwVV85dvkbW0z0ybZYx64Qr8aqaAT1dpsFmRg+nKiZKDAg=="
                 type="application/octet-stream"
             />
         </item>     
