@@ -306,30 +306,41 @@ final class HCAudio: @unchecked Sendable {
         }
         guard !blocks.isEmpty else { return nil }
 
+        // Codec vendor IDs of a controller block, in the order they are listed.
+        func codecIds(in block: String) -> [UInt32] {
+            var ids: [UInt32] = []
+            for line in block.components(separatedBy: .newlines)
+            where line.contains("\"IOAudioHDACodecs\"") {
+                var rest = Substring(line)
+                while let keyRange = rest.range(of: "\"VendorID\"=\"0x") {
+                    let hex = rest[keyRange.upperBound...].prefix(while: {
+                        $0.isHexDigit
+                    })
+                    if let id = UInt32(hex, radix: 16), id > 0 { ids.append(id) }
+                    rest = rest[keyRange.upperBound...]
+                }
+            }
+            return ids
+        }
+        // Intel, NVIDIA and AMD codecs are HDMI/DisplayPort.
+        let hdmiVendors: Set<UInt32> = [0x8086, 0x10DE, 0x1002]
+        func isAnalog(_ id: UInt32) -> Bool {
+            !hdmiVendors.contains((id >> 16) & 0xFFFF)
+        }
+
+        // Since IOAudioHDA 1.0.4 HDMI/DP controllers (GPU HDAU) also start an engine
+        // ("engine-active"), so the state alone does not identify the main controller.
+        // Prefer the controller with an analog codec, then any active one, then the first.
         let block =
-            blocks.first(where: {
+            blocks.first(where: { codecIds(in: $0).contains(where: isAnalog) })
+            ?? blocks.first(where: {
                 ioregStringValue(key: "IOAudioHDAState", in: $0)
                     .hasPrefix("engine-active")
             }) ?? blocks[0]
 
-        // Codec: the first non-HDMI codec (Intel, NVIDIA and AMD codecs are HDMI/DP),
-        // or the first one when there is no other.
-        var codecIds: [UInt32] = []
-        for line in block.components(separatedBy: .newlines)
-        where line.contains("\"IOAudioHDACodecs\"") {
-            var rest = Substring(line)
-            while let keyRange = rest.range(of: "\"VendorID\"=\"0x") {
-                let hex = rest[keyRange.upperBound...].prefix(while: {
-                    $0.isHexDigit
-                })
-                if let id = UInt32(hex, radix: 16), id > 0 { codecIds.append(id) }
-                rest = rest[keyRange.upperBound...]
-            }
-        }
-        let hdmiVendors: Set<UInt32> = [0x8086, 0x10DE, 0x1002]
-        let codecId =
-            codecIds.first(where: { !hdmiVendors.contains(($0 >> 16) & 0xFFFF) })
-            ?? codecIds.first ?? 0
+        // Codec: the first analog codec of that controller, or the first one when there is no other.
+        let ids = codecIds(in: block)
+        let codecId = ids.first(where: isAnalog) ?? ids.first ?? 0
 
         let (codecName, codecHex) =
             codecId > 0 ? lookupCodecName(vendorId: codecId) : ("", "")
@@ -340,12 +351,12 @@ final class HCAudio: @unchecked Sendable {
 
         // Controller: "8086:a348 GCAP=0x9701 HDA 1.0 …"
         let controller = ioregStringValue(key: "IOAudioHDAController", in: block)
-        let ids = controller.split(separator: " ").first?.split(separator: ":")
+        let pciIds = controller.split(separator: " ").first?.split(separator: ":")
         var deviceName = ""
         var deviceHex = ""
-        if let ids, ids.count == 2,
-            let pciVendor = UInt32(ids[0], radix: 16),
-            let pciDevice = UInt32(ids[1], radix: 16)
+        if let pciIds, pciIds.count == 2,
+            let pciVendor = UInt32(pciIds[0], radix: 16),
+            let pciDevice = UInt32(pciIds[1], radix: 16)
         {
             (deviceName, deviceHex) = lookupPciDeviceName(
                 vendorId: pciVendor,

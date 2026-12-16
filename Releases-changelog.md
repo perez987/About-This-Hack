@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.5.8 - Dec 16, 2026
+
+- IOAudioHDA: Audio tab shows the analog codec (e.g. Realtek ALC1220) instead of the GPU's HDMI controller
+
 ## 5.5.7 - Dec 16, 2026
 
 - Add Temperatures tab: CPU, GPU, SSD, memory and other sensors, colors readable in light and dark mode

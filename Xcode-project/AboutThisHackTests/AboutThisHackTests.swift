@@ -414,6 +414,51 @@ final class AudioDriverTests: XCTestCase {
         XCTAssertEqual(info.layoutId, "")
     }
 
+    /// IOAudioHDA 1.0.4+ also starts an engine on HDMI controllers: an active GPU
+    /// HDMI controller listed first must not hide the analog codec's controller.
+    func testIOAudioHDAPrefersAnalogCodecOverActiveHDMIController() {
+        let ioreg = """
+            +-o IOAudioHDAController  <class IOAudioHDAController, id 0x100000359, registered>
+                {
+                  "IOAudioHDACodecs" = ({"Address"=0,"VendorID"="0x1002aa01","FunctionGroups"=()})
+                  "IOAudioHDAState" = "engine-active"
+                  "IOAudioHDAController" = "1002:ab28 GCAP=0x5001 HDA 1.0 OSS=5 ISS=0 BSS=0"
+                }
+            +-o IOAudioHDAController  <class IOAudioHDAController, id 0x100000305, registered>
+                {
+                  "IOAudioHDAState" = "engine-active-in-out"
+                  "IOAudioHDAController" = "8086:a348 GCAP=0x9701 HDA 1.0 OSS=9 ISS=7 BSS=0"
+                  "IOAudioHDACodecs" = ({"Address"=0,"VendorID"="0x10ec1220","FunctionGroups"=()})
+                }
+            """
+        let info = HCAudio { command in
+            command.contains("-c IOAudioHDAController") ? ioreg : ""
+        }.getAudioInfo()
+
+        XCTAssertEqual(info.driver, "IOAudioHDA")
+        XCTAssertEqual(info.codecName, "Realtek ALC1220")
+        XCTAssertEqual(info.vendorName, "Realtek Semiconductor Co., Ltd.")
+        XCTAssertEqual(info.deviceName, "Intel Cannon Lake PCH cAVS")
+    }
+
+    /// With only an HDMI controller (no analog codec), it is still reported.
+    func testIOAudioHDAReportsHDMIOnlyController() {
+        let ioreg = """
+            +-o IOAudioHDAController  <class IOAudioHDAController, id 0x100000359, registered>
+                {
+                  "IOAudioHDACodecs" = ({"Address"=0,"VendorID"="0x1002aa01","FunctionGroups"=()})
+                  "IOAudioHDAState" = "engine-active"
+                  "IOAudioHDAController" = "1002:ab28 GCAP=0x5001 HDA 1.0 OSS=5 ISS=0 BSS=0"
+                }
+            """
+        let info = HCAudio { command in
+            command.contains("-c IOAudioHDAController") ? ioreg : ""
+        }.getAudioInfo()
+
+        XCTAssertEqual(info.driver, "IOAudioHDA")
+        XCTAssertEqual(info.vendorName, "Advanced Micro Devices, Inc.")
+    }
+
     func testSimpleHDAIsRecognizedForAudioTabVisibility() {
         for driver in [
             "AppleALC", "SimpleHDA", "HDAUniversal", "IOAudioHDA", "VoodooHDA",
