@@ -39,27 +39,21 @@ struct StorageView: View {
             await reload()
         }
         // Follow volumes being mounted, ejected or renamed while the tab is open.
-        .onReceive(
-            NSWorkspace.shared.notificationCenter.publisher(
-                for: NSWorkspace.didMountNotification
-            )
-        ) { _ in
+        .onReceive(workspacePublisher(NSWorkspace.didMountNotification)) { _ in
             Task { await reload() }
         }
-        .onReceive(
-            NSWorkspace.shared.notificationCenter.publisher(
-                for: NSWorkspace.didUnmountNotification
-            )
-        ) { _ in
+        .onReceive(workspacePublisher(NSWorkspace.didUnmountNotification)) { _ in
             Task { await reload() }
         }
-        .onReceive(
-            NSWorkspace.shared.notificationCenter.publisher(
-                for: NSWorkspace.didRenameVolumeNotification
-            )
-        ) { _ in
+        .onReceive(workspacePublisher(NSWorkspace.didRenameVolumeNotification)) { _ in
             Task { await reload() }
         }
+    }
+
+    private func workspacePublisher(
+        _ name: Notification.Name
+    ) -> NotificationCenter.Publisher {
+        NSWorkspace.shared.notificationCenter.publisher(for: name)
     }
 
     private func reload() async {
@@ -167,53 +161,45 @@ enum StorageViewModel {
         protocol proto: String,
         system: String? = nil
     ) -> [DetailItem] {
-        var items = [
-            DetailItem(
-                key: NSLocalizedString(
+        // Rows without a value are left out (the mount point is never empty).
+        let rows: [(key: String, value: String?)] = [
+            (
+                NSLocalizedString(
                     "storage.key.mount_point",
                     value: "Mount Point",
                     comment: ""
                 ),
-                value: mountPoint
-            )
+                mountPoint
+            ),
+            (
+                NSLocalizedString(
+                    "storage.key.filesystem",
+                    value: "File System",
+                    comment: ""
+                ),
+                fileSystem
+            ),
+            (
+                NSLocalizedString(
+                    "storage.key.protocol",
+                    value: "Protocol",
+                    comment: ""
+                ),
+                proto
+            ),
+            (
+                NSLocalizedString(
+                    "storage.key.system",
+                    value: "Operating System",
+                    comment: ""
+                ),
+                system
+            ),
         ]
-        if let fileSystem, !fileSystem.isEmpty {
-            items.append(
-                DetailItem(
-                    key: NSLocalizedString(
-                        "storage.key.filesystem",
-                        value: "File System",
-                        comment: ""
-                    ),
-                    value: fileSystem
-                )
-            )
+        return rows.compactMap { row in
+            guard let value = row.value, !value.isEmpty else { return nil }
+            return DetailItem(key: row.key, value: value)
         }
-        if !proto.isEmpty {
-            items.append(
-                DetailItem(
-                    key: NSLocalizedString(
-                        "storage.key.protocol",
-                        value: "Protocol",
-                        comment: ""
-                    ),
-                    value: proto
-                )
-            )
-        }
-        if let system, !system.isEmpty {
-            items.append(
-                DetailItem(
-                    key: NSLocalizedString(
-                        "storage.key.system",
-                        value: "Operating System",
-                        comment: ""
-                    ),
-                    value: system
-                )
-            )
-        }
-        return items
     }
 
     /// "macOS Sequoia 15.4 (24E248)" for the startup disk.
@@ -290,9 +276,10 @@ enum StorageViewModel {
                     as? [String: Any]
             else { continue }
 
+            let diskProtocol = rawProtocol(description)
             let isDiskImage =
-                isDiskImageMedia(disk) || rawProtocol(description) == "Disk Image"
-                || rawProtocol(description) == "Virtual Interface"
+                isDiskImageMedia(disk) || diskProtocol == "Disk Image"
+                || diskProtocol == "Virtual Interface"
             let thunderbolt =
                 isDiskImage ? nil : ThunderboltDetector.connection(of: disk)
             // A Thunderbolt disk is always external, even when a tunnelled
@@ -301,7 +288,6 @@ enum StorageViewModel {
                 thunderbolt == nil
                 && description[kDADiskDescriptionDeviceInternalKey as String]
                     as? Bool ?? false
-            let rawProtocol = rawProtocol(description)
             let wholeDisk = DADiskCopyWholeDisk(disk)
                 .flatMap { DADiskGetBSDName($0) }
                 .map { String(cString: $0) }
@@ -337,7 +323,7 @@ enum StorageViewModel {
             let proto =
                 isDiskImage
                 ? "Disk Image"
-                : rawProtocol.replacingOccurrences(
+                : diskProtocol.replacingOccurrences(
                     of: " fabric$",
                     with: "",
                     options: [.regularExpression, .caseInsensitive]
@@ -345,7 +331,6 @@ enum StorageViewModel {
             // The card says "Thunderbolt"; the popover keeps the protocol
             // macOS reports for the tunnelled controller.
             let shownProtocol = thunderbolt != nil ? "Thunderbolt" : proto
-            let freeFraction = Double(free) / Double(total)
             let summary = summary(
                 name: name,
                 location: shownProtocol.isEmpty
@@ -368,7 +353,7 @@ enum StorageViewModel {
                         osName: system?.iconName
                     ),
                 summary: summary,
-                usedFraction: 1 - freeFraction,
+                usedFraction: 1 - Double(free) / Double(total),
                 isEjectable: isEjectable,
                 baseDetails: baseDetails(
                     mountPoint: path,

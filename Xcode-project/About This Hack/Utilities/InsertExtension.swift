@@ -58,7 +58,7 @@ extension String {
         return regex.stringByReplacingMatches(
             in: self,
             options: [],
-            range: NSRange(location: 0, length: count),
+            range: NSRange(startIndex..., in: self),
             withTemplate: replaceWith
         )
     }

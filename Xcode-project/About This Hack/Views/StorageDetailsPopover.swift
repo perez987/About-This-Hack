@@ -63,12 +63,10 @@ struct StorageDetailsPopover: View {
         .task {
             // Optical drives: details known in advance, no EFI partition
             guard volume.hardwareDetails == nil else { return }
-            let mountPoint = volume.id
-            efiInfo = await Task.detached(priority: .userInitiated) {
-                StorageHardwareInspector.efiPartition(forMountPoint: mountPoint)
-            }.value
+            await reloadEFIInfo()
 
             guard cachedDetails == nil else { return }
+            let mountPoint = volume.id
             let details = await Task.detached(priority: .userInitiated) {
                 StorageHardwareInspector.inspect(mountPoint: mountPoint)
             }.value
@@ -155,7 +153,6 @@ struct StorageDetailsPopover: View {
         guard !isProcessingEFI else { return }
         isProcessingEFI = true
         efiError = nil
-        let mountPoint = volume.id
         Task {
             do {
                 if efi.isMounted {
@@ -168,10 +165,16 @@ struct StorageDetailsPopover: View {
             } catch {
                 efiError = error.localizedDescription
             }
-            efiInfo = await Task.detached(priority: .userInitiated) {
-                StorageHardwareInspector.efiPartition(forMountPoint: mountPoint)
-            }.value
+            await reloadEFIInfo()
             isProcessingEFI = false
         }
+    }
+
+    /// Reads the volume's EFI partition off the main thread.
+    private func reloadEFIInfo() async {
+        let mountPoint = volume.id
+        efiInfo = await Task.detached(priority: .userInitiated) {
+            StorageHardwareInspector.efiPartition(forMountPoint: mountPoint)
+        }.value
     }
 }

@@ -38,7 +38,7 @@ Some will like it, some won't, and many others would have done it differently (p
 - Add network tab showing info of the active connections (one card per connection)
 - Add Bluetooth tab showing device information
 - Add Thunderbolt tab showing the Thunderbolt / USB4 buses and the connected devices
-- Add Temperatures tab showing the temperature sensors (CPU, GPU, SSD, memory...).
+- Add Temperatures tab showing the temperature sensors (CPU, GPU, SSD, memory...), on real Macs only.
 
 You can read about the migration process in [AppKit-XIB to SwiftUI](DOCS/AppKit-XIB-to-SwiftUI.md).
 
@@ -143,12 +143,13 @@ The Thunderbolt tab shows the Thunderbolt / USB4 buses first, with or without de
 
 ## Temperatures tab
 
-The Temperatures tab shows the temperature sensors of the system, one row per sensor with its icon, refreshed every 2 seconds while the tab is open:
+The Temperatures tab shows the temperature sensors of the system, one row per sensor with its icon, refreshed every 2 seconds while the tab is open. It is available on real Macs only (Apple Silicon, Intel, and Macs patched with OpenCore Legacy Patcher); Hackintoshes do not have this tab.
 
 - CPU, GPU, SSD, memory, Wi-Fi, battery and airflow, only those that report a value
 - Values in green (below 55 °C), orange (below 75 °C) or red, with shades readable in both light and dark mode
-- Intel Macs and Hackintoshes: SMC keys (VirtualSMC with SMCProcessor, SMCRadeonSensors, FakeSMC...), with the GPU reading as fallback
+- Intel Macs: SMC keys
 - NVMe and SATA SSDs: one row per drive (model and disk), read from their SMART data; hard disks are left out so they are not woken up
+- CPU and GPU rows show the model, the memory row the memory type
 - Apple Silicon: the system HID temperature sensors
 - Based on the sensors tab of [AboutThisMac](https://github.com/iTGower/AboutThisMac) by iTGower, temperatures only
 - Co-Authored-By: Claude Opus 5.5.

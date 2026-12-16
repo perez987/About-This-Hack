@@ -7,7 +7,6 @@ import AppKit
 import Foundation
 
 class InitGlobVar {
-    /// Computed property for thisApplicationName
     static var thisApplicationName: String {
         (Bundle.main.applicationName ?? "").replacingOccurrences(
             of: ".app",
@@ -15,8 +14,8 @@ class InitGlobVar {
         )
     }
 
-    /// Sandbox-safe temporary directory: returns the app container's tmp folder
-    /// when sandboxed, or the system /private/tmp directory otherwise.
+    /// Sandbox-safe temporary directory: `.ath` inside the app container's tmp
+    /// folder when sandboxed, or inside the per-user temporary directory otherwise.
     static var athDirectory: String {
         FileManager.default.temporaryDirectory
             .appendingPathComponent(".ath", isDirectory: true).path
@@ -31,7 +30,7 @@ class InitGlobVar {
         "/System/Library/CoreServices/OpenCore-Legacy-Patcher.plist"
     static let bdmesgExecID = "/usr/local/bin/bdmesg"
 
-    // ioreg Dir perl script and pci ids and names files
+    // Tool locations
     static let whichLocation = "/usr/bin/which"
     static let curlLocation: String = run(
         whichLocation + " curl  | /usr/bin/tr -d '\n'"

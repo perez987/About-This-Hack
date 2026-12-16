@@ -91,16 +91,17 @@ private struct ThunderboltIcon: View {
 
     var body: some View {
         Group {
-            if case let .device(device, _) = card, device.isStorage {
+            switch card {
+            case let .device(device, _) where device.isStorage:
                 // Thunderbolt disk enclosure: the Storage tab icon.
                 Image("externalThunderbolt")
                     .resizable()
-            } else if case let .device(device, _) = card {
+            case let .device(device, _):
                 Image(systemName: device.guessedSymbol ?? "bolt.horizontal.circle")
                     .resizable()
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(Color.accentColor)
-            } else {
+            case .bus, nil:
                 Image("logoThunderbolt")
                     .resizable()
             }

@@ -324,10 +324,11 @@ enum ThunderboltBusInspector {
 
         let buses = busEntries.enumerated().map { index, bus in
             let raw = (bus["_name"] as? String) ?? ""
-            let version = (bus["switch_uid_key"] as? String).flatMap(parseUID).flatMap { versions[$0] }
+            let uid = (bus["switch_uid_key"] as? String).flatMap(parseUID)
+            let version = uid.flatMap { versions[$0] }
             let number = raw.split(separator: "_").last.flatMap { Int($0) } ?? index
             let ports = receptacles(of: bus, thunderboltVersion: version)
-            let hostSockets = (bus["switch_uid_key"] as? String).flatMap(parseUID).flatMap { sockets[$0] } ?? [:]
+            let hostSockets = uid.flatMap { sockets[$0] } ?? [:]
             var devices: [ThunderboltDeviceItem] = []
             collectDevices(
                 bus["_items"] as? [[String: Any]], busNumber: number, upstream: nil, port: nil,
@@ -429,8 +430,11 @@ enum ThunderboltBusInspector {
                 parts += ["Vendor Name", "Product Name"].compactMap { characteristics[$0] as? String }
             }
             for key in ["Model", "Vendor Name", "Product Name", "USB Product Name", "USB Vendor Name"] {
-                if let text = property(key) as? String { parts.append(text) }
-                if let data = property(key) as? Data { parts.append(String(decoding: data.prefix { $0 != 0 }, as: UTF8.self)) }
+                switch property(key) {
+                case let text as String: parts.append(text)
+                case let data as Data: parts.append(String(decoding: data.prefix { $0 != 0 }, as: UTF8.self))
+                default: break
+                }
             }
             var parent: io_registry_entry_t = 0
             let status = IORegistryEntryGetParentEntry(entry, kIOServicePlane, &parent)
@@ -508,10 +512,10 @@ enum ThunderboltBusInspector {
                     IORegistryEntryCreateCFProperty(child, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
                 }
                 guard let number = property("Port Number") as? NSNumber else { continue }
-                if let socket = property("Socket ID") as? String {
-                    sockets[number.intValue] = socket
-                } else if let socket = property("Socket ID") as? NSNumber {
-                    sockets[number.intValue] = socket.stringValue
+                switch property("Socket ID") {
+                case let socket as String: sockets[number.intValue] = socket
+                case let socket as NSNumber: sockets[number.intValue] = socket.stringValue
+                default: break
                 }
             }
             if !sockets.isEmpty { result[uid.uint64Value] = sockets }

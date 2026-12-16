@@ -1,8 +1,11 @@
 # Releases Changelog
 
-## 5.5.6 - Dec 15, 2026
+## 5.5.7 - Dec 16, 2026
 
 - Add Temperatures tab: CPU, GPU, SSD, memory and other sensors, colors readable in light and dark mode
+- Temperatures tab on real Macs only, hidden on Hackintoshes
+- CPU and GPU model and memory type under their temperatures
+- Real Macs with USB, HDMI or DisplayPort audio no longer show the Audio tab
 
 ## 5.5.5 - Dec 14, 2026
 

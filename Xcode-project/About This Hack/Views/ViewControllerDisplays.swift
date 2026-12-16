@@ -308,10 +308,7 @@ enum DisplaysViewModel {
         // AirPlay or Sidecar display that was connected AFTER app launch but
         // BEFORE the async refresh completes is still reflected in the initial
         // synchronous render, because NSScreen.screens already includes it.
-        let count = max(
-            collector.displayNames.isEmpty ? 0 : collector.displayNames.count,
-            screens.count
-        )
+        let count = max(collector.displayNames.count, screens.count)
         guard count > 0 else { return [] }
         var result: [DisplayInfo] = []
 
@@ -321,65 +318,55 @@ enum DisplaysViewModel {
             // the AirPlay/Sidecar section uses shallower indentation than expected and
             // the parser couldn't pick it up, or on future macOS versions that change
             // the output format).
-            let rawName: String =
-                if collector.displayNames.indices.contains(i) {
-                    collector.displayNames[i]
-                } else if screens.indices.contains(i) {
-                    screens[i].localizedName
-                } else {
-                    "Display \(i + 1)"
-                }
+            let screen = element(screens, at: i)
+
+            let rawName =
+                element(collector.displayNames, at: i)
+                ?? screen?.localizedName
+                ?? "Display \(i + 1)"
 
             let rawRes: String
-            if collector.displayRes.indices.contains(i) {
-                rawRes = collector.displayRes[i]
-            } else if screens.indices.contains(i) {
-                let f = screens[i].frame
-                rawRes = "\(Int(f.width)) x \(Int(f.height))"
+            if let res = element(collector.displayRes, at: i) {
+                rawRes = res
+            } else if let frame = screen?.frame {
+                rawRes = "\(Int(frame.width)) x \(Int(frame.height))"
             } else {
                 rawRes = ""
             }
 
             let rawRefreshRate: String
-            if collector.displayRefreshRates.indices.contains(i) {
-                rawRefreshRate = collector.displayRefreshRates[i]
-            } else if screens.indices.contains(i) {
-                let hz = Int(screens[i].maximumFramesPerSecond)
+            if let rate = element(collector.displayRefreshRates, at: i) {
+                rawRefreshRate = rate
+            } else if let screen {
+                let hz = Int(screen.maximumFramesPerSecond)
                 rawRefreshRate = hz > 0 ? "\(hz) Hz" : ""
             } else {
                 rawRefreshRate = ""
             }
 
-            let connectionToken =
-                collector.displayConnections.indices.contains(i)
-                ? collector.displayConnections[i]
-                : ""
-
             let trimName = trimDisplayName(rawName)
-            let trimRes = removeParentheses(rawRes)
-            let image = displayImage(
-                for: trimName,
-                rawName: rawName,
-                index: i,
-                hasBuiltIn: collector.hasBuiltInDisplay
-            )
-
-            let display = DisplayInfo(
-                name: trimName,
-                resolution: trimRes,
-                refreshRate: rawRefreshRate,
-                connection: localizedConnection(connectionToken),
-                image: image,
-                details: detailItems(
-                    collector.displayDetails.indices.contains(i)
-                        ? collector.displayDetails[i] : []
-                ),
-                gpuDetails: detailItems(
-                    collector.displayGPUDetails.indices.contains(i)
-                        ? collector.displayGPUDetails[i] : []
+            result.append(
+                DisplayInfo(
+                    name: trimName,
+                    resolution: removeParentheses(rawRes),
+                    refreshRate: rawRefreshRate,
+                    connection: localizedConnection(
+                        element(collector.displayConnections, at: i) ?? ""
+                    ),
+                    image: displayImage(
+                        for: trimName,
+                        rawName: rawName,
+                        index: i,
+                        hasBuiltIn: collector.hasBuiltInDisplay
+                    ),
+                    details: detailItems(
+                        element(collector.displayDetails, at: i) ?? []
+                    ),
+                    gpuDetails: detailItems(
+                        element(collector.displayGPUDetails, at: i) ?? []
+                    )
                 )
             )
-            result.append(display)
         }
         return result
     }
@@ -388,8 +375,7 @@ enum DisplaysViewModel {
         await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 HardwareCollector.shared.refreshDisplayData()
-                let displays = buildDisplayList()
-                continuation.resume(returning: displays)
+                continuation.resume(returning: buildDisplayList())
             }
         }
     }
@@ -398,21 +384,19 @@ enum DisplaysViewModel {
 // MARK: - Helpers
 
 extension DisplaysViewModel {
+    private static func element<T>(_ array: [T], at index: Int) -> T? {
+        array.indices.contains(index) ? array[index] : nil
+    }
+
+    /// Name without parentheses, cut after the first "display" found
+    /// anywhere in it ("LG HDR 4K Display Something" -> "LG HDR 4K Display").
     private static func trimDisplayName(_ name: String) -> String {
         let cleanName = removeParentheses(name)
-
-        // Removed .anchored to search for a word in any part of the string
-        if let range = cleanName.range(
-            of: "display",
-            options: [.caseInsensitive]
-        ) {
-            // A substring from the beginning to the end of the word "display" inclusive
-            let substring = cleanName[..<range.upperBound]
-            return String(substring).trimmingCharacters(
-                in: .whitespacesAndNewlines
-            )
-        }
-        return cleanName
+        guard
+            let range = cleanName.range(of: "display", options: .caseInsensitive)
+        else { return cleanName }
+        return String(cleanName[..<range.upperBound])
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// Turns a connection token from HardwareCollector into a localized label.
@@ -549,9 +533,8 @@ extension DisplaysViewModel {
         return NSLocalizedString(key, value: rawValue, comment: "")
     }
 
+    /// Removes every "(...)" group and the whitespace left at the ends.
     private static func removeParentheses(_ text: String) -> String {
-        // Regular expressions in ReplacingOccurrences are recompiled for each call.
-        // For a couple of screens this is not critical, but for optimization it is better to clear the spaces at the end.
         text.replacingOccurrences(
             of: "\\([^)]+\\)",
             with: "",
@@ -587,11 +570,10 @@ extension DisplaysViewModel {
         // External displays or Sidecar/AirPlay (iPad) — check both trimmed and raw name
         // because "AirPlay" / "Sidecar" may appear only inside parentheses in the raw name
         // and removeParentheses() strips them before displayImage receives the trimmed name.
-        if lowerName.contains("sidecar") || lowerRawName.contains("sidecar") {
-            return NSImage(named: "iPad") ?? fallbackImage
+        let isIPad = ["sidecar", "airplay"].contains { keyword in
+            lowerName.contains(keyword) || lowerRawName.contains(keyword)
         }
-
-        if lowerName.contains("airplay") || lowerRawName.contains("airplay") {
+        if isIPad {
             return NSImage(named: "iPad") ?? fallbackImage
         }
 

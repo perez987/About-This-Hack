@@ -5,9 +5,9 @@
 //  Temperature sensors for the Temperatures tab, adapted from the thermal
 //  reader of the upstream AboutThisMac project (iTGower), temperatures only.
 //
-//  - Intel Macs and Hackintoshes: AppleSMC keys (VirtualSMC + SMCProcessor,
-//    SMCRadeonSensors… or FakeSMC on Hackintoshes), then the HID sensors and
-//    the GPU's PerformanceStatistics as fallbacks.
+//  Real Macs only: the tab is hidden on Hackintoshes (AppState.isRealMac).
+//
+//  - Intel Macs: AppleSMC keys, with the HID sensors as fallback.
 //  - Apple Silicon: the HID temperature sensors (IOHIDEventSystemClient).
 //  - Both: one row per NVMe or SATA SSD, read from its SMART data with the
 //    IOKit SMART plug-ins (no administrator rights needed). Hard disks are
@@ -82,7 +82,7 @@ enum HCTemperatures {
         }
     }
 
-    // MARK: Intel / Hackintosh (SMC)
+    // MARK: Intel Macs (SMC)
 
     #if !arch(arm64)
         private static func readIntel() -> [TemperatureSensorKind: Double] {
@@ -93,9 +93,7 @@ enum HCTemperatures {
                 result[.cpu] = smc.firstValid(
                     ["TC0P", "TC0D", "TC0E", "TC0F", "TC0C", "TCXC", "TC1C"], 10...130
                 )
-                result[.gpu] = smc.firstValid(
-                    ["TG0D", "TG0P", "TGDD", "TCGC", "IG0R", "TG1D"], 10...130
-                )
+                result[.gpu] = smc.firstValid(["TG0D", "TG0P", "TCGC", "TG1D"], 10...130)
                 result[.ssd] = smc.firstValid(["TH0P", "TH0A", "TH0B", "TH0C", "TH1P"], 10...110)
                 result[.ram] = smc.firstValid(["TM0P", "TM0S", "TM1P", "TM1S", "Tm0P"], 10...110)
                 result[.wifi] = smc.firstValid(["TW0P", "TW0S"], 10...110)
@@ -106,31 +104,8 @@ enum HCTemperatures {
             for kind in TemperatureSensorKind.allCases where (result[kind] ?? 0) <= 0 {
                 result[kind] = hid[kind]
             }
-            if (result[.gpu] ?? 0) <= 0 {
-                result[.gpu] = acceleratorTemperature()
-            }
             return result
         }
-
-        /// Highest temperature reported in the PerformanceStatistics of an
-        /// IOAccelerator (AMD GPUs, with or without WhateverGreen).
-        private static func acceleratorTemperature() -> Double? {
-            var maxTemp = 0.0
-            forEachIOService("IOAccelerator") { entry in
-                guard
-                    let stats = IORegistryEntryCreateCFProperty(
-                        entry, "PerformanceStatistics" as CFString, kCFAllocatorDefault, 0
-                    )?.takeRetainedValue() as? [String: Any]
-                else { return }
-                for key in ["Temperature(C)", "GPU Core Temperature", "Die Temperature"] {
-                    if let value = (stats[key] as? NSNumber)?.doubleValue, value > 10, value < 130 {
-                        maxTemp = max(maxTemp, value)
-                    }
-                }
-            }
-            return maxTemp > 0 ? maxTemp : nil
-        }
-
     #endif
 
     // MARK: HID sensors (Apple Silicon, fallback on Intel)
@@ -474,9 +449,9 @@ private enum DriveTemperatures {
     }
 
     private static func productName(_ entry: io_registry_entry_t) -> String? {
-        let name = (characteristics(entry, "Device Characteristics")?["Product Name"] as? String)?
+        (characteristics(entry, "Device Characteristics")?["Product Name"] as? String)?
             .trimmingCharacters(in: .whitespaces)
-        return name?.isEmpty == false ? name : nil
+            .nilIfEmpty
     }
 
     /// BSD name of the whole disk (IOMedia below the device), e.g. "disk2".

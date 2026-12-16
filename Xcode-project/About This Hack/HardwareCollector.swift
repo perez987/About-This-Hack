@@ -152,24 +152,7 @@ class HardwareCollector {
         _ = HCDisplay.shared.getDisp()
         _ = HCGPU.shared.getGPU()
 
-        // Initialize display and storage info
-        hasBuiltInDisplay = checkForBuiltInDisplay()
-        displayRes = getDisplayRes()
-        displayRefreshRates = getDisplayRefreshRates()
-        displayNames = getDisplayNames()
-        displayConnections = getDisplayConnections()
-        let snapshots = getDisplaySnapshots()
-        displayDetails = snapshots.map(\.details)
-        displayGPUDetails = snapshots.map(\.gpuDetails)
-        // Use whichever source reports more displays.  system_profiler is preferred
-        // because it includes AirPlay / Sidecar displays that were not always present
-        // in NSScreen.screens on older macOS releases, but on macOS 15+ NSScreen also
-        // lists them.  Taking the max ensures neither source causes a display to be
-        // silently dropped.
-        numberOfDisplays = max(
-            displayNames.isEmpty ? 0 : displayNames.count,
-            NSScreen.screens.count
-        )
+        updateDisplayData()
         (storageType, storageData, storagePercent) = getStorageInfo()
 
         // Pre-warm HCSerialNumber on the background thread.  Its lazy var reads
@@ -182,9 +165,9 @@ class HardwareCollector {
         // their internal run() calls never execute on the main thread.  Without
         // this pre-warming, the lazy vars are initialized on first access inside
         // OverviewViewModel.init(), which is invoked during a SwiftUI body-
-        // evaluation pass on the main thread.  run() calls task.waitUntilExit(),
-        // which pumps the run loop, allowing a pending task(id:) continuation to
-        // write @State while SwiftUI is still in its render pass, triggering
+        // evaluation pass on the main thread.  run() blocks on the subprocess
+        // there, which can let a pending task(id:) continuation write @State
+        // while SwiftUI is still in its render pass, triggering
         // "precondition failure: setting value during update: 536" → SIGABRT.
         _ = HCBootloader.shared.getBootloader()
         _ = HCBootloader.shared.getBootargs()
@@ -206,18 +189,25 @@ class HardwareCollector {
         HCDisplay.shared.reset()
         HCGPU.shared.reset()
 
+        updateDisplayData()
+    }
+
+    /// Parses the cached SPDisplaysDataType output into the display properties.
+    private func updateDisplayData() {
         hasBuiltInDisplay = checkForBuiltInDisplay()
-        displayNames = getDisplayNames()
-        displayRes = getDisplayRes()
-        displayRefreshRates = getDisplayRefreshRates()
-        displayConnections = getDisplayConnections()
         let snapshots = getDisplaySnapshots()
+        displayRes = snapshots.map(\.resolution)
+        displayRefreshRates = snapshots.map(\.refreshRate)
+        displayNames = snapshots.map(\.name)
+        displayConnections = getDisplayConnections(for: snapshots)
         displayDetails = snapshots.map(\.details)
         displayGPUDetails = snapshots.map(\.gpuDetails)
-        numberOfDisplays = max(
-            displayNames.isEmpty ? 0 : displayNames.count,
-            NSScreen.screens.count
-        )
+        // Use whichever source reports more displays.  system_profiler is preferred
+        // because it includes AirPlay / Sidecar displays that were not always present
+        // in NSScreen.screens on older macOS releases, but on macOS 15+ NSScreen also
+        // lists them.  Taking the max ensures neither source causes a display to be
+        // silently dropped.
+        numberOfDisplays = max(displayNames.count, NSScreen.screens.count)
     }
 
     /// Extracts the pixel-dimensions portion from a resolution field value string,
@@ -238,18 +228,6 @@ class HardwareCollector {
         return value
     }
 
-    private func getDisplayRes() -> [String] {
-        getDisplaySnapshots().map(\.resolution)
-    }
-
-    private func getDisplayRefreshRates() -> [String] {
-        getDisplaySnapshots().map(\.refreshRate)
-    }
-
-    private func getDisplayNames() -> [String] {
-        getDisplaySnapshots().map(\.name)
-    }
-
     // MARK: - Display connection type
 
     /// Resolves the connection type of every display reported by system_profiler,
@@ -260,8 +238,9 @@ class HardwareCollector {
     /// 2. The `connector-type` of the IOFramebuffer the display hangs from,
     ///    matched by EDID product name or serial number.
     /// 3. The EDID itself (analog input → VGA; EDID 1.4 interface field).
-    private func getDisplayConnections() -> [String] {
-        let snapshots = getDisplaySnapshots()
+    private func getDisplayConnections(for snapshots: [DisplaySnapshot])
+        -> [String]
+    {
         guard !snapshots.isEmpty else { return [] }
 
         var connections = snapshots.map(\.connectionHint)
@@ -616,8 +595,7 @@ class HardwareCollector {
                 continue
             }
 
-            let displaysIndent = line.prefix(while: { $0 == " " || $0 == "\t" })
-                .count
+            let displaysIndent = indentation(of: line)
             i += 1
 
             while i < lines.count {
@@ -631,9 +609,7 @@ class HardwareCollector {
                     continue
                 }
 
-                let displayIndent = displayLine.prefix(while: {
-                    $0 == " " || $0 == "\t"
-                }).count
+                let displayIndent = indentation(of: displayLine)
                 if displayIndent <= displaysIndent {
                     break
                 }
@@ -656,10 +632,7 @@ class HardwareCollector {
                             continue
                         }
 
-                        let indent = blockLine.prefix(while: {
-                            $0 == " " || $0 == "\t"
-                        }).count
-                        if indent <= blockIndent {
+                        if indentation(of: blockLine) <= blockIndent {
                             break
                         }
 
@@ -694,6 +667,10 @@ class HardwareCollector {
         }
 
         return snapshots
+    }
+
+    private func indentation(of line: String) -> Int {
+        line.prefix(while: { $0 == " " || $0 == "\t" }).count
     }
 
     private func displayResolution(from lines: [String]) -> String {
@@ -849,9 +826,7 @@ class HardwareCollector {
             return (0, 0)
         }
         let availableBytes = values.volumeAvailableCapacity ?? 0
-        let sizeGB = Double(totalBytes) / bytesPerGB
-        let availableGB = Double(availableBytes) / bytesPerGB
-        return (sizeGB, availableGB)
+        return (Double(totalBytes) / bytesPerGB, Double(availableBytes) / bytesPerGB)
     }
 
     private func parseSize(_ sizeString: String) -> (Double, String) {

@@ -14,6 +14,18 @@ class LanguageSelectorWindowController: NSWindowController, NSWindowDelegate {
     private static let windowWidth: CGFloat = 280
     private static let windowHeight: CGFloat = 280
 
+    /// The real frame size (content + title bar), computed from the constants so
+    /// it is right even before the window has been laid out on screen.
+    private static var frameSize: NSSize {
+        NSWindow.frameRect(
+            forContentRect: NSRect(
+                origin: .zero,
+                size: NSSize(width: windowWidth, height: windowHeight)
+            ),
+            styleMask: [.titled, .closable]
+        ).size
+    }
+
     // MARK: - State
 
     private var isSetupComplete = false
@@ -82,12 +94,8 @@ class LanguageSelectorWindowController: NSWindowController, NSWindowDelegate {
         window?.delegate = self
         // Use the actual frame size (content area + title bar) for min/max constraints
         // so the window cannot be resized and the constraints match the real frame.
-        let frameSize = NSWindow.frameRect(
-            forContentRect: NSRect(origin: .zero, size: contentSize),
-            styleMask: [.titled, .closable]
-        ).size
-        window?.minSize = frameSize
-        window?.maxSize = frameSize
+        window?.minSize = Self.frameSize
+        window?.maxSize = Self.frameSize
     }
 
     override func showWindow(_ sender: Any?) {
@@ -111,16 +119,7 @@ class LanguageSelectorWindowController: NSWindowController, NSWindowDelegate {
                 w != win && w.isVisible && w.title == "About This Hack"
             }
 
-        // Compute the real frame size (content + title bar) from known constants so
-        // centering is correct even before the window has been laid out on-screen.
-        let frameSize = NSWindow.frameRect(
-            forContentRect: NSRect(
-                origin: .zero,
-                size: NSSize(width: Self.windowWidth, height: Self.windowHeight)
-            ),
-            styleMask: [.titled, .closable]
-        ).size
-
+        let frameSize = Self.frameSize
         if let target {
             let mainFrame = target.frame
             let origin = NSPoint(

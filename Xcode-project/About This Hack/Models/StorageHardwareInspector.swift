@@ -15,15 +15,7 @@ enum StorageHardwareInspector {
     /// Blocking: it runs `diskutil` (and `system_profiler` for NVMe drives)
     /// through `run()`. Call it off the main thread.
     nonisolated static func inspect(mountPoint: String) -> [DetailItem] {
-        guard let session = DASessionCreate(kCFAllocatorDefault),
-            let disk = DADiskCreateFromVolumePath(
-                kCFAllocatorDefault,
-                session,
-                URL(fileURLWithPath: mountPoint) as CFURL
-            )
-        else {
-            return []
-        }
+        guard let disk = volumeDisk(mountedAt: mountPoint) else { return [] }
 
         let volumeBSD = DADiskGetBSDName(disk).map { String(cString: $0) }
         let tree = readIOKitTree(of: disk)
@@ -273,6 +265,15 @@ enum StorageHardwareInspector {
 
     // MARK: - Helpers
 
+    nonisolated private static func volumeDisk(mountedAt mountPoint: String) -> DADisk? {
+        guard let session = DASessionCreate(kCFAllocatorDefault) else { return nil }
+        return DADiskCreateFromVolumePath(
+            kCFAllocatorDefault,
+            session,
+            URL(fileURLWithPath: mountPoint) as CFURL
+        )
+    }
+
     nonisolated private static func item(
         _ key: String,
         _ fallback: String,
@@ -316,12 +317,7 @@ extension StorageHardwareInspector {
     nonisolated static func efiPartition(forMountPoint mountPoint: String)
         -> EFIPartitionInfo?
     {
-        guard let session = DASessionCreate(kCFAllocatorDefault),
-            let disk = DADiskCreateFromVolumePath(
-                kCFAllocatorDefault,
-                session,
-                URL(fileURLWithPath: mountPoint) as CFURL
-            ),
+        guard let disk = volumeDisk(mountedAt: mountPoint),
             let bsdPtr = DADiskGetBSDName(disk),
             let physicalDisk = physicalWholeDisk(
                 forVolume: String(cString: bsdPtr)

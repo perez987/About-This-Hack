@@ -425,11 +425,7 @@ final class HCAudio: @unchecked Sendable {
         let output = runCommand("system_profiler SPAudioDataType 2>/dev/null")
         guard !output.isEmpty else { return nil }
 
-        var currentName = ""
-        var props: [String: String] = [:]
-
-        func evaluateDevice() -> AudioInfo? {
-            guard !currentName.isEmpty else { return nil }
+        return firstAudioDevice(in: output) { currentName, props in
             let isDefault =
                 (props["Default Output Device"] ?? "").lowercased() == "yes"
             let transport = (props["Transport"] ?? "").trimmingCharacters(
@@ -464,33 +460,6 @@ final class HCAudio: @unchecked Sendable {
                 deviceHex: ""
             )
         }
-
-        for line in output.components(separatedBy: .newlines) {
-            let leadingSpaces = line.prefix(while: { $0 == " " }).count
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            guard !trimmed.isEmpty else { continue }
-
-            // Device header lines: indented at the device level (>= 6 spaces), end with
-            // ":", and do not contain ": " (which would mark them as property lines).
-            if leadingSpaces >= 6, trimmed.hasSuffix(":"),
-                !trimmed.contains(": ")
-            {
-                if let result = evaluateDevice() { return result }
-                currentName = String(trimmed.dropLast())  // strip trailing ":"
-                props = [:]
-            } else if !currentName.isEmpty,
-                let colonRange = trimmed.range(of: ": ")
-            {
-                let key = String(
-                    trimmed[trimmed.startIndex..<colonRange.lowerBound]
-                )
-                let value = String(trimmed[colonRange.upperBound...])
-                props[key] = value
-            }
-        }
-
-        // Evaluate the last device block.
-        return evaluateDevice()
     }
 
     private func computeEqMacAudioInfo(deviceName: String, manufacturer: String)
@@ -541,11 +510,7 @@ final class HCAudio: @unchecked Sendable {
         let output = runCommand("system_profiler SPAudioDataType 2>/dev/null")
         guard !output.isEmpty else { return nil }
 
-        var currentName = ""
-        var props: [String: String] = [:]
-
-        func evaluateDevice() -> AudioInfo? {
-            guard !currentName.isEmpty else { return nil }
+        return firstAudioDevice(in: output) { currentName, props in
             let isDefault =
                 (props["Default Output Device"] ?? "").lowercased() == "yes"
             let transport = (props["Transport"] ?? "").trimmingCharacters(
@@ -572,6 +537,17 @@ final class HCAudio: @unchecked Sendable {
                 deviceHex: ""
             )
         }
+    }
+
+    /// Splits the plain-text output of `system_profiler SPAudioDataType` into
+    /// per-device blocks (device name and its "Key: Value" properties) and returns
+    /// the first non-nil result of `evaluate`, in device order.
+    private func firstAudioDevice(
+        in output: String,
+        _ evaluate: (_ name: String, _ props: [String: String]) -> AudioInfo?
+    ) -> AudioInfo? {
+        var currentName = ""
+        var props: [String: String] = [:]
 
         for line in output.components(separatedBy: .newlines) {
             let leadingSpaces = line.prefix(while: { $0 == " " }).count
@@ -583,7 +559,9 @@ final class HCAudio: @unchecked Sendable {
             if leadingSpaces >= 6, trimmed.hasSuffix(":"),
                 !trimmed.contains(": ")
             {
-                if let result = evaluateDevice() { return result }
+                if !currentName.isEmpty, let result = evaluate(currentName, props) {
+                    return result
+                }
                 currentName = String(trimmed.dropLast())  // strip trailing ":"
                 props = [:]
             } else if !currentName.isEmpty,
@@ -598,7 +576,8 @@ final class HCAudio: @unchecked Sendable {
         }
 
         // Evaluate the last device block.
-        return evaluateDevice()
+        guard !currentName.isEmpty else { return nil }
+        return evaluate(currentName, props)
     }
 
     // MARK: - system_profiler Fallback

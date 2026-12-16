@@ -18,8 +18,8 @@ class CreateDataFiles {
 
         func set(_ newValue: Bool) {
             lock.lock()
+            defer { lock.unlock() }
             value = newValue
-            lock.unlock()
         }
     }
 
@@ -39,10 +39,8 @@ class CreateDataFiles {
     static func getInitDataFilesAsync(
         completion: @Sendable @escaping () -> Void
     ) {
-        if dataFilesState.get() {
-            DispatchQueue.main.async {
-                completion()
-            }
+        if dataFilesCreated {
+            DispatchQueue.main.async { completion() }
             return
         }
 
@@ -146,9 +144,7 @@ class CreateDataFiles {
     }
 
     static func getInitDataFiles() {
-        if dataFilesState.get() {
-            return
-        }
+        if dataFilesCreated { return }
 
         // /* Product phase  - Uncomment for product phase
         // Run all commands in parallel; reports already created for the Overview are reused.

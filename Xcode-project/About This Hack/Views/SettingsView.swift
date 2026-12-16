@@ -58,7 +58,6 @@ struct SettingsView: View {
                         return true
                     }
             }
-            .padding(.top, 0)
 
             // Status label
             Text(viewModel.statusMessage)
@@ -121,7 +120,6 @@ class SettingsViewModel: ObservableObject {
                 "settings.logo.custom_active",
                 comment: "Custom logo active"
             )
-            statusColor = .secondary
         } else {
             // Show default OS logo
             logoImage =
@@ -130,8 +128,8 @@ class SettingsViewModel: ObservableObject {
                 "settings.logo.default_active",
                 comment: "Default logo active"
             )
-            statusColor = .secondary
         }
+        statusColor = .secondary
     }
 
     func handleDrop(providers: [NSItemProvider]) {

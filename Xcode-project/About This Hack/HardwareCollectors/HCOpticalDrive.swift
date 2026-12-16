@@ -211,17 +211,15 @@ enum OpticalDriveInspector {
         IORegistryEntryGetRegistryEntryID(service, &registryID)
         let media = insertedMedia(below: service)
         let location = proto["Physical Interconnect Location"] as? String ?? ""
+        let interconnect = proto["Physical Interconnect"] as? String ?? ""
 
         return OpticalDrive(
             registryID: registryID,
             vendor: text("Vendor Name"),
             product: text("Product Name"),
             firmware: text("Product Revision Level"),
-            interconnect: proto["Physical Interconnect"] as? String ?? "",
-            isInternal: isInternal(
-                location: location,
-                interconnect: proto["Physical Interconnect"] as? String ?? ""
-            ),
+            interconnect: interconnect,
+            isInternal: isInternal(location: location, interconnect: interconnect),
             loadingMechanism: text("Loading Mechanism"),
             cdFeatures: features("CD Features"),
             dvdFeatures: features("DVD Features"),

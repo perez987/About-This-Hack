@@ -22,23 +22,18 @@ final class HCCPU: @unchecked Sendable {
         }()
 
     func getCPU() -> String {
-        // Use cached core count from cpuInfo instead of calling getCPUCoreCount() again
-        let cpuCoreCount = cpuInfo.coreCount
-        let modifiedBrand = cpuInfo.brand.replacingOccurrences(
-            of: "(R)",
-            with: ""
-        ).replacingOccurrences(of: "(TM)", with: "")
-        let hasValidCoreCount = cpuCoreCount > 0
+        let coreCount = cpuInfo.coreCount
+        let brand = cpuInfo.brand
+            .replacingOccurrences(of: "(R)", with: "")
+            .replacingOccurrences(of: "(TM)", with: "")
 
-        if cpuInfo.isAppleSilicon, hasValidCoreCount {
-            return "\(modifiedBrand) (\(cpuCoreCount) cores)"
+        if cpuInfo.isAppleSilicon, coreCount > 0 {
+            return "\(brand) (\(coreCount) cores)"
         }
-
-        if cpuCoreCount >= 2 {
-            return "\(cpuCoreCount)x \(modifiedBrand)"
-        } else {
-            return modifiedBrand
+        if coreCount >= 2 {
+            return "\(coreCount)x \(brand)"
         }
+        return brand
     }
 
     func getCPUInfo() -> String {
@@ -75,11 +70,13 @@ final class HCCPU: @unchecked Sendable {
 
     private func getCPUDetails(isAppleSilicon: Bool, coreCount: Int) -> String {
         if isAppleSilicon {
-            return coreCount > 0
-                ? String(
-                    format: NSLocalizedString("cpu.total_cores", comment: ""),
-                    coreCount
-                ) : NSLocalizedString("cpu.total_cores_unknown", comment: "")
+            guard coreCount > 0 else {
+                return NSLocalizedString("cpu.total_cores_unknown", comment: "")
+            }
+            return String(
+                format: NSLocalizedString("cpu.total_cores", comment: ""),
+                coreCount
+            )
         }
 
         guard
@@ -92,7 +89,6 @@ final class HCCPU: @unchecked Sendable {
         }
 
         // Intel reports "Processor Name:"; Apple Silicon reports "Chip:".
-
         return content.components(separatedBy: .newlines)
             .drop { line in
                 !line.contains("Processor Name:") && !line.contains("Chip:")

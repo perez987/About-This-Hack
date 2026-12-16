@@ -111,22 +111,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         window.contentViewController = hosting
 
         // Save frame on move / resize.
-        NotificationCenter.default.addObserver(
-            forName: NSWindow.didMoveNotification,
-            object: window,
-            queue: .main
-        ) { [weak window] _ in
-            MainActor.assumeIsolated {
-                if let f = window?.frame { AppState.shared.saveWindowFrame(f) }
-            }
-        }
-        NotificationCenter.default.addObserver(
-            forName: NSWindow.didResizeNotification,
-            object: window,
-            queue: .main
-        ) { [weak window] _ in
-            MainActor.assumeIsolated {
-                if let f = window?.frame { AppState.shared.saveWindowFrame(f) }
+        for name in [NSWindow.didMoveNotification, NSWindow.didResizeNotification] {
+            NotificationCenter.default.addObserver(
+                forName: name,
+                object: window,
+                queue: .main
+            ) { [weak window] _ in
+                MainActor.assumeIsolated {
+                    if let f = window?.frame { AppState.shared.saveWindowFrame(f) }
+                }
             }
         }
 
@@ -139,48 +132,18 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     // MARK: - Menu Actions (tab navigation) -----------------------------------------
 
-    @IBAction func showOverview(_: Any) {
-        AppState.shared.selectedSection = .overview
-        bringMainWindowToFront()
-    }
+    @IBAction func showOverview(_: Any) { show(.overview) }
+    @IBAction func showDisplays(_: Any) { show(.displays) }
+    @IBAction func showStorage(_: Any) { show(.storage) }
+    @IBAction func showAudio(_: Any) { show(.audio) }
+    @IBAction func showNetwork(_: Any) { show(.network) }
+    @IBAction func showBluetooth(_: Any) { show(.bluetooth) }
+    @IBAction func showThunderbolt(_: Any) { show(.thunderbolt) }
+    @IBAction func showTemperatures(_: Any) { show(.temperatures) }
+    @IBAction func showHelp(_: Any) { show(.support) }
 
-    @IBAction func showDisplays(_: Any) {
-        AppState.shared.selectedSection = .displays
-        bringMainWindowToFront()
-    }
-
-    @IBAction func showStorage(_: Any) {
-        AppState.shared.selectedSection = .storage
-        bringMainWindowToFront()
-    }
-
-    @IBAction func showAudio(_: Any) {
-        AppState.shared.selectedSection = .audio
-        bringMainWindowToFront()
-    }
-
-    @IBAction func showNetwork(_: Any) {
-        AppState.shared.selectedSection = .network
-        bringMainWindowToFront()
-    }
-
-    @IBAction func showBluetooth(_: Any) {
-        AppState.shared.selectedSection = .bluetooth
-        bringMainWindowToFront()
-    }
-
-    @IBAction func showThunderbolt(_: Any) {
-        AppState.shared.selectedSection = .thunderbolt
-        bringMainWindowToFront()
-    }
-
-    @IBAction func showTemperatures(_: Any) {
-        AppState.shared.selectedSection = .temperatures
-        bringMainWindowToFront()
-    }
-
-    @IBAction func showHelp(_: Any) {
-        AppState.shared.selectedSection = .support
+    private func show(_ section: AppSection) {
+        AppState.shared.selectedSection = section
         bringMainWindowToFront()
     }
 
@@ -232,13 +195,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        if menuItem.action == #selector(checkForUpdates(_:)) {
+        switch menuItem.action {
+        case #selector(checkForUpdates(_:)):
             return updaterController?.canCheckForUpdates ?? false
-        }
-        if menuItem.action == #selector(showAudio(_:)) {
+        case #selector(showAudio(_:)):
             return AppState.shared.shouldShowAudioTab
+        case #selector(showTemperatures(_:)):
+            return AppState.shared.isRealMac
+        default:
+            return true
         }
-        return true
     }
 
     // END: - Sparkle Updates -----------------------------------------
@@ -309,14 +275,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         appMenu.addItem(prefsItem)
         appMenu.addItem(.separator())
 
+        let servicesTitle = NSLocalizedString("menu.app.services", comment: "Services")
         let servicesItem = NSMenuItem(
-            title: NSLocalizedString("menu.app.services", comment: "Services"),
+            title: servicesTitle,
             action: nil,
             keyEquivalent: ""
         )
-        let servicesMenu = NSMenu(
-            title: NSLocalizedString("menu.app.services", comment: "Services")
-        )
+        let servicesMenu = NSMenu(title: servicesTitle)
         servicesItem.submenu = servicesMenu
         NSApp.servicesMenu = servicesMenu
         appMenu.addItem(servicesItem)
@@ -365,17 +330,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         mainMenu.addItem(appMenuItem)
 
         // Window menu
-        let windowMenuItem = NSMenuItem()
-        windowMenuItem.title = NSLocalizedString(
+        let windowTitle = NSLocalizedString(
             "menu.window.title",
             comment: "Window menu title"
         )
-        let windowMenu = NSMenu(
-            title: NSLocalizedString(
-                "menu.window.title",
-                comment: "Window menu title"
-            )
-        )
+        let windowMenuItem = NSMenuItem()
+        windowMenuItem.title = windowTitle
+        let windowMenu = NSMenu(title: windowTitle)
 
         windowMenu.addItem(
             NSMenuItem(
@@ -402,92 +363,22 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             )
         )
 
-        let overviewItem = NSMenuItem(
-            title: NSLocalizedString(
-                "menu.window.overview",
-                comment: "Overview"
-            ),
-            action: #selector(showOverview(_:)),
-            keyEquivalent: "1"
-        )
-        overviewItem.target = self
-        windowMenu.addItem(overviewItem)
-
-        let displaysItem = NSMenuItem(
-            title: NSLocalizedString(
-                "menu.window.displays",
-                comment: "Displays"
-            ),
-            action: #selector(showDisplays(_:)),
-            keyEquivalent: "2"
-        )
-        displaysItem.target = self
-        windowMenu.addItem(displaysItem)
-
-        let storageItem = NSMenuItem(
-            title: NSLocalizedString("menu.window.storage", comment: "Storage"),
-            action: #selector(showStorage(_:)),
-            keyEquivalent: "3"
-        )
-        storageItem.target = self
-        windowMenu.addItem(storageItem)
-
-        let audioItem = NSMenuItem(
-            title: NSLocalizedString("menu.window.audio", comment: "Audio"),
-            action: #selector(showAudio(_:)),
-            keyEquivalent: "4"
-        )
-        audioItem.target = self
-        windowMenu.addItem(audioItem)
-
-        let networkItem = NSMenuItem(
-            title: NSLocalizedString("menu.window.network", comment: "Network"),
-            action: #selector(showNetwork(_:)),
-            keyEquivalent: "5"
-        )
-        networkItem.target = self
-        windowMenu.addItem(networkItem)
-
-        let bluetoothItem = NSMenuItem(
-            title: NSLocalizedString(
-                "menu.window.bluetooth",
-                comment: "Bluetooth"
-            ),
-            action: #selector(showBluetooth(_:)),
-            keyEquivalent: "6"
-        )
-        bluetoothItem.target = self
-        windowMenu.addItem(bluetoothItem)
-
-        let thunderboltItem = NSMenuItem(
-            title: NSLocalizedString(
-                "menu.window.thunderbolt",
-                comment: "Thunderbolt"
-            ),
-            action: #selector(showThunderbolt(_:)),
-            keyEquivalent: "7"
-        )
-        thunderboltItem.target = self
-        windowMenu.addItem(thunderboltItem)
-
-        let temperaturesItem = NSMenuItem(
-            title: NSLocalizedString(
-                "menu.window.temperatures",
-                comment: "Temperatures"
-            ),
-            action: #selector(showTemperatures(_:)),
-            keyEquivalent: "8"
-        )
-        temperaturesItem.target = self
-        windowMenu.addItem(temperaturesItem)
-
-        let supportItem = NSMenuItem(
-            title: NSLocalizedString("menu.window.support", comment: "Support"),
-            action: #selector(showHelp(_:)),
-            keyEquivalent: "9"
-        )
-        supportItem.target = self
-        windowMenu.addItem(supportItem)
+        let tabItems: [(title: String, action: Selector, key: String)] = [
+            (NSLocalizedString("menu.window.overview", comment: "Overview"), #selector(showOverview(_:)), "1"),
+            (NSLocalizedString("menu.window.displays", comment: "Displays"), #selector(showDisplays(_:)), "2"),
+            (NSLocalizedString("menu.window.storage", comment: "Storage"), #selector(showStorage(_:)), "3"),
+            (NSLocalizedString("menu.window.audio", comment: "Audio"), #selector(showAudio(_:)), "4"),
+            (NSLocalizedString("menu.window.network", comment: "Network"), #selector(showNetwork(_:)), "5"),
+            (NSLocalizedString("menu.window.bluetooth", comment: "Bluetooth"), #selector(showBluetooth(_:)), "6"),
+            (NSLocalizedString("menu.window.thunderbolt", comment: "Thunderbolt"), #selector(showThunderbolt(_:)), "7"),
+            (NSLocalizedString("menu.window.temperatures", comment: "Temperatures"), #selector(showTemperatures(_:)), "8"),
+            (NSLocalizedString("menu.window.support", comment: "Support"), #selector(showHelp(_:)), "9"),
+        ]
+        for tab in tabItems {
+            let item = NSMenuItem(title: tab.title, action: tab.action, keyEquivalent: tab.key)
+            item.target = self
+            windowMenu.addItem(item)
+        }
 
         windowMenu.addItem(.separator())
         windowMenu.addItem(
@@ -506,17 +397,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         NSApp.windowsMenu = windowMenu
 
         // Help menu
-        let helpMenuItem = NSMenuItem()
-        helpMenuItem.title = NSLocalizedString(
+        let helpTitle = NSLocalizedString(
             "menu.help.title",
             comment: "Help menu title"
         )
-        let helpMenu = NSMenu(
-            title: NSLocalizedString(
-                "menu.help.title",
-                comment: "Help menu title"
-            )
-        )
+        let helpMenuItem = NSMenuItem()
+        helpMenuItem.title = helpTitle
+        let helpMenu = NSMenu(title: helpTitle)
 
         helpMenu.addItem(
             NSMenuItem(
@@ -543,6 +430,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private func insertLanguageMenu() {
         guard let mainMenu = NSApp.mainMenu else { return }
 
+        let languageTitle = NSLocalizedString(
+            "Language menu",
+            comment: "Language menu title"
+        )
+
         // Build "Select Language…" submenu item with Cmd+L
         let selectItem = NSMenuItem(
             title: NSLocalizedString(
@@ -556,20 +448,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         selectItem.target = self
 
         // Build the Language submenu
-        let languageSubmenu = NSMenu(
-            title: NSLocalizedString(
-                "Language menu",
-                comment: "Language menu title"
-            )
-        )
+        let languageSubmenu = NSMenu(title: languageTitle)
         languageSubmenu.addItem(selectItem)
 
         // Build the top-level Language menu item
         let languageMenuItem = NSMenuItem()
-        languageMenuItem.title = NSLocalizedString(
-            "Language menu",
-            comment: "Language menu title"
-        )
+        languageMenuItem.title = languageTitle
         languageMenuItem.submenu = languageSubmenu
 
         // Insert between "About This Hack" (index 0) and "Window"

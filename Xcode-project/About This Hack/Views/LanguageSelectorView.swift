@@ -102,12 +102,11 @@ struct LanguageSelectorView: View {
                 Button(LocalizedStringKey("OK")) {
                     if hasLanguageChanged {
                         saveLanguagePreference()
-                        if !AppRelauncher.relaunch() {
-                            onDismiss()
-                        }
-                    } else {
-                        onDismiss()
+                        // On success the app quits; otherwise the new language
+                        // applies on the next launch.
+                        if AppRelauncher.relaunch() { return }
                     }
+                    onDismiss()
                 }
                 .keyboardShortcut(.defaultAction)
             }
@@ -135,7 +134,7 @@ struct LanguageSelectorView: View {
         case "it-IT", "it":
             print("Language changed to Italian (\(selectedLanguage))")
         case "ru-RU", "ru":
-            print("Language changed to Russian(\(selectedLanguage))")
+            print("Language changed to Russian (\(selectedLanguage))")
         default:
             print("Language changed to code \(selectedLanguage)")
         }

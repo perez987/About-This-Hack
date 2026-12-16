@@ -37,30 +37,21 @@ class HCRAM {
         return result
     }
 
+    private static let moduleKeys = [
+        "BANK", "Size:", "Type:", "Speed:", "Manufacturer:", "Part Number:",
+    ]
+
+    private func memoryLines(containingAnyOf keys: [String]) -> [String] {
+        parsedMemoryLines.filter { line in keys.contains { line.contains($0) } }
+    }
+
     func getMemDesc() -> String {
-        // Use shared parsed lines instead of re-parsing
-        parsedMemoryLines
-            .filter { line in
-                [
-                    "ECC:", "BANK", "Size:", "Type:", "Speed:", "Manufacturer:",
-                    "Part Number:",
-                ]
-                .contains { line.contains($0) }
-            }
+        memoryLines(containingAnyOf: ["ECC:"] + Self.moduleKeys)
             .joined(separator: "\n")
     }
 
     func getMemDescArray() -> String {
-        // Use shared parsed lines instead of re-parsing
-        let relevantLines =
-            parsedMemoryLines
-            .filter { line in
-                [
-                    "BANK", "Size:", "Type:", "Speed:", "Manufacturer:",
-                    "Part Number:",
-                ]
-                .contains { line.contains($0) }
-            }
+        let relevantLines = memoryLines(containingAnyOf: Self.moduleKeys)
             .map {
                 $0.trimmingCharacters(in: .whitespaces).replacingOccurrences(
                     of: ":",
@@ -68,15 +59,13 @@ class HCRAM {
                 )
             }
 
-        return
-            relevantLines
+        return relevantLines
             .split(whereSeparator: { $0.starts(with: "BANK") })
             .map { "BANK " + $0.joined(separator: " ") }
             .joined(separator: "\n")
     }
 
     private func parseMemoryDetails() -> (type: String, speed: String) {
-        // Use shared parsed lines instead of re-parsing
         let type =
             parsedMemoryLines.first { $0.contains("Type") }?.components(
                 separatedBy: ": "

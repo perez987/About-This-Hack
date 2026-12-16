@@ -54,9 +54,7 @@ struct AudioView: View {
         VStack(alignment: .leading, spacing: 7) {
             if !viewModel.driver.isEmpty {
                 AudioSpecRow(
-                    label: (viewModel.driver == "USB"
-                        || viewModel.driver == "HDMI"
-                        || viewModel.driver == "DisplayPort")
+                    label: isExternalDevice
                         ? NSLocalizedString(
                             "audio.spec.transport",
                             comment: "Transport label"
@@ -80,9 +78,7 @@ struct AudioView: View {
             }
             if !viewModel.codecName.isEmpty {
                 AudioSpecRow(
-                    label: (viewModel.driver == "USB"
-                        || viewModel.driver == "HDMI"
-                        || viewModel.driver == "DisplayPort")
+                    label: isExternalDevice
                         ? NSLocalizedString(
                             "audio.spec.product",
                             comment: "Product label"
@@ -97,8 +93,7 @@ struct AudioView: View {
             }
             if !viewModel.vendorName.isEmpty {
                 AudioSpecRow(
-                    label: (viewModel.driver == "HDMI"
-                        || viewModel.driver == "DisplayPort")
+                    label: isDisplayAudio
                         ? NSLocalizedString(
                             "audio.spec.graphics_card",
                             comment: "Graphics card label"
@@ -137,6 +132,17 @@ struct AudioView: View {
             }
         }
     }
+
+    /// USB, HDMI and DisplayPort outputs: the driver row names the transport
+    /// and the codec row the product.
+    private var isExternalDevice: Bool {
+        ["USB", "HDMI", "DisplayPort"].contains(viewModel.driver)
+    }
+
+    /// HDMI and DisplayPort audio: the vendor row names the graphics card.
+    private var isDisplayAudio: Bool {
+        ["HDMI", "DisplayPort"].contains(viewModel.driver)
+    }
 }
 
 // MARK: - Audio Spec Row
@@ -161,7 +167,6 @@ private struct AudioSpecRow: View {
                 .help(tooltip)
         }
         .padding(.trailing, 50)
-        //        .border(.mint) // test
     }
 }
 

@@ -33,7 +33,8 @@ enum AppSection: String, CaseIterable, Identifiable {
             NSLocalizedString("segment.title.displays", comment: "Displays")
         case .storage:
             NSLocalizedString("segment.title.storage", comment: "Storage")
-        case .audio: NSLocalizedString("segment.title.audio", comment: "Audio")
+        case .audio:
+            NSLocalizedString("segment.title.audio", comment: "Audio")
         case .network:
             NSLocalizedString("segment.title.network", comment: "Network")
         case .bluetooth:
@@ -64,47 +65,23 @@ enum AppSection: String, CaseIterable, Identifiable {
     var tooltip: String {
         switch self {
         case .overview:
-            NSLocalizedString(
-                "segment.tooltip.overview",
-                comment: "Overview tooltip"
-            )
+            NSLocalizedString("segment.tooltip.overview", comment: "Overview tooltip")
         case .displays:
-            NSLocalizedString(
-                "segment.tooltip.displays",
-                comment: "Displays tooltip"
-            )
+            NSLocalizedString("segment.tooltip.displays", comment: "Displays tooltip")
         case .storage:
-            NSLocalizedString(
-                "segment.tooltip.storage",
-                comment: "Storage tooltip"
-            )
+            NSLocalizedString("segment.tooltip.storage", comment: "Storage tooltip")
         case .audio:
             NSLocalizedString("segment.tooltip.audio", comment: "Audio tooltip")
         case .network:
-            NSLocalizedString(
-                "segment.tooltip.network",
-                comment: "Network tooltip"
-            )
+            NSLocalizedString("segment.tooltip.network", comment: "Network tooltip")
         case .bluetooth:
-            NSLocalizedString(
-                "segment.tooltip.bluetooth",
-                comment: "Bluetooth tooltip"
-            )
+            NSLocalizedString("segment.tooltip.bluetooth", comment: "Bluetooth tooltip")
         case .thunderbolt:
-            NSLocalizedString(
-                "segment.tooltip.thunderbolt",
-                comment: "Thunderbolt tooltip"
-            )
+            NSLocalizedString("segment.tooltip.thunderbolt", comment: "Thunderbolt tooltip")
         case .temperatures:
-            NSLocalizedString(
-                "segment.tooltip.temperatures",
-                comment: "Temperatures tooltip"
-            )
+            NSLocalizedString("segment.tooltip.temperatures", comment: "Temperatures tooltip")
         case .support:
-            NSLocalizedString(
-                "segment.tooltip.support",
-                comment: "Support tooltip"
-            )
+            NSLocalizedString("segment.tooltip.support", comment: "Support tooltip")
         }
     }
 }
@@ -118,23 +95,17 @@ class AppState: ObservableObject {
         "AppleALC", "SimpleHDA", "HDAUniversal", "IOAudioHDA", "VoodooHDA", "USB",
         "eqMac", "HDMI", "DisplayPort",
     ]
+    /// The drivers of `hackintoshAudioDrivers` that only exist on Hackintoshes.
+    /// USB, eqMac, HDMI and DisplayPort audio are just as common on real Macs.
+    static let hackintoshOnlyAudioDrivers: Set<String> = [
+        "AppleALC", "SimpleHDA", "HDAUniversal", "IOAudioHDA", "VoodooHDA",
+    ]
 
     @Published var selectedSection: AppSection? = .overview {
         didSet {
             guard selectedSection != oldValue else { return }
-            let tabName =
-                switch selectedSection {
-                case .overview: "Overview"
-                case .displays: "Displays"
-                case .storage: "Storage"
-                case .audio: "Audio"
-                case .network: "Network"
-                case .bluetooth: "Bluetooth"
-                case .thunderbolt: "Thunderbolt"
-                case .temperatures: "Temperatures"
-                case .support: "Support"
-                case .none: "Unknown"
-                }
+            // Raw values are single lowercase words: "overview" → "Overview".
+            let tabName = selectedSection?.rawValue.capitalized ?? "Unknown"
             print("Switched to tab: \(tabName)")
         }
     }
@@ -144,6 +115,9 @@ class AppState: ObservableObject {
             if isDataLoaded, !oldValue {
                 print("Hardware data loaded")
                 if selectedSection == .audio, !shouldShowAudioTab {
+                    selectedSection = .overview
+                }
+                if selectedSection == .temperatures, !isRealMac {
                     selectedSection = .overview
                 }
             }
@@ -188,25 +162,32 @@ class AppState: ObservableObject {
                 let driver = HCAudio.shared.getAudioInfo().driver
                 // OpenCore + OCLP can mean either a real Mac patched for newer macOS
                 // compatibility, or a Hackintosh that uses OCLP for driver patches
-                // (e.g. audio, WiFi on Sonoma).  Treat as Hackintosh when
-                // AppleALC, SimpleHDA, HDAUniversal, IOAudioHDA, VoodooHDA, USB, eqMac, HDMI, or DisplayPort audio is detected as the default output.
+                // (e.g. audio, WiFi on Sonoma). Treat as Hackintosh when AppleALC,
+                // SimpleHDA, HDAUniversal, IOAudioHDA, VoodooHDA, USB, eqMac, HDMI, or
+                // DisplayPort audio is detected as the default output.
                 return AppState.hackintoshAudioDrivers.contains(driver)
             }
             return true
         }
 
-        // Fallback for OpenCore systems where bootloader string lookup failed:
-        // Known Hackintosh audio drivers (AppleALC / SimpleHDA / HDAUniversal / IOAudioHDA / VoodooHDA /
-        // USB / eqMac / HDMI / DisplayPort) indicate this is not a stock Apple boot path.
+        // Apple Silicon is always a real Mac, whatever its audio output.
+        if normalizedBootloader.hasPrefix("apple iboot") {
+            AppState.printRealMacOnce()
+            return false
+        }
+
+        // Fallback for OpenCore systems where bootloader detection failed (reported
+        // as Apple UEFI): an audio driver that only exists on Hackintoshes
+        // (AppleALC / SimpleHDA / HDAUniversal / IOAudioHDA / VoodooHDA) means this
+        // is not a stock Apple boot path. USB, eqMac, HDMI and DisplayPort audio
+        // do not count: real Macs use them too.
         let driver = HCAudio.shared.getAudioInfo().driver
-        if AppState.hackintoshAudioDrivers.contains(driver) {
+        if AppState.hackintoshOnlyAudioDrivers.contains(driver) {
             return true
         }
 
-        // Apple iBoot (Apple Silicon) or Apple UEFI → real Mac
-        if normalizedBootloader.hasPrefix("apple iboot")
-            || normalizedBootloader.hasPrefix("apple uefi")
-        {
+        // Apple UEFI → real Mac
+        if normalizedBootloader.hasPrefix("apple uefi") {
             AppState.printRealMacOnce()
         }
         return false
@@ -227,6 +208,30 @@ class AppState: ObservableObject {
             return !FileManager.default.fileExists(
                 atPath: InitGlobVar.oclpXmlFilePath
             )
+        }
+        return false
+    }
+
+    /// True on a real Mac, where the Temperatures tab is shown: Apple iBoot (Apple
+    /// Silicon) always; Apple UEFI (Intel without OpenCore, Clover or VirtualSMC)
+    /// from the start, unless `isHackintosh` finds a Hackintosh-only audio driver
+    /// once data has loaded; OpenCore with OCLP when `isHackintosh` says it is a
+    /// Mac. False while OpenCore + OCLP is not settled yet (before data has
+    /// loaded), so the tab never appears and then disappears on a Hackintosh.
+    var isRealMac: Bool {
+        let bootloader =
+            (isDataLoaded
+                ? HCBootloader.shared.getBootloader()
+                : overviewData?.bootloader ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if bootloader.hasPrefix("apple iboot") { return true }
+        if bootloader.hasPrefix("apple uefi") { return !isDataLoaded || !isHackintosh }
+        if bootloader.hasPrefix("clover") { return false }
+        if bootloader.hasPrefix("opencore") {
+            guard FileManager.default.fileExists(atPath: InitGlobVar.oclpXmlFilePath),
+                isDataLoaded
+            else { return false }
+            return !isHackintosh
         }
         return false
     }

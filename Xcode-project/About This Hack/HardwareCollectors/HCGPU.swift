@@ -34,7 +34,6 @@ final class HCGPU: @unchecked Sendable {
     }
 
     private func computeGPUInfo() -> String {
-        // Use cached data from HardwareCollector instead of file I/O
         guard
             let content = HardwareCollector.shared.getCachedFileContent(
                 InitGlobVar.scrFilePath
@@ -179,8 +178,8 @@ final class HCGPU: @unchecked Sendable {
             let vram =
                 device.hasUnifiedMemory ? "" : dedicatedMemory(of: device)
             let cores =
-                registryInt("gpu-core-count", registryID: device.registryID).map
-            { "\($0)-Core" } ?? ""
+                registryInt("gpu-core-count", registryID: device.registryID)
+                .map { "\($0)-Core" } ?? ""
             return Self.nativeSummary(
                 name: device.name,
                 details: [vram, cores, metalVersion(of: device)]
@@ -261,7 +260,6 @@ final class HCGPU: @unchecked Sendable {
     }
 
     func getGPUInfo() -> String {
-        // Use cached data from HardwareCollector
         guard
             let content = HardwareCollector.shared.getCachedFileContent(
                 InitGlobVar.scrFilePath

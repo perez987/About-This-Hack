@@ -11,7 +11,7 @@ class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
     private static let windowWidth: CGFloat = 422
     /// Content height matches the SwiftUI view frame height
-    private static let contentHeight: CGFloat = 330
+    private static let contentHeight: CGFloat = 334
 
     // MARK: - State
 

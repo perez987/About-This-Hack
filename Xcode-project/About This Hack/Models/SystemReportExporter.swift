@@ -134,7 +134,8 @@ enum SystemReportExporter {
 
     // MARK: Report
 
-    private typealias Section = (title: String, rows: [(key: String, value: String)])
+    private typealias Row = (key: String, value: String)
+    private typealias Section = (title: String, rows: [Row])
 
     nonisolated static func generateReport(format: ReportExportFormat, redact: Bool) -> String {
         let profiler = profilerJSON([
@@ -176,9 +177,7 @@ enum SystemReportExporter {
                     lines.append("_None_")
                 } else {
                     lines += ["| Item | Value |", "| :--- | :--- |"]
-                    lines += section.rows.map {
-                        "| \($0.key.replacingOccurrences(of: "|", with: "\\|")) | \($0.value.replacingOccurrences(of: "|", with: "\\|")) |"
-                    }
+                    lines += section.rows.map { "| \(escapePipes($0.key)) | \(escapePipes($0.value)) |" }
                 }
             }
             return lines.joined(separator: "\n") + "\n"
@@ -197,12 +196,12 @@ enum SystemReportExporter {
 
     // MARK: Sections
 
-    nonisolated private static func hardwareRows(_ root: [String: Any], redact: Bool) -> [(key: String, value: String)] {
+    nonisolated private static func hardwareRows(_ root: [String: Any], redact: Bool) -> [Row] {
         let hw = (root["SPHardwareDataType"] as? [[String: Any]])?.first ?? [:]
         let sw = (root["SPSoftwareDataType"] as? [[String: Any]])?.first ?? [:]
         let computerName = Host.current().localizedName ?? "Mac"
         let serial = (hw["serial_number"] as? String) ?? "—"
-        var rows: [(key: String, value: String)] = [
+        var rows: [Row] = [
             ("Computer Name", redact ? "Mac" : computerName),
             ("macOS", (sw["os_version"] as? String) ?? ProcessInfo.processInfo.operatingSystemVersionString),
             ("Model", [hw["machine_name"] as? String, (hw["machine_model"] as? String) ?? sysctlString("hw.model")]
@@ -225,12 +224,12 @@ enum SystemReportExporter {
         return rows
     }
 
-    nonisolated private static func displayRows(_ root: [String: Any]) -> [(key: String, value: String)] {
-        ((root["SPDisplaysDataType"] as? [[String: Any]]) ?? []).flatMap { gpu -> [(key: String, value: String)] in
+    nonisolated private static func displayRows(_ root: [String: Any]) -> [Row] {
+        ((root["SPDisplaysDataType"] as? [[String: Any]]) ?? []).flatMap { gpu -> [Row] in
             var gpuInfo = [(gpu["sppci_cores"] as? String).map { "\($0) cores" }, gpu["spdisplays_vram"] as? String, gpu["spdisplays_vram_shared"] as? String]
                 .compactMap { $0 }.joined(separator: " · ")
             if gpuInfo.isEmpty { gpuInfo = "—" }
-            var rows: [(key: String, value: String)] = [("Graphics: \((gpu["sppci_model"] as? String) ?? "GPU")", gpuInfo)]
+            var rows: [Row] = [("Graphics: \((gpu["sppci_model"] as? String) ?? "GPU")", gpuInfo)]
             for display in (gpu["spdisplays_ndrvs"] as? [[String: Any]]) ?? [] {
                 let resolution = (display["_spdisplays_resolution"] as? String) ?? (display["spdisplays_resolution"] as? String) ?? "—"
                 rows.append(((display["_name"] as? String) ?? "Display", resolution))
@@ -239,7 +238,7 @@ enum SystemReportExporter {
         }
     }
 
-    nonisolated private static func audioRows(_ root: [String: Any]) -> [(key: String, value: String)] {
+    nonisolated private static func audioRows(_ root: [String: Any]) -> [Row] {
         ((root["SPAudioDataType"] as? [[String: Any]]) ?? [])
             .flatMap { ($0["_items"] as? [[String: Any]]) ?? [] }
             .compactMap { device in
@@ -253,8 +252,8 @@ enum SystemReportExporter {
             }
     }
 
-    nonisolated private static func bluetoothRows(_ root: [String: Any], redact: Bool) -> [(key: String, value: String)] {
-        var rows: [(key: String, value: String)] = []
+    nonisolated private static func bluetoothRows(_ root: [String: Any], redact: Bool) -> [Row] {
+        var rows: [Row] = []
         for entry in (root["SPBluetoothDataType"] as? [[String: Any]]) ?? [] {
             if let controller = entry["controller_properties"] as? [String: Any] {
                 let state = (controller["controller_state"] as? String)?.replacingOccurrences(of: "attrib_", with: "") ?? "—"
@@ -279,7 +278,7 @@ enum SystemReportExporter {
         return rows
     }
 
-    nonisolated private static func networkRows(_ root: [String: Any], redact: Bool) -> [(key: String, value: String)] {
+    nonisolated private static func networkRows(_ root: [String: Any], redact: Bool) -> [Row] {
         ((root["SPNetworkDataType"] as? [[String: Any]]) ?? []).compactMap { service in
             let name = (service["_name"] as? String) ?? "Interface"
             let bsd = (service["interface"] as? String) ?? ""
@@ -301,7 +300,7 @@ enum SystemReportExporter {
         }
     }
 
-    nonisolated private static func storageRows() -> [(key: String, value: String)] {
+    nonisolated private static func storageRows() -> [Row] {
         let keys: [URLResourceKey] = [
             .volumeNameKey, .volumeTotalCapacityKey,
             .volumeAvailableCapacityForImportantUsageKey, .volumeLocalizedFormatDescriptionKey,
@@ -320,7 +319,7 @@ enum SystemReportExporter {
         }
     }
 
-    nonisolated private static func thunderboltRows() -> [(key: String, value: String)] {
+    nonisolated private static func thunderboltRows() -> [Row] {
         ThunderboltBusInspector.buses().map { bus in
             var parts: [String] = []
             if bus.receptacles.count > 1 {
@@ -362,6 +361,11 @@ enum SystemReportExporter {
         var buffer = [UInt8](repeating: 0, count: size)
         sysctlbyname(name, &buffer, &size, nil, 0)
         return String(decoding: buffer.prefix { $0 != 0 }, as: UTF8.self)
+    }
+
+    /// Escapes the column separator of a Markdown table cell.
+    nonisolated private static func escapePipes(_ text: String) -> String {
+        text.replacingOccurrences(of: "|", with: "\\|")
     }
 
     /// "C02XK1ABCDEF" -> "C0••••••••EF"

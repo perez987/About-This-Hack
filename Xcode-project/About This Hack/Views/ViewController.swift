@@ -16,26 +16,21 @@ struct OverviewView: View {
     @EnvironmentObject private var appState: AppState
 
     var body: some View {
-        let sidebarVisible = appState.isSidebarVisible
+        let sectionAlignment: Alignment =
+            appState.isSidebarVisible ? .leading : .center
         VStack(alignment: .leading, spacing: 0) {
             headerSection
                 .padding(.horizontal, 24)
                 .padding(.top, 20)
                 .padding(.bottom, 16)
-                .frame(
-                    maxWidth: .infinity,
-                    alignment: sidebarVisible ? .leading : .center
-                )
+                .frame(maxWidth: .infinity, alignment: sectionAlignment)
 
             //            Divider()
 
             specsSection
                 .padding(.horizontal, 24)
                 .padding(.vertical, 14)
-                .frame(
-                    maxWidth: .infinity,
-                    alignment: sidebarVisible ? .leading : .center
-                )
+                .frame(maxWidth: .infinity, alignment: sectionAlignment)
 
             //            Divider()
 
@@ -184,20 +179,27 @@ struct OverviewView: View {
 
 // MARK: - Spec Row
 
+/// Right-aligned label column shared by the spec and serial rows.
+private struct SpecLabel: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 13))
+            .foregroundColor(.secondary)
+            .frame(width: 154, alignment: .trailing)
+            .padding(.trailing, 8)
+    }
+}
+
 private struct SpecRow: View {
     let label: String
     let value: String
     let tooltip: String
 
-    private let labelWidth: CGFloat = 154
-
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(label)
-                .font(.system(size: 13))
-                .foregroundColor(.secondary)
-                .frame(width: labelWidth, alignment: .trailing)
-                .padding(.trailing, 8)
+            SpecLabel(text: label)
             Text(value)
                 .font(.system(size: 13))
                 .help(tooltip)
@@ -210,20 +212,14 @@ private struct SpecRow: View {
 private struct SerialRow: View {
     @ObservedObject var viewModel: OverviewViewModel
 
-    private let labelWidth: CGFloat = 154
-
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(
-                NSLocalizedString(
+            SpecLabel(
+                text: NSLocalizedString(
                     "spec.serial_number",
                     comment: "Serial Number label"
                 )
             )
-            .font(.system(size: 13))
-            .foregroundColor(.secondary)
-            .frame(width: labelWidth, alignment: .trailing)
-            .padding(.trailing, 8)
 
             if viewModel.isSerialHidden {
                 Text(String(repeating: "•", count: 11))

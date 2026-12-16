@@ -125,9 +125,7 @@ private struct SupportLinkButton: View {
 
     private func openURL() {
         guard let url = URL(string: urlString) else { return }
-        if NSWorkspace.shared.open(url) {
-            // URL opened successfully
-        } else {
+        if !NSWorkspace.shared.open(url) {
             print("Error: Failed to open URL: \(urlString)")
         }
     }

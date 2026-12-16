@@ -44,15 +44,9 @@ class HCVersion {
 
     private func getOSNumber() -> String {
         let osVersion = ProcessInfo.processInfo.operatingSystemVersion
-        var versionString = ""
-        if osVersion.patchVersion == 0 {
-            versionString =
-                "\(osVersion.majorVersion).\(osVersion.minorVersion)"
-        } else {
-            versionString =
-                "\(osVersion.majorVersion).\(osVersion.minorVersion).\(osVersion.patchVersion)"
-        }
-        return versionString
+        let majorMinor = "\(osVersion.majorVersion).\(osVersion.minorVersion)"
+        return osVersion.patchVersion == 0
+            ? majorMinor : "\(majorMinor).\(osVersion.patchVersion)"
     }
 
     private func getOSBuild() -> String {
@@ -159,11 +153,7 @@ class HCVersion {
     }
 
     func getOSBuildInfo() -> String {
-        let kernelVersion = getKernelVersion()
-        let sipInfo = getSIPInfo()
-        let oclpInfo = getOCLPInfo()
-
-        return [kernelVersion, sipInfo, oclpInfo]
+        [getKernelVersion(), getSIPInfo(), getOCLPInfo()]
             .filter { !$0.isEmpty }
             .joined(separator: "\n")
     }
@@ -178,20 +168,11 @@ class HCVersion {
     }
 
     private func getSIPInfo() -> String {
+        // Always show the hex value, 0x00000000 when enabled.
         let csrConfig = csrActiveConfig()
-        let sipStatus = (csrConfig == 0) ? "Enabled" : "Disabled"
-
-        // If Enabled, Apple Silicon may display only "Enabled", hex value is missing
-        // If Disabled, both platforms Intel and Silicon display "sipStatus + hex value"
-        var sipValue = ""
-
-        if sipStatus == "Enabled" {
-            sipValue = "System Integrity Protection: \(sipStatus) (0x00000000)"
-        } else {
-            sipValue =
-                "System Integrity Protection: \(sipStatus) (0x\(String(format: "%08x", csrConfig)))"
-        }
-        return sipValue
+        let sipStatus = csrConfig == 0 ? "Enabled" : "Disabled"
+        return
+            "System Integrity Protection: \(sipStatus) (0x\(String(format: "%08x", csrConfig)))"
     }
 
     private func csrActiveConfig() -> UInt32 {
@@ -209,16 +190,7 @@ class HCVersion {
     }
 
     func getOSImageName() -> String {
-        switch osVersion {
-        case .bigSur: "Big Sur"
-        case .monterey: "Monterey"
-        case .ventura: "Ventura"
-        case .sonoma: "Sonoma"
-        case .sequoia: "Sequoia"
-        case .tahoe: "Tahoe"
-        case .goldengate: "Golden Gate"
-        case .unknown: "Unknown"
-        }
+        osVersion == .unknown ? "Unknown" : Self.name(of: osVersion)
     }
 
     private func getOCLPInfo() -> String {
@@ -230,11 +202,14 @@ class HCVersion {
             return ""
         }
 
-        let version =
-            xmlString.captureGroup(
+        guard
+            let version = xmlString.captureGroup(
                 for:
                     "<key>OpenCore Legacy Patcher</key>\\s*<string>([^<]+)</string>"
-            ) ?? ""
+            ), !version.isEmpty
+        else {
+            return ""
+        }
         let commit =
             xmlString.captureGroup(
                 for: "<key>Commit URL</key>\\s*<string>[^/]+/([^<]+)</string>"
@@ -244,11 +219,7 @@ class HCVersion {
                 for: "<key>Time Patched</key>\\s*<string>([^<]+)</string>"
             )?.replacingOccurrences(of: "@", with: "") ?? ""
 
-        if !version.isEmpty {
-            return "OCLP \(version) (\(commit)) (\(date))"
-        }
-
-        return ""
+        return "OCLP \(version) (\(commit)) (\(date))"
     }
 }
 

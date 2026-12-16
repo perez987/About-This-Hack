@@ -29,17 +29,11 @@ final class HCBootloader: @unchecked Sendable {
             return parsed
         }
 
-        // Shell-based fallback: split by tab; fewer than 2 parts means nvram returned an
-        // error or empty output, so we fall through to the Clover check below.
-        let nvramOutput = run("nvram \(ocKey) 2>/dev/null")
-        let nvramParts = nvramOutput.components(separatedBy: "\t")
-        if nvramParts.count >= 2 {
-            let versionPart = nvramParts[1].trimmingCharacters(
-                in: .whitespacesAndNewlines
-            )
-            if let parsed = parseOpenCoreVersion(versionPart) {
-                return parsed
-            }
+        // Shell-based fallback; on error or empty output, fall through to the checks below.
+        if let parsed = parseOpenCoreNvramLine(
+            run("nvram \(ocKey) 2>/dev/null")
+        ) {
+            return parsed
         }
 
         // Check for OpenCore via IORegistry property enumeration.
@@ -61,10 +55,8 @@ final class HCBootloader: @unchecked Sendable {
         if let hwContent = HardwareCollector.shared.getCachedFileContent(
             InitGlobVar.hwFilePath
         ) {
-            let cloverLine = hwContent.components(separatedBy: .newlines)
-                .first { $0.contains("Clover") }
-
-            if let line = cloverLine,
+            if let line = hwContent.components(separatedBy: .newlines)
+                .first(where: { $0.contains("Clover") }),
                 let colonIndex = line.firstIndex(of: ":")
             {
                 let version = String(line[line.index(after: colonIndex)...])
@@ -90,26 +82,10 @@ final class HCBootloader: @unchecked Sendable {
 
     // MARK: - Helpers
 
-    /// Reads a string value from NVRAM via IOKit, which is more reliable than the nvram CLI.
-    private func readNVRAMString(key: String) -> String? {
-        let options = IORegistryEntryFromPath(
-            kIOMainPortDefault,
-            "IODeviceTree:/options"
-        )
-        guard options != MACH_PORT_NULL else { return nil }
-        defer { IOObjectRelease(options) }
+    private static let openCoreGUID = "4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102"
 
-        guard
-            let value = IORegistryEntryCreateCFProperty(
-                options,
-                key as CFString,
-                kCFAllocatorDefault,
-                0
-            )?.takeRetainedValue()
-        else {
-            return nil
-        }
-
+    /// NVRAM values come back as String or Data, NUL-padded.
+    private func nvramString(from value: Any?) -> String? {
         let raw: String?
         if let str = value as? String {
             raw = str
@@ -122,6 +98,32 @@ final class HCBootloader: @unchecked Sendable {
         return raw?
             .replacingOccurrences(of: "\0", with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Parses one `nvram` CLI line (`<key>\t<value>`); fewer than 2 tab-separated parts
+    /// means nvram returned an error or empty output.
+    private func parseOpenCoreNvramLine(_ line: String) -> String? {
+        let parts = line.components(separatedBy: "\t")
+        guard parts.count >= 2 else { return nil }
+        return parseOpenCoreVersion(parts[1])
+    }
+
+    /// Reads a string value from NVRAM via IOKit, which is more reliable than the nvram CLI.
+    private func readNVRAMString(key: String) -> String? {
+        let options = IORegistryEntryFromPath(
+            kIOMainPortDefault,
+            "IODeviceTree:/options"
+        )
+        guard options != MACH_PORT_NULL else { return nil }
+        defer { IOObjectRelease(options) }
+
+        let value = IORegistryEntryCreateCFProperty(
+            options,
+            key as CFString,
+            kCFAllocatorDefault,
+            0
+        )?.takeRetainedValue()
+        return nvramString(from: value)
     }
 
     /// Parses an OpenCore NVRAM version string (e.g. "REL-100-2024-12-27") into a
@@ -173,24 +175,13 @@ final class HCBootloader: @unchecked Sendable {
             let props = propertiesRef?.takeRetainedValue() as NSDictionary?
         else { return nil }
 
-        let ocGUID = "4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102"
-
         // Try to extract version from opencore-version if present under any key form.
         for key in props.allKeys {
             guard let keyStr = key as? String,
                 keyStr.contains("opencore-version")
             else { continue }
-            let raw: String? =
-                if let str = props[key] as? String {
-                    str
-                } else if let data = props[key] as? Data {
-                    String(data: data, encoding: .utf8)
-                } else {
-                    nil
-                }
-            if let v = raw?.replacingOccurrences(of: "\0", with: "")
-                .trimmingCharacters(in: .whitespacesAndNewlines),
-                let parsed = parseOpenCoreVersion(v)
+            if let value = nvramString(from: props[key]),
+                let parsed = parseOpenCoreVersion(value)
             {
                 return parsed
             }
@@ -198,7 +189,7 @@ final class HCBootloader: @unchecked Sendable {
 
         // If no version variable found, check whether any OC GUID key exists at all.
         let hasOCKey = props.allKeys.contains {
-            ($0 as? String)?.contains(ocGUID) == true
+            ($0 as? String)?.contains(Self.openCoreGUID) == true
         }
         return hasOCKey ? "OpenCore" : nil
     }
@@ -211,20 +202,13 @@ final class HCBootloader: @unchecked Sendable {
         let output = run("nvram -p 2>/dev/null")
         guard !output.isEmpty else { return nil }
 
-        let ocGUID = "4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102"
-        guard output.contains(ocGUID) else { return nil }
+        guard output.contains(Self.openCoreGUID) else { return nil }
 
         // Attempt to extract the version from the opencore-version line.
         for line in output.components(separatedBy: .newlines)
         where line.contains("opencore-version") {
-            let parts = line.components(separatedBy: "\t")
-            if parts.count >= 2 {
-                let versionPart = parts[1].trimmingCharacters(
-                    in: .whitespacesAndNewlines
-                )
-                if let parsed = parseOpenCoreVersion(versionPart) {
-                    return parsed
-                }
+            if let parsed = parseOpenCoreNvramLine(line) {
+                return parsed
             }
         }
 
@@ -259,11 +243,7 @@ final class HCBootloader: @unchecked Sendable {
         let ioregsOutput = run(
             "ioreg -p IOService -n VirtualSMC -r -d 1 2>/dev/null"
         )
-        if ioregsOutput.contains("\"VirtualSMC\"") {
-            return true
-        }
-
-        return false
+        return ioregsOutput.contains("\"VirtualSMC\"")
     }
 
     private lazy var bootargsInfo: String = {

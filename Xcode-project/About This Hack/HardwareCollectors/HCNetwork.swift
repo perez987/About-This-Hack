@@ -216,11 +216,8 @@ final class HCNetwork: @unchecked Sendable {
         if info.macAddress.isEmpty || info.macAddress == Self.redactedMAC {
             let ethernet = service["Ethernet"] as? [String: Any] ?? [:]
             let hardware = ethernet["MAC Address"] as? String ?? ""
-            if !hardware.isEmpty, hardware != Self.redactedMAC {
-                info.macAddress = hardware
-            } else if info.macAddress == Self.redactedMAC {
-                info.macAddress = ""
-            }
+            let isUsable = !hardware.isEmpty && hardware != Self.redactedMAC
+            info.macAddress = isUsable ? hardware : ""
         }
 
         return info
@@ -229,17 +226,16 @@ final class HCNetwork: @unchecked Sendable {
     private func addRegistryController(to info: inout NetworkInfo) {
         // Fallback (and itlwm detection) from the IORegistry when system_profiler
         // does not list the controller (e.g. Hackintosh kexts such as itlwm).
-        if info.kind == .ethernet || info.kind == .wifi, info.driver.isEmpty,
+        guard info.kind == .ethernet || info.kind == .wifi, info.driver.isEmpty,
             let registry = Self.registryController(bsdName: info.bsdName)
-        {
-            info.driver = registry.driver
-            if info.controller.isEmpty { info.controller = registry.model }
-            if info.controllerIDs.isEmpty { info.controllerIDs = registry.ids }
-            // itlwm drives Intel Wi-Fi cards but presents them to macOS as Ethernet.
-            if registry.driver.lowercased() == "itlwm" {
-                info.kind = .wifi
-                info.typeName = Self.typeName(.wifi, fallback: info.typeName)
-            }
+        else { return }
+        info.driver = registry.driver
+        if info.controller.isEmpty { info.controller = registry.model }
+        if info.controllerIDs.isEmpty { info.controllerIDs = registry.ids }
+        // itlwm drives Intel Wi-Fi cards but presents them to macOS as Ethernet.
+        if registry.driver.lowercased() == "itlwm" {
+            info.kind = .wifi
+            info.typeName = Self.typeName(.wifi, fallback: info.typeName)
         }
     }
 

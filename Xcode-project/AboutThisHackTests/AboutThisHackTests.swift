@@ -42,7 +42,7 @@ final class FormattingTests: XCTestCase {
         XCTAssertTrue(processInfo.isOperatingSystemAtLeast(reportedVersion))
         let version = processInfo.operatingSystemVersion
         XCTAssertFalse(
-            ProcessInfo.processInfo.isOperatingSystemAtLeast(
+            processInfo.isOperatingSystemAtLeast(
                 OperatingSystemVersion(
                     majorVersion: version.majorVersion + 1,
                     minorVersion: 0,
@@ -423,6 +423,13 @@ final class AudioDriverTests: XCTestCase {
         }
         XCTAssertFalse(AppState.hackintoshAudioDrivers.contains(""))
     }
+
+    func testGenericAudioOutputsDoNotMarkARealMacAsHackintosh() {
+        XCTAssertTrue(AppState.hackintoshOnlyAudioDrivers.isSubset(of: AppState.hackintoshAudioDrivers))
+        for driver in ["USB", "eqMac", "HDMI", "DisplayPort"] {
+            XCTAssertFalse(AppState.hackintoshOnlyAudioDrivers.contains(driver))
+        }
+    }
 }
 
 final class BluetoothParsingTests: XCTestCase {
@@ -627,5 +634,36 @@ final class ThunderboltPortTests: XCTestCase {
     func testSingleReceptacleBus() {
         let one = [ThunderboltReceptacle(id: "1", speed: "40 Gb/s", isConnected: true)]
         XCTAssertEqual(ThunderboltBusInspector.portOfDevice(routeString: "3", receptacles: one, hostSockets: [:]), "1")
+    }
+}
+
+final class SensorDetailsTests: XCTestCase {
+    func testCPUModel() {
+        XCTAssertEqual(SensorDetails.cpuModel("Apple M4 (10 cores)"), "Apple M4")
+        XCTAssertEqual(SensorDetails.cpuModel("8x Intel Core i9-9900K CPU @ 3.60GHz"), "Intel Core i9-9900K")
+        XCTAssertEqual(SensorDetails.cpuModel("16x AMD Ryzen 9 5950X 16-Core Processor"), "AMD Ryzen 9 5950X")
+        XCTAssertNil(SensorDetails.cpuModel("Unknown CPU"))
+    }
+
+    func testGPUModel() {
+        XCTAssertEqual(SensorDetails.gpuModel("Apple M4 (10-Core, Metal 4)"), "Apple M4")
+        XCTAssertEqual(SensorDetails.gpuModel("AMD Radeon RX 580 (8 GB, Metal 3)"), "AMD Radeon RX 580")
+        XCTAssertEqual(
+            SensorDetails.gpuModel("Radeon RX 580 8 GB (Metal 3); UHD Graphics 630 (Metal 3)"), "Radeon RX 580"
+        )
+        XCTAssertNil(SensorDetails.gpuModel("⎯"))
+    }
+
+    func testMemoryType() {
+        XCTAssertEqual(SensorDetails.memoryType("16 GB LPDDR5"), "LPDDR5")
+        XCTAssertEqual(SensorDetails.memoryType("32 GB 2667 MHz DDR4"), "DDR4")
+        XCTAssertNil(SensorDetails.memoryType("8 GB"))
+    }
+}
+
+final class StringExtensionTests: XCTestCase {
+    func testRegexRemovalCoversCharactersOutsideTheBMP() {
+        // "😀" is two UTF-16 units: a range built from `count` would stop one unit short.
+        XCTAssertEqual("😀 Intel(R)".removedRegexMatches(pattern: #"\(R\)"#), "😀 Intel")
     }
 }

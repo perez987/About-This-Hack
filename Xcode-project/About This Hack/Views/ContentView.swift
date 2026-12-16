@@ -81,11 +81,7 @@ private struct FakeSidebarLayout: View {
             // ── Sidebar ─────
             if appState.isSidebarVisible {
                 VStack(alignment: .leading, spacing: 2) {
-                    ForEach(
-                        AppSection.allCases.filter {
-                            appState.shouldShowAudioTab || $0 != .audio
-                        }
-                    ) { section in
+                    ForEach(visibleSections) { section in
                         SidebarRow(
                             section: section,
                             isSelected: appState.selectedSection == section
@@ -135,6 +131,17 @@ private struct FakeSidebarLayout: View {
         }
     }
 
+    /// Audio only where `shouldShowAudioTab`, Temperatures only on real Macs.
+    private var visibleSections: [AppSection] {
+        AppSection.allCases.filter { section in
+            switch section {
+            case .audio: appState.shouldShowAudioTab
+            case .temperatures: appState.isRealMac
+            default: true
+            }
+        }
+    }
+
     // MARK: - Detail
 
     @ViewBuilder
@@ -173,8 +180,13 @@ private struct FakeSidebarLayout: View {
             // Same as Network: the buses are collected on their own background thread.
             ThunderboltView()
         case .temperatures:
-            // Read live from the sensors, independently of the launch data.
-            TemperaturesView()
+            // Real Macs only. Read live from the sensors, independently of the
+            // launch data.
+            if appState.isRealMac {
+                TemperaturesView()
+            } else {
+                OverviewView()
+            }
         case .support:
             SupportView()
         }
@@ -204,22 +216,13 @@ private struct SidebarRow: View {
             .font(
                 .system(size: 13, weight: isSelected ? .semibold : .regular)
             )
-            .foregroundColor(
-                isSelected
-                    ? .primary
-                    : (isHovered ? Color.primary.opacity(0.85) : .secondary)
-            )
+            .foregroundColor(labelColor)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 5)
             .padding(.horizontal, 8)
             .background(
                 RoundedRectangle(cornerRadius: 6)
-                    .fill(
-                        isSelected
-                            ? Color.accentColor.opacity(0.18)
-                            : (isHovered
-                                ? Color.primary.opacity(0.08) : Color.clear)
-                    )
+                    .fill(rowFillColor)
             )
             .overlay(alignment: .leading) {
                 Capsule()
@@ -243,5 +246,17 @@ private struct SidebarRow: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: isSelected)
+    }
+
+    private var labelColor: Color {
+        if isSelected { return .primary }
+        if isHovered { return Color.primary.opacity(0.85) }
+        return .secondary
+    }
+
+    private var rowFillColor: Color {
+        if isSelected { return Color.accentColor.opacity(0.18) }
+        if isHovered { return Color.primary.opacity(0.08) }
+        return .clear
     }
 }

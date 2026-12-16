@@ -264,12 +264,26 @@ final class HCBluetooth: @unchecked Sendable {
 
 enum BluetoothControls {
 
+    /// Looks up a private IOBluetooth function.
+    nonisolated private static func ioBluetoothSymbol(_ name: String)
+        -> UnsafeMutableRawPointer?
+    {
+        guard
+            let handle = dlopen(
+                "/System/Library/Frameworks/IOBluetooth.framework/IOBluetooth",
+                RTLD_NOW
+            )
+        else { return nil }
+        return dlsym(handle, name)
+    }
+
     /// Turns the Bluetooth controller on or off with the private IOBluetooth
     /// call that blueutil also uses. Returns false when it is not available.
     nonisolated static func setPower(_ on: Bool) -> Bool {
         guard
-            let handle = dlopen("/System/Library/Frameworks/IOBluetooth.framework/IOBluetooth", RTLD_NOW),
-            let symbol = dlsym(handle, "IOBluetoothPreferenceSetControllerPowerState")
+            let symbol = ioBluetoothSymbol(
+                "IOBluetoothPreferenceSetControllerPowerState"
+            )
         else { return false }
         typealias SetPowerFunction = @convention(c) (Int32) -> Void
         unsafeBitCast(symbol, to: SetPowerFunction.self)(on ? 1 : 0)
@@ -279,8 +293,9 @@ enum BluetoothControls {
     /// Current power state, read from IOBluetooth (faster than system_profiler).
     nonisolated static func powerState() -> Bool? {
         guard
-            let handle = dlopen("/System/Library/Frameworks/IOBluetooth.framework/IOBluetooth", RTLD_NOW),
-            let symbol = dlsym(handle, "IOBluetoothPreferenceGetControllerPowerState")
+            let symbol = ioBluetoothSymbol(
+                "IOBluetoothPreferenceGetControllerPowerState"
+            )
         else { return nil }
         typealias GetPowerFunction = @convention(c) () -> Int32
         return unsafeBitCast(symbol, to: GetPowerFunction.self)() != 0

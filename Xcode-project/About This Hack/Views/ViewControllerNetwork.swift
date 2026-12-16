@@ -113,13 +113,17 @@ private struct NetworkCard: View {
             .foregroundColor(.secondary)
             .padding(.top, 3)
             // Space kept on every card so the specs start at the same height.
-            .opacity(showsPrimaryBadge && info.isPrimary ? 1 : 0)
-            .accessibilityHidden(!(showsPrimaryBadge && info.isPrimary))
+            .opacity(isPrimaryBadgeVisible ? 1 : 0)
+            .accessibilityHidden(!isPrimaryBadgeVisible)
 
             specsSection
                 .padding(.top, 14)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private var isPrimaryBadgeVisible: Bool {
+        showsPrimaryBadge && info.isPrimary
     }
 
     // MARK: - Specs Section
@@ -170,20 +174,18 @@ private struct NetworkSpecRow: View {
     let label: String
     let value: String
 
-    private let labelWidth = cardLabelWidth
-
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text(label)
                 .font(.system(size: 13))
                 .foregroundColor(.secondary)
-                .frame(width: labelWidth, alignment: .trailing)
+                .frame(width: Self.cardLabelWidth, alignment: .trailing)
                 .padding(.trailing, 8)
             Text(value)
                 .font(.system(size: 13))
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(width: 400 - labelWidth - 8, alignment: .leading)
+                .frame(width: 400 - Self.cardLabelWidth - 8, alignment: .leading)
         }
     }
 }

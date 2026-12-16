@@ -13,6 +13,7 @@ import SwiftUI
 // MARK: - Temperatures View
 
 struct TemperaturesView: View {
+    @EnvironmentObject private var appState: AppState
     @State private var readings: [TemperatureReading]?
     @State private var hoveredID: String?
 
@@ -84,7 +85,9 @@ struct TemperaturesView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(NSLocalizedString(reading.kind.titleKey, comment: "Temperature sensor"))
                     .font(.system(size: 13, weight: .medium))
-                if let detail = reading.detail {
+                if let detail = reading.detail
+                    ?? SensorDetails.detail(for: reading.kind, snapshot: appState.overviewData)
+                {
                     Text(detail)
                         .font(.system(size: 11))
                         .foregroundColor(.secondary)
@@ -114,6 +117,62 @@ struct TemperaturesView: View {
         .onHover { hovering in
             hoveredID = hovering ? reading.id : nil
         }
+    }
+}
+
+// MARK: - Sensor Details
+
+/// Second line of the CPU, GPU and memory rows, simplified from the Overview
+/// values: the CPU and GPU model, the memory type.
+enum SensorDetails {
+    static func detail(for kind: TemperatureSensorKind, snapshot: OverviewSnapshot?) -> String? {
+        guard let snapshot else { return nil }
+        switch kind {
+        case .cpu: return cpuModel(snapshot.cpu)
+        case .gpu: return gpuModel(snapshot.graphics)
+        case .ram: return memoryType(snapshot.ram)
+        default: return nil
+        }
+    }
+
+    /// "Apple M4 (10 cores)" → "Apple M4";
+    /// "8x Intel Core i9-9900K CPU @ 3.60GHz" → "Intel Core i9-9900K";
+    /// "16x AMD Ryzen 9 5950X 16-Core Processor" → "AMD Ryzen 9 5950X".
+    static func cpuModel(_ value: String) -> String? {
+        var model = value
+        if let at = model.range(of: " @") {
+            model = String(model[..<at.lowerBound])
+        }
+        for pattern in [#"^\d+x\s+"#, #"\s*\([^)]*\)\s*$"#, #"\s+\d+-Core\b"#,
+                        #"\s+(CPU|Processor)\s*$"#] {
+            model = model.replacingOccurrences(of: pattern, with: "", options: .regularExpression)
+        }
+        return cleaned(model)
+    }
+
+    /// First GPU only, without its details: "Apple M4 (10-Core, Metal 4)" →
+    /// "Apple M4"; "Radeon RX 580 8 GB (Metal 3); UHD Graphics 630 (Metal 3)" →
+    /// "Radeon RX 580".
+    static func gpuModel(_ value: String) -> String? {
+        var model = value.components(separatedBy: "; ").first ?? value
+        for pattern in [#"\s*\([^)]*\)\s*$"#, #"\s+\d+\s*[GM]B\s*$"#] {
+            model = model.replacingOccurrences(of: pattern, with: "", options: .regularExpression)
+        }
+        return cleaned(model)
+    }
+
+    /// "16 GB LPDDR5" → "LPDDR5"; "32 GB 2667 MHz DDR4" → "DDR4".
+    static func memoryType(_ value: String) -> String? {
+        value.split(separator: " ").last {
+            $0.uppercased().contains("DDR") || $0.uppercased().hasPrefix("HBM")
+        }.map(String.init)
+    }
+
+    private static func cleaned(_ value: String) -> String? {
+        let text = value.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty, text != "⎯", !text.hasPrefix("Unknown") else { return nil }
+        return text
     }
 }
 

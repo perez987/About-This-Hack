@@ -34,7 +34,6 @@ final class HCDisplay: @unchecked Sendable {
     private func computeDisplayInfo() -> (
         mainDisplay: String, allDisplays: String
     ) {
-        // Use cached data from HardwareCollector instead of file I/O
         guard
             let content = HardwareCollector.shared.getCachedFileContent(
                 InitGlobVar.scrFilePath
@@ -51,7 +50,6 @@ final class HCDisplay: @unchecked Sendable {
         // system_profiler output) are included alongside the built-in display.
         var allDisplayLines: [String] = []
         var firstDisplayLines: [String] = []
-        var firstSectionDone = false
         var i = 0
 
         while i < lines.count {
@@ -61,9 +59,7 @@ final class HCDisplay: @unchecked Sendable {
             if trimmed == "Displays:" {
                 // Record the indentation of this "Displays:" line so we know where
                 // the block ends, regardless of how deeply it is nested.
-                let displaysIndent = line.prefix(while: {
-                    $0 == " " || $0 == "\t"
-                }).count
+                let displaysIndent = indentation(of: line)
                 i += 1
 
                 var sectionLines: [String] = []
@@ -78,9 +74,7 @@ final class HCDisplay: @unchecked Sendable {
                         continue
                     }
 
-                    let indent = inner.prefix(while: { $0 == " " || $0 == "\t" }
-                    ).count
-                    if indent <= displaysIndent {
+                    if indentation(of: inner) <= displaysIndent {
                         break
                     }
 
@@ -90,9 +84,8 @@ final class HCDisplay: @unchecked Sendable {
 
                 if !sectionLines.isEmpty {
                     allDisplayLines.append(contentsOf: sectionLines)
-                    if !firstSectionDone {
+                    if firstDisplayLines.isEmpty {
                         firstDisplayLines = sectionLines
-                        firstSectionDone = true
                     }
                 }
                 continue
@@ -108,10 +101,10 @@ final class HCDisplay: @unchecked Sendable {
             return ("Unknown Display", "No display information available")
         }
 
-        let mainDisplay = getMainDisplayInfo(from: firstDisplayLines)
-        let allDisplays = getAllDisplaysInfo(from: allDisplayLines)
-
-        return (mainDisplay, allDisplays)
+        return (
+            getMainDisplayInfo(from: firstDisplayLines),
+            getAllDisplaysInfo(from: allDisplayLines)
+        )
     }
 
     func getDisp() -> String {
@@ -122,8 +115,8 @@ final class HCDisplay: @unchecked Sendable {
         displayInfo.allDisplays
     }
 
-    private func cleanLine(_ line: String) -> String {
-        line.trimmingCharacters(in: .whitespaces)
+    private func indentation(of line: String) -> Int {
+        line.prefix(while: { $0 == " " || $0 == "\t" }).count
     }
 
     private func extractDimensions(from fieldValue: String) -> String {
@@ -165,9 +158,7 @@ final class HCDisplay: @unchecked Sendable {
             if trimmed.hasSuffix(":"), !trimmed.contains("Resolution:") {
                 break
             }
-            if trimmed.contains("Resolution:"),
-                let resRange = trimmed.range(of: "Resolution:")
-            {
+            if let resRange = trimmed.range(of: "Resolution:") {
                 let resValue = extractDimensions(
                     from: String(trimmed[resRange.upperBound...])
                 )
@@ -185,9 +176,7 @@ final class HCDisplay: @unchecked Sendable {
                     {
                         break
                     }
-                    if nextTrimmed.contains("UI Looks like:"),
-                        let uiRange = nextTrimmed.range(of: "UI Looks like:")
-                    {
+                    if let uiRange = nextTrimmed.range(of: "UI Looks like:") {
                         let uiValue = extractDimensions(
                             from: String(nextTrimmed[uiRange.upperBound...])
                         )
