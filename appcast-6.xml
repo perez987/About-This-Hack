@@ -2,8 +2,14 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.5.5</title>
+            <title>Version 5.5.7</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.5.7</h3>
+				<ul>
+					<li>Temperatures tab only on real Macs</li>
+					<li>Fix audio tab on Macs with USB/HDMI audio</li>
+					<li>Show CPU/GPU model and memory type in Sensors</li>
+				</ul>
 				<h3>What's New in About This Hack 5.5.5</h3>
 				<ul>
 					<li>Move Thunderbolt to its own tab</li>
@@ -131,14 +137,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1705</sparkle:version>
-            <sparkle:shortVersionString>5.5.5</sparkle:shortVersionString>
+            <sparkle:version>1707</sparkle:version>
+            <sparkle:shortVersionString>5.5.7</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Tue, 15 Dec 2026 00:40:16 +0100</pubDate>
+            <pubDate>Wed, 16 Dec 2026 12:33:05 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.5/About.This.Hack.5.5.5.dmg"
-                length="8292493"
-                sparkle:edSignature="LYLGBsYA3L8pgcD+Bv6k/7AhvrSh2wgs/0a//laj79VPHn+lhvU2NlNUdL02oE0VIXO2W1OV5uOHp1F8YrCZDA=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.7/About.This.Hack.5.5.7.dmg"
+                length="8352073"
+                sparkle:edSignature="+P5JkXQ6kJPZ7pO+U9Z9omMgH1GEQ1dPnAg1nOQW/NFmpMiyMEwUPut7GSHDserCv5rlkQKRYYfSzT32ymZ5Bg=="
                 type="application/octet-stream"
             />
         </item>
