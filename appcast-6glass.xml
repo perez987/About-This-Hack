@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.5.7</title>
+            <title>Version 5.5.8</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack-glass 5.5.8</h3>
+				<ul>
+					<li>Fix IOAudioHDA audio info showing HDMI controller instead of analog codec</li>
+				</ul>
 				<h3>What's New in About This Hack-glass 5.5.7</h3>
 				<ul>
 					<li>Temperatures tab only on real Macs</li>
@@ -137,14 +141,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1707</sparkle:version>
-            <sparkle:shortVersionString>5.5.7</sparkle:shortVersionString>
+            <sparkle:version>1708</sparkle:version>
+            <sparkle:shortVersionString>5.5.8</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Wed, 16 Dec 2026 12:34:32 +0100</pubDate>
+            <pubDate>Wed, 16 Dec 2026 18:06:32 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.7/About.This.Hack-glass.5.5.7.dmg"
-                length="8353291"
-                sparkle:edSignature="MI578QAm0DeSrxkEBycOMks58bO+eVuWtJ7XjecRI2GC2mH3HuevP7j8/7UerZ0wRQl9CHCDc9Kq2aMsdJDWDg=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.8/About.This.Hack-glass.5.5.8.dmg"
+                length="8399440"
+                sparkle:edSignature="vvJdubbHLV7ALPIkgUrR1LWGW1mhdawt5Mc1Pz/LBUVM29Y2C93oS+90iGbBc2CqInZtKbevvR52FWPKrDSvDQ=="
                 type="application/octet-stream"
             />
         </item>
