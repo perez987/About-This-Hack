@@ -2,8 +2,13 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.5.8</title>
+            <title>Version 5.6.0</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.6.0</h3>
+				<ul>
+					<li>Thunderbolt: Intel controllers that macOS has no bus for (Hackintosh cards in firmware-assisted mode) are now shown</li>
+					<li>Enclosures on those controllers get their own card, named after their disks, with their chip</li>
+				</ul>
 				<h3>What's New in About This Hack 5.5.8</h3>
 				<ul>
 					<li>Fix IOAudioHDA audio info showing HDMI controller instead of analog codec</li>
@@ -141,14 +146,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1708</sparkle:version>
-            <sparkle:shortVersionString>5.5.8</sparkle:shortVersionString>
+            <sparkle:version>1710</sparkle:version>
+            <sparkle:shortVersionString>5.6.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Wed, 16 Dec 2026 18:05:52 +0100</pubDate>
+            <pubDate>Thu, 17 Dec 2026 14:49:33 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.5.8/About.This.Hack.5.5.8.dmg"
-                length="8398132"
-                sparkle:edSignature="m8rwJzFsXh3wHG0p6BQeWZSDVUK5wFN6d4kYhY+myXOS/3FI9gqH+J6PJisBxyIseGqBFuDhxfncgBb7yBKvCQ=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.6.0/About.This.Hack.5.6.0.dmg"
+                length="8380640"
+                sparkle:edSignature="WH8V8v50RhN4Bm/vhjPg4ieRW3WJsf40hPaNZWOSuH69jr5zgZNXu805h9PD4KzFkZpAJGliNR9lfWJ51d/7Dw=="
                 type="application/octet-stream"
             />
         </item>

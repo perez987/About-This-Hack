@@ -1,5 +1,10 @@
 # Releases Changelog
 
+## 5.6.0 - Dec 17, 2026
+
+- Thunderbolt: Intel controllers that macOS has no bus for (Hackintosh cards in firmware-assisted mode) are now shown
+- Enclosures on those controllers get their own card, named after their disks, with their chip
+
 ## 5.5.8 - Dec 16, 2026
 
 - IOAudioHDA: Audio tab shows the analog codec (e.g. Realtek ALC1220) instead of the GPU's HDMI controller
