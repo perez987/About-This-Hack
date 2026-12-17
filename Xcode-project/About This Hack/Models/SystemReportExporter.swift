@@ -322,6 +322,16 @@ enum SystemReportExporter {
     nonisolated private static func thunderboltRows() -> [Row] {
         ThunderboltBusInspector.buses().map { bus in
             var parts: [String] = []
+            if bus.isPCIeTunnelOnly {
+                // Controller without a macOS bus: ports and what each tunnels.
+                parts.append("PCIe tunnel only, no macOS bus")
+                parts.append(bus.receptacles.map { receptacle in
+                    let device = bus.devices.first { $0.port == receptacle.id }
+                    let text = device.map { [$0.name, $0.chip].compactMap { $0 }.joined(separator: " — ") } ?? "Empty"
+                    return "Port \(receptacle.id): \(text)"
+                }.joined(separator: "; "))
+                return ("\(bus.kind) — \(bus.name)", parts.joined(separator: " · "))
+            }
             if bus.receptacles.count > 1 {
                 parts.append(bus.receptacles.map { "Port \($0.id) \($0.speed ?? "—")" }.joined(separator: ", "))
             } else {

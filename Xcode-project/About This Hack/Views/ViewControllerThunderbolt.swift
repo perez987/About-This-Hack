@@ -166,6 +166,23 @@ private struct ThunderboltCard: View {
             rows.append((NSLocalizedString(key, comment: ""), value))
         }
         switch card {
+        case let .bus(bus) where bus.isPCIeTunnelOnly:
+            // Controller without a macOS bus: what each port tunnels, no speeds.
+            add("thunderbolt.type", bus.kind)
+            add("thunderbolt.status", NSLocalizedString(
+                "thunderbolt.pcie_tunnel_only", value: "PCIe tunnel only, no macOS bus", comment: "Thunderbolt controller macOS has no bus for"
+            ))
+            for receptacle in bus.receptacles {
+                rows.append((
+                    String(
+                        format: NSLocalizedString("thunderbolt.port_number", value: "Port %@", comment: "Thunderbolt receptacle row label"),
+                        receptacle.id
+                    ),
+                    bus.devices.first { $0.port == receptacle.id }?.name
+                        ?? NSLocalizedString("thunderbolt.port_empty", value: "Empty", comment: "Thunderbolt port with nothing connected")
+                ))
+            }
+            add("thunderbolt.vendor", bus.vendor)
         case let .bus(bus):
             add("thunderbolt.type", bus.kind)
             if bus.receptacles.count > 1 {
@@ -197,7 +214,8 @@ private struct ThunderboltCard: View {
             }
         case let .device(device, bus):
             add("thunderbolt.vendor", device.vendor)
-            add("thunderbolt.bus", bus.name)
+            add("thunderbolt.chip", device.chip)
+            add(bus.isPCIeTunnelOnly ? "thunderbolt.controller" : "thunderbolt.bus", bus.name)
             add("thunderbolt.port", device.port)
             add("thunderbolt.connected_to", device.upstreamDevice)
             add("thunderbolt.speed", device.localizedSpeed)

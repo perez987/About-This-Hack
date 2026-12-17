@@ -300,6 +300,11 @@
 "thunderbolt.bus" = "Шина";
 "thunderbolt.connected_to" = "Подключено к";
 "thunderbolt.device" = "Устройство Thunderbolt";
+"thunderbolt.status" = "Состояние";
+"thunderbolt.pcie_tunnel_only" = "Только туннель PCIe, без шины macOS";
+"thunderbolt.port_empty" = "Пусто";
+"thunderbolt.chip" = "Чип";
+"thunderbolt.controller" = "Контроллер";
 
 /* Temperatures tab */
 "segment.title.temperatures" = "Температуры";

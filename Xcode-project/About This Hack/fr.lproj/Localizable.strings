@@ -299,6 +299,11 @@
 "thunderbolt.bus" = "Bus";
 "thunderbolt.connected_to" = "Connecté à";
 "thunderbolt.device" = "Appareil Thunderbolt";
+"thunderbolt.status" = "État";
+"thunderbolt.pcie_tunnel_only" = "Tunnel PCIe uniquement, sans bus macOS";
+"thunderbolt.port_empty" = "Vide";
+"thunderbolt.chip" = "Puce";
+"thunderbolt.controller" = "Contrôleur";
 
 /* Temperatures tab */
 "segment.title.temperatures" = "Températures";

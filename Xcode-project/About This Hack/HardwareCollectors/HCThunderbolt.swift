@@ -233,6 +233,9 @@ struct ThunderboltDeviceItem: Identifiable, Hashable, Sendable {
     let upstreamDevice: String?
     /// A disk enclosure: a disk behind a Thunderbolt tunnel was matched to it.
     var isStorage = false
+    /// PCIe chip of the device ("ASMedia ASM2464PD"), read from the
+    /// IORegistry when macOS has no Thunderbolt bus (`PCIeTunnelInspector`).
+    var chip: String? = nil
 
     /// SF Symbol guessed from the name: system_profiler gives no device class.
     /// nil when the name gives nothing away.
@@ -272,8 +275,16 @@ struct ThunderboltBusItem: Identifiable, Hashable, Sendable {
     let firmware: String?
     /// Every device on the bus, daisy-chained ones included.
     let devices: [ThunderboltDeviceItem]
+    /// A controller macOS has no Thunderbolt bus for (Hackintosh add-in card
+    /// or board controller in firmware-assisted mode): read from its PCIe
+    /// bridges by `PCIeTunnelInspector`, without speeds or firmware.
+    var isPCIeTunnelOnly = false
+    /// "Intel Maple Ridge (JHL8540)", for a controller read from the IORegistry.
+    var controllerName: String? = nil
+    /// "Thunderbolt 3", "Thunderbolt 4", for a controller read from the IORegistry.
+    var generation: String? = nil
 
-    var kind: String { isUSB4 ? "Thunderbolt / USB4" : "Thunderbolt" }
+    var kind: String { generation ?? (isUSB4 ? "Thunderbolt / USB4" : "Thunderbolt") }
 
     /// Receptacle numbers, "1" or "1, 2".
     var port: String? {
@@ -286,7 +297,8 @@ struct ThunderboltBusItem: Identifiable, Hashable, Sendable {
     }
 
     var name: String {
-        String(
+        if let controllerName { return controllerName }
+        return String(
             format: NSLocalizedString("thunderbolt.bus_name", value: "%@ · Bus %d", comment: "Thunderbolt bus card title"),
             kind, number
         )
@@ -295,7 +307,15 @@ struct ThunderboltBusItem: Identifiable, Hashable, Sendable {
 
 enum ThunderboltBusInspector {
 
+    /// The buses macOS reports; when it reports none, the Thunderbolt
+    /// controllers found among the PCIe bridges, with what is tunnelled
+    /// through them (`PCIeTunnelInspector`).
     nonisolated static func buses() -> [ThunderboltBusItem] {
+        let buses = profilerBuses()
+        return buses.isEmpty ? PCIeTunnelInspector.buses() : buses
+    }
+
+    nonisolated private static func profilerBuses() -> [ThunderboltBusItem] {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/sbin/system_profiler")
         process.arguments = ["SPThunderboltDataType", "-json"]
@@ -594,6 +614,279 @@ enum ThunderboltBusInspector {
                 device["_items"] as? [[String: Any]], busNumber: busNumber, upstream: name, port: port,
                 locate: locate, into: &result
             )
+        }
+    }
+}
+
+// MARK: - Controllers Without a macOS Bus
+//
+// On a Hackintosh the Thunderbolt controller (an add-in card such as the
+// GIGABYTE / MSI / ASUS Alpine, Titan or Maple Ridge cards, or the one on the
+// board) often works in firmware-assisted mode: the BIOS sets up the PCIe
+// tunnels and macOS sees the enclosures as plain PCIe devices, with no
+// Thunderbolt bus (system_profiler: "no_hardware" or "warning_no_family").
+// The controller still shows in the IORegistry as its PCIe bridges:
+//
+//   root port → UPSB (Intel bridge, e.g. 8086:1136)
+//                 ├ DSB0 → NHI (Thunderbolt host interface)
+//                 ├ DSB1 → port 1: what is tunnelled through it
+//                 ├ DSB2 → USB controller (xHCI)
+//                 └ DSB3 or DSB4 → port 2
+//
+// One card per controller, one per connected device (the disks under it give
+// its name). Speeds and firmware need the macOS Thunderbolt driver.
+
+/// What hangs from one downstream bridge (DSB) of a controller.
+struct PCIeTunnelBranch: Hashable, Sendable {
+    /// PCI device number of the downstream bridge: 0 is the NHI, 2 the xHCI.
+    let slot: Int
+    /// First PCI device behind the bridge, nil when nothing is connected.
+    let vendorID: Int?
+    let deviceID: Int?
+    /// Class and subclass of that device (0x0604 bridge, 0x0880 NHI, 0x0C03 USB).
+    let classCode: Int?
+    /// "Product Name" of the disks below, in IORegistry order.
+    let diskNames: [String]
+    /// "model" of the PCI endpoints below.
+    let models: [String]
+}
+
+/// A Thunderbolt controller as its PCIe bridges show it.
+struct PCIeTunnelController: Hashable, Sendable {
+    /// Device ID of the upstream bridge (UPSB).
+    let deviceID: Int
+    let branches: [PCIeTunnelBranch]
+}
+
+enum PCIeTunnelInspector {
+
+    /// Intel Thunderbolt controllers by the device ID of their upstream
+    /// bridge (the downstream bridges carry the same ID).
+    nonisolated static let controllers: [Int: (name: String, generation: String)] = [
+        0x1513: ("Intel Light Ridge", "Thunderbolt"),
+        0x1547: ("Intel Cactus Ridge (DSL3510)", "Thunderbolt"),
+        0x1549: ("Intel Cactus Ridge (DSL3310)", "Thunderbolt"),
+        0x1567: ("Intel Redwood Ridge (DSL4510)", "Thunderbolt 2"),
+        0x1569: ("Intel Redwood Ridge (DSL4410)", "Thunderbolt 2"),
+        0x156B: ("Intel Falcon Ridge (DSL5320)", "Thunderbolt 2"),
+        0x156D: ("Intel Falcon Ridge (DSL5520)", "Thunderbolt 2"),
+        0x1576: ("Intel Alpine Ridge (DSL6340)", "Thunderbolt 3"),
+        0x1578: ("Intel Alpine Ridge (DSL6540)", "Thunderbolt 3"),
+        0x15C0: ("Intel Alpine Ridge LP (JHL6240)", "Thunderbolt 3"),
+        0x15D3: ("Intel Alpine Ridge (JHL6340)", "Thunderbolt 3"),
+        0x15DA: ("Intel Alpine Ridge (JHL6540)", "Thunderbolt 3"),
+        0x15E7: ("Intel Titan Ridge (JHL7340)", "Thunderbolt 3"),
+        0x15EA: ("Intel Titan Ridge (JHL7540)", "Thunderbolt 3"),
+        0x15EF: ("Intel Titan Ridge (JHL7440)", "Thunderbolt 3"),
+        0x1133: ("Intel Maple Ridge (JHL8340)", "Thunderbolt 4"),
+        0x1136: ("Intel Maple Ridge (JHL8540)", "Thunderbolt 4"),
+    ]
+
+    /// PCIe chips of enclosures and docks, by vendor and device ID.
+    nonisolated static let chips: [Int: String] = [
+        0x1B21_2463: "ASMedia ASM2464PD",
+        0x1B21_2464: "ASMedia ASM2464PD",
+        0x8086_0B26: "Intel Goshen Ridge (JHL8440)",
+    ]
+
+    nonisolated static let vendors: [Int: String] = [
+        0x1002: "AMD", 0x1022: "AMD", 0x10DE: "NVIDIA", 0x1344: "Micron", 0x144D: "Samsung",
+        0x14E4: "Broadcom", 0x15B7: "Western Digital", 0x1912: "Renesas", 0x197B: "JMicron",
+        0x1987: "Phison", 0x1B21: "ASMedia", 0x1C5C: "SK hynix", 0x1D6A: "Aquantia",
+        0x126F: "Silicon Motion", 0x8086: "Intel",
+    ]
+
+    nonisolated static func buses() -> [ThunderboltBusItem] {
+        readControllers().enumerated().map { bus(from: $1, number: $0) }
+    }
+
+    /// The card data of a controller: its ports are the downstream bridges
+    /// other than the NHI and the USB controller, numbered in slot order.
+    nonisolated static func bus(from controller: PCIeTunnelController, number: Int) -> ThunderboltBusItem {
+        let known = controllers[controller.deviceID]
+        let controllerName = known?.name ?? String(format: "Intel Thunderbolt (8086:%04X)", controller.deviceID)
+        let ports = controller.branches
+            .filter { branch in
+                if let classCode = branch.classCode { return classCode != 0x0880 && classCode != 0x0C03 }
+                return branch.slot != 0 && branch.slot != 2
+            }
+            .sorted { $0.slot < $1.slot }
+
+        var devices: [ThunderboltDeviceItem] = []
+        let receptacles = ports.enumerated().map { index, branch in
+            let port = String(index + 1)
+            if let vendorID = branch.vendorID, let deviceID = branch.deviceID {
+                let chip = chips[vendorID << 16 | deviceID]
+                    ?? controllers[deviceID].flatMap { vendorID == 0x8086 ? $0.name : nil }
+                    ?? String(format: "%@ %04X:%04X", vendors[vendorID] ?? "PCI", vendorID, deviceID)
+                let name = branch.diskNames.isEmpty
+                    ? (branch.models.first ?? chip)
+                    : branch.diskNames.joined(separator: ", ")
+                devices.append(ThunderboltDeviceItem(
+                    id: "tb-pcie-\(number)-\(port)",
+                    name: name,
+                    vendor: vendors[vendorID],
+                    speed: nil,
+                    firmware: nil,
+                    busNumber: number,
+                    port: port,
+                    upstreamDevice: nil,
+                    isStorage: !branch.diskNames.isEmpty,
+                    chip: chip
+                ))
+            }
+            return ThunderboltReceptacle(id: port, speed: nil, isConnected: branch.vendorID != nil)
+        }
+        return ThunderboltBusItem(
+            id: "tb-pcie-\(number)",
+            number: number,
+            isUSB4: false,
+            receptacles: receptacles,
+            busSpeed: nil,
+            vendor: "Intel",
+            firmware: nil,
+            devices: devices,
+            isPCIeTunnelOnly: true,
+            controllerName: controllerName,
+            generation: known?.generation
+        )
+    }
+
+    // MARK: IORegistry
+
+    /// Every upstream bridge of a known Intel Thunderbolt controller that is
+    /// not itself tunnelled and does not hang from another one (its
+    /// downstream bridges share its device ID).
+    nonisolated private static func readControllers() -> [PCIeTunnelController] {
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(
+            kIOMainPortDefault, IOServiceMatching("IOPCIDevice"), &iterator
+        ) == KERN_SUCCESS else { return [] }
+        defer { IOObjectRelease(iterator) }
+        var result: [PCIeTunnelController] = []
+        while case let device = IOIteratorNext(iterator), device != 0 {
+            defer { IOObjectRelease(device) }
+            guard
+                pciID(device, "vendor-id") == 0x8086,
+                let deviceID = pciID(device, "device-id"),
+                controllers[deviceID] != nil,
+                classCode(device) == 0x0604,
+                property(device, "IOPCITunnelled") == nil,
+                !parentIsThunderboltBridge(device)
+            else { continue }
+            var branches: [PCIeTunnelBranch] = []
+            forEachPCIChild(of: device) { bridge in
+                branches.append(branch(bridge))
+            }
+            result.append(PCIeTunnelController(deviceID: deviceID, branches: branches))
+        }
+        return result
+    }
+
+    nonisolated private static func branch(_ bridge: io_registry_entry_t) -> PCIeTunnelBranch {
+        var first: (vendor: Int?, device: Int?, classCode: Int?)?
+        forEachPCIChild(of: bridge) { child in
+            if first == nil {
+                first = (pciID(child, "vendor-id"), pciID(child, "device-id"), classCode(child))
+            }
+        }
+        var disks: [String] = []
+        var models: [String] = []
+        var iterator: io_iterator_t = 0
+        if IORegistryEntryCreateIterator(
+            bridge, kIOServicePlane, IOOptionBits(kIORegistryIterateRecursively), &iterator
+        ) == KERN_SUCCESS {
+            while case let entry = IOIteratorNext(iterator), entry != 0 {
+                defer { IOObjectRelease(entry) }
+                if IOObjectConformsTo(entry, "IOBlockStorageDevice") != 0,
+                   let characteristics = property(entry, "Device Characteristics") as? [String: Any],
+                   let name = (characteristics["Product Name"] as? String)?.trimmingCharacters(in: .whitespaces),
+                   !name.isEmpty {
+                    disks.append(name)
+                } else if IOObjectConformsTo(entry, "IOPCIDevice") != 0, classCode(entry) != 0x0604,
+                          let model = text(property(entry, "model")), !model.isEmpty {
+                    models.append(model)
+                }
+            }
+            IOObjectRelease(iterator)
+        }
+        return PCIeTunnelBranch(
+            slot: slot(of: bridge),
+            vendorID: first?.vendor,
+            deviceID: first?.device,
+            classCode: first?.classCode,
+            diskNames: disks,
+            models: models
+        )
+    }
+
+    /// Calls `body` with every PCI device one bridge below `device`
+    /// (IOPCIDevice → IOPCI2PCIBridge → IOPCIDevice in the IOService plane).
+    nonisolated private static func forEachPCIChild(
+        of device: io_registry_entry_t, _ body: (io_registry_entry_t) -> Void
+    ) {
+        forEachChild(of: device) { bridge in
+            guard IOObjectConformsTo(bridge, "IOPCI2PCIBridge") != 0 else { return }
+            forEachChild(of: bridge) { child in
+                if IOObjectConformsTo(child, "IOPCIDevice") != 0 { body(child) }
+            }
+        }
+    }
+
+    nonisolated private static func forEachChild(
+        of entry: io_registry_entry_t, _ body: (io_registry_entry_t) -> Void
+    ) {
+        var iterator: io_iterator_t = 0
+        guard IORegistryEntryGetChildIterator(entry, kIOServicePlane, &iterator) == KERN_SUCCESS else { return }
+        defer { IOObjectRelease(iterator) }
+        while case let child = IOIteratorNext(iterator), child != 0 {
+            body(child)
+            IOObjectRelease(child)
+        }
+    }
+
+    /// Whether the PCI device above `device` (through its IOPCI2PCIBridge)
+    /// is a Thunderbolt bridge: then `device` is a downstream bridge.
+    nonisolated private static func parentIsThunderboltBridge(_ device: io_registry_entry_t) -> Bool {
+        var bridge: io_registry_entry_t = 0
+        guard IORegistryEntryGetParentEntry(device, kIOServicePlane, &bridge) == KERN_SUCCESS else { return false }
+        defer { IOObjectRelease(bridge) }
+        var parent: io_registry_entry_t = 0
+        guard IORegistryEntryGetParentEntry(bridge, kIOServicePlane, &parent) == KERN_SUCCESS else { return false }
+        defer { IOObjectRelease(parent) }
+        guard IOObjectConformsTo(parent, "IOPCIDevice") != 0 else { return false }
+        return pciID(parent, "vendor-id") == 0x8086 && pciID(parent, "device-id").map { controllers[$0] != nil } == true
+    }
+
+    /// PCI device number from the location in the IOService plane ("3" or "1c,4").
+    nonisolated private static func slot(of device: io_registry_entry_t) -> Int {
+        var buffer = [CChar](repeating: 0, count: 128)
+        guard IORegistryEntryGetLocationInPlane(device, kIOServicePlane, &buffer) == KERN_SUCCESS else { return -1 }
+        let location = String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+        return location.split(separator: ",").first.flatMap { Int($0, radix: 16) } ?? -1
+    }
+
+    nonisolated private static func property(_ entry: io_registry_entry_t, _ key: String) -> Any? {
+        IORegistryEntryCreateCFProperty(entry, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
+    }
+
+    /// vendor-id / device-id: 4 bytes, little endian, low 16 bits used.
+    nonisolated private static func pciID(_ entry: io_registry_entry_t, _ key: String) -> Int? {
+        guard let data = property(entry, key) as? Data, data.count >= 2 else { return nil }
+        return Int(data[data.startIndex]) | Int(data[data.startIndex + 1]) << 8
+    }
+
+    /// class-code <00040600> (0x00060400) → 0x0604.
+    nonisolated private static func classCode(_ entry: io_registry_entry_t) -> Int? {
+        guard let data = property(entry, "class-code") as? Data, data.count >= 3 else { return nil }
+        return Int(data[data.startIndex + 1]) | Int(data[data.startIndex + 2]) << 8
+    }
+
+    nonisolated private static func text(_ value: Any?) -> String? {
+        switch value {
+        case let string as String: string.trimmingCharacters(in: .whitespaces)
+        case let data as Data: String(decoding: data.prefix { $0 != 0 }, as: UTF8.self).trimmingCharacters(in: .whitespaces)
+        default: nil
         }
     }
 }

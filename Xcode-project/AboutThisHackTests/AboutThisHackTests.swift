@@ -712,3 +712,52 @@ final class StringExtensionTests: XCTestCase {
         XCTAssertEqual("😀 Intel(R)".removedRegexMatches(pattern: #"\(R\)"#), "😀 Intel")
     }
 }
+
+/// Controllers macOS has no Thunderbolt bus for, read from their PCIe bridges.
+/// Data of a tester: MSI Maple Ridge card (UPSB 8086:1136) with two ASMedia
+/// ASM2464PD enclosures, system_profiler reporting "warning_no_family".
+final class PCIeTunnelTests: XCTestCase {
+    func testMapleRidgeWithTwoEnclosures() throws {
+        let controller = PCIeTunnelController(deviceID: 0x1136, branches: [
+            PCIeTunnelBranch(slot: 0, vendorID: 0x8086, deviceID: 0x15EB, classCode: 0x0880, diskNames: [], models: []),
+            PCIeTunnelBranch(slot: 1, vendorID: 0x1B21, deviceID: 0x2463, classCode: 0x0604, diskNames: ["Samsung SSD 980 PRO 2TB"], models: []),
+            PCIeTunnelBranch(slot: 2, vendorID: 0x8086, deviceID: 0x1138, classCode: 0x0C03, diskNames: [], models: ["Intel JHL8540 Maple Ridge USB4 Controller"]),
+            PCIeTunnelBranch(slot: 3, vendorID: 0x1B21, deviceID: 0x2463, classCode: 0x0604, diskNames: ["CT1000P3SSD8"], models: []),
+        ])
+        let bus = PCIeTunnelInspector.bus(from: controller, number: 0)
+        XCTAssertTrue(bus.isPCIeTunnelOnly)
+        XCTAssertEqual(bus.name, "Intel Maple Ridge (JHL8540)")
+        XCTAssertEqual(bus.kind, "Thunderbolt 4")
+        XCTAssertEqual(bus.receptacles.map(\.id), ["1", "2"])
+        XCTAssertEqual(bus.receptacles.map(\.isConnected), [true, true])
+        XCTAssertEqual(bus.devices.map(\.name), ["Samsung SSD 980 PRO 2TB", "CT1000P3SSD8"])
+        XCTAssertEqual(bus.devices.map(\.port), ["1", "2"])
+        XCTAssertEqual(bus.devices.map(\.chip), ["ASMedia ASM2464PD", "ASMedia ASM2464PD"])
+        XCTAssertTrue(bus.devices.allSatisfy(\.isStorage))
+    }
+
+    func testAlpineRidgeWithoutNHIOrDevices() {
+        // Firmware-assisted mode may hide the NHI: empty slot 0 is not a port.
+        let controller = PCIeTunnelController(deviceID: 0x15DA, branches: [
+            PCIeTunnelBranch(slot: 0, vendorID: nil, deviceID: nil, classCode: nil, diskNames: [], models: []),
+            PCIeTunnelBranch(slot: 1, vendorID: nil, deviceID: nil, classCode: nil, diskNames: [], models: []),
+            PCIeTunnelBranch(slot: 2, vendorID: 0x8086, deviceID: 0x15DB, classCode: 0x0C03, diskNames: [], models: []),
+            PCIeTunnelBranch(slot: 4, vendorID: nil, deviceID: nil, classCode: nil, diskNames: [], models: []),
+        ])
+        let bus = PCIeTunnelInspector.bus(from: controller, number: 0)
+        XCTAssertEqual(bus.name, "Intel Alpine Ridge (JHL6540)")
+        XCTAssertEqual(bus.kind, "Thunderbolt 3")
+        XCTAssertEqual(bus.receptacles.map(\.id), ["1", "2"])
+        XCTAssertTrue(bus.devices.isEmpty)
+    }
+
+    func testUnknownEnclosureChipIsNamedByVendor() throws {
+        let controller = PCIeTunnelController(deviceID: 0x15EA, branches: [
+            PCIeTunnelBranch(slot: 1, vendorID: 0x1D6A, deviceID: 0x07B1, classCode: 0x0200, diskNames: [], models: ["AQC107"]),
+        ])
+        let device = try XCTUnwrap(PCIeTunnelInspector.bus(from: controller, number: 0).devices.first)
+        XCTAssertEqual(device.name, "AQC107")
+        XCTAssertEqual(device.chip, "Aquantia 1D6A:07B1")
+        XCTAssertFalse(device.isStorage)
+    }
+}
