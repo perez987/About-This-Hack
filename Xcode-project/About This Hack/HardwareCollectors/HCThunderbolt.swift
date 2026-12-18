@@ -645,7 +645,8 @@ struct PCIeTunnelBranch: Hashable, Sendable {
     let deviceID: Int?
     /// Class and subclass of that device (0x0604 bridge, 0x0880 NHI, 0x0C03 USB).
     let classCode: Int?
-    /// "Product Name" of the disks below, in IORegistry order.
+    /// "Product Name" of the disks below reached over PCIe (NVMe, AHCI), in
+    /// IORegistry order. USB disks on a dock's USB controller do not count.
     let diskNames: [String]
     /// "model" of the PCI endpoints below.
     let models: [String]
@@ -673,8 +674,8 @@ enum PCIeTunnelInspector {
         0x1576: ("Intel Alpine Ridge (DSL6340)", "Thunderbolt 3"),
         0x1578: ("Intel Alpine Ridge (DSL6540)", "Thunderbolt 3"),
         0x15C0: ("Intel Alpine Ridge LP (JHL6240)", "Thunderbolt 3"),
-        0x15D3: ("Intel Alpine Ridge (JHL6340)", "Thunderbolt 3"),
-        0x15DA: ("Intel Alpine Ridge (JHL6540)", "Thunderbolt 3"),
+        0x15D3: ("Intel Alpine Ridge (JHL6540)", "Thunderbolt 3"),
+        0x15DA: ("Intel Alpine Ridge (JHL6340)", "Thunderbolt 3"),
         0x15E7: ("Intel Titan Ridge (JHL7340)", "Thunderbolt 3"),
         0x15EA: ("Intel Titan Ridge (JHL7540)", "Thunderbolt 3"),
         0x15EF: ("Intel Titan Ridge (JHL7440)", "Thunderbolt 3"),
@@ -798,10 +799,15 @@ enum PCIeTunnelInspector {
         ) == KERN_SUCCESS {
             while case let entry = IOIteratorNext(iterator), entry != 0 {
                 defer { IOObjectRelease(entry) }
-                if IOObjectConformsTo(entry, "IOBlockStorageDevice") != 0,
-                   let characteristics = property(entry, "Device Characteristics") as? [String: Any],
-                   let name = (characteristics["Product Name"] as? String)?.trimmingCharacters(in: .whitespaces),
-                   !name.isEmpty {
+                if IOObjectConformsTo(entry, "IOBlockStorageDevice") != 0 {
+                    // A dock is named after its enclosure disks, not after a
+                    // USB stick plugged into its USB ports.
+                    let interconnect = (property(entry, "Protocol Characteristics") as? [String: Any])?["Physical Interconnect"] as? String
+                    guard isPCIeDisk(interconnect: interconnect), !hangsFromUSB(entry),
+                          let characteristics = property(entry, "Device Characteristics") as? [String: Any],
+                          let name = (characteristics["Product Name"] as? String)?.trimmingCharacters(in: .whitespaces),
+                          !name.isEmpty
+                    else { continue }
                     disks.append(name)
                 } else if IOObjectConformsTo(entry, "IOPCIDevice") != 0, classCode(entry) != 0x0604,
                           let model = text(property(entry, "model")), !model.isEmpty {
@@ -818,6 +824,35 @@ enum PCIeTunnelInspector {
             diskNames: disks,
             models: models
         )
+    }
+
+    /// Whether a disk counts for naming a tunnelled device: everything but
+    /// USB ("USB", also for UAS), so NVMe ("PCI-Express") and AHCI ("SATA")
+    /// disks of an enclosure do, a USB stick on a dock does not.
+    nonisolated static func isPCIeDisk(interconnect: String?) -> Bool {
+        guard let interconnect else { return true }
+        return !interconnect.localizedCaseInsensitiveContains("USB")
+    }
+
+    /// Whether a USB device sits above `entry` in the IOService plane.
+    nonisolated private static func hangsFromUSB(_ entry: io_registry_entry_t) -> Bool {
+        var current = entry
+        IOObjectRetain(current)
+        while current != 0 {
+            if IOObjectConformsTo(current, "IOUSBHostDevice") != 0 || IOObjectConformsTo(current, "IOUSBDevice") != 0 {
+                IOObjectRelease(current)
+                return true
+            }
+            if IOObjectConformsTo(current, "IOPCIDevice") != 0 {
+                IOObjectRelease(current)
+                return false
+            }
+            var parent: io_registry_entry_t = 0
+            let status = IORegistryEntryGetParentEntry(current, kIOServicePlane, &parent)
+            IOObjectRelease(current)
+            current = status == KERN_SUCCESS ? parent : 0
+        }
+        return false
     }
 
     /// Calls `body` with every PCI device one bridge below `device`

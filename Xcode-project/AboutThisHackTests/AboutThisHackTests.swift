@@ -738,10 +738,10 @@ final class PCIeTunnelTests: XCTestCase {
 
     func testAlpineRidgeWithoutNHIOrDevices() {
         // Firmware-assisted mode may hide the NHI: empty slot 0 is not a port.
-        let controller = PCIeTunnelController(deviceID: 0x15DA, branches: [
+        let controller = PCIeTunnelController(deviceID: 0x15D3, branches: [
             PCIeTunnelBranch(slot: 0, vendorID: nil, deviceID: nil, classCode: nil, diskNames: [], models: []),
             PCIeTunnelBranch(slot: 1, vendorID: nil, deviceID: nil, classCode: nil, diskNames: [], models: []),
-            PCIeTunnelBranch(slot: 2, vendorID: 0x8086, deviceID: 0x15DB, classCode: 0x0C03, diskNames: [], models: []),
+            PCIeTunnelBranch(slot: 2, vendorID: 0x8086, deviceID: 0x15D4, classCode: 0x0C03, diskNames: [], models: []),
             PCIeTunnelBranch(slot: 4, vendorID: nil, deviceID: nil, classCode: nil, diskNames: [], models: []),
         ])
         let bus = PCIeTunnelInspector.bus(from: controller, number: 0)
@@ -749,6 +749,13 @@ final class PCIeTunnelTests: XCTestCase {
         XCTAssertEqual(bus.kind, "Thunderbolt 3")
         XCTAssertEqual(bus.receptacles.map(\.id), ["1", "2"])
         XCTAssertTrue(bus.devices.isEmpty)
+    }
+
+    func testOnlyPCIeDisksNameADevice() {
+        XCTAssertTrue(PCIeTunnelInspector.isPCIeDisk(interconnect: "PCI-Express"))
+        XCTAssertTrue(PCIeTunnelInspector.isPCIeDisk(interconnect: "SATA"))
+        XCTAssertTrue(PCIeTunnelInspector.isPCIeDisk(interconnect: nil))
+        XCTAssertFalse(PCIeTunnelInspector.isPCIeDisk(interconnect: "USB"))
     }
 
     func testUnknownEnclosureChipIsNamedByVendor() throws {

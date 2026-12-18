@@ -234,7 +234,9 @@ Steps:
 
 Options for `release.sh`:
 
-- `DMG_ONLY=1` reuses the app notarized in the last full run and only rebuilds the DMG, which is handy for trying DMG layouts (the window background is in `Xcode-project/Backgrounds/`).
+- `DMG_ONLY=1 ./Scripts/release.sh` reuses the app notarized in the last full run and only rebuilds the DMG, which is handy for trying DMG layouts (the window background is in `Xcode-project/Backgrounds/`)
+-  'ALLOW_DIRTY=1./Scripts/release.sh` builds even with uncommitted changes (test DMG only: publish.sh refuses to publish it).
+
 
 ## Credits
 
