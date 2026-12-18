@@ -1,5 +1,10 @@
 # Releases Changelog
 
+## 5.6.1 - Dec 18, 2026
+
+- Thunderbolt: fixed the names of two Intel Alpine Ridge controllers (JHL6540 and JHL6340 were swapped)
+- Thunderbolt: on controllers without a macOS bus, a dock is no longer named after a USB disk plugged into it
+
 ## 5.6.0 - Dec 17, 2026
 
 - Thunderbolt: Intel controllers that macOS has no bus for (Hackintosh cards in firmware-assisted mode) are now shown
