@@ -8,6 +8,7 @@
 				<ul>
 					<li>Thunderbolt: fixed the names of two Intel Alpine Ridge controllers (JHL6540 and JHL6340 were swapped)</li>
 					<li>Thunderbolt: on controllers without a macOS bus, a dock is no longer named after a USB disk plugged into it</li>
+					<li>Add an option to switch the primary network when more than one network is active</li>
 				</ul>
 				<h3>What's New in About This Hack-glass 5.6.0</h3>
 				<ul>
