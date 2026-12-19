@@ -768,3 +768,32 @@ final class PCIeTunnelTests: XCTestCase {
         XCTAssertFalse(device.isStorage)
     }
 }
+
+// MARK: - Network traffic
+
+final class NetworkTrafficTests: XCTestCase {
+    private typealias Counters = NetworkTrafficSampler.Counters
+
+    func testDeltaAddsInterfacesAndIgnoresNewAndResetOnes() {
+        let delta = NetworkTrafficSampler.delta(
+            from: [
+                "en0": Counters(received: 100, sent: 10),
+                "en1": Counters(received: 5_000_000_000, sent: 50),
+                "en2": Counters(received: 900, sent: 900),
+            ],
+            to: [
+                "en0": Counters(received: 150, sent: 30),
+                "en1": Counters(received: 5_000_000_200, sent: 50),
+                "en2": Counters(received: 1, sent: 2),  // plugged again
+                "en5": Counters(received: 70_000, sent: 70_000),  // just appeared
+            ]
+        )
+        XCTAssertEqual(delta, Counters(received: 250, sent: 20))
+    }
+
+    func testReadCountersReturnsOnlyEnInterfaces() {
+        let names = NetworkTrafficSampler.readCounters().keys
+        XCTAssertFalse(names.isEmpty)
+        XCTAssertTrue(names.allSatisfy { $0.hasPrefix("en") })
+    }
+}

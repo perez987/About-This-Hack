@@ -2,11 +2,11 @@
 //  HCNetwork.swift
 //  About This Hack
 //
-//  Collects information about every active network connection: each network
-//  service with an IPv4 address that is not self-assigned (169.254.x.x), the
-//  ones System Settings shows as Connected. The primary interface (from
-//  SystemConfiguration, the same source macOS uses for routing) comes first,
-//  then the others in service order. Details come from `system_profiler SPNetworkDataType`,
+//  Collects the network connections of the current location, as System Settings
+//  lists them. Active ones (with an IPv4 address that is not self-assigned,
+//  169.254.x.x) carry their details and come first: the primary interface (from
+//  SystemConfiguration, the same source macOS uses for routing), then the others
+//  in service order. Inactive ones only have a name and an interface. Details come from `system_profiler SPNetworkDataType`,
 //  `SPEthernetDataType` (controller name), CoreWLAN (Wi-Fi; `SPAirPortDataType` only as
 //  a fallback because it takes several seconds) and `ifconfig`.
 //
@@ -34,6 +34,9 @@ enum NetworkKind: Sendable {
 }
 
 struct NetworkInfo: Sendable, Equatable, Identifiable {
+    /// Connected: has an IPv4 address that is not self-assigned. Inactive
+    /// connections have no details.
+    var isActive = false
     /// The interface macOS routes traffic through.
     var isPrimary = false
     var kind: NetworkKind = .other
@@ -57,7 +60,6 @@ struct NetworkInfo: Sendable, Equatable, Identifiable {
     var channel = ""
     var txRate = ""
 
-    var hasData: Bool { !bsdName.isEmpty && !ipv4.isEmpty }
     var id: String { bsdName + "/" + serviceName }
 }
 
@@ -75,7 +77,7 @@ final class HCNetwork: @unchecked Sendable {
 
     private init() {}
 
-    /// Cached active connections (primary first), or nil while the first collection
+    /// Cached connections (primary first, inactive last), or nil while the first collection
     /// is still running. Never blocks: safe on the main thread.
     func cachedNetworkInfo() -> [NetworkInfo]? {
         condition.lock()
@@ -83,7 +85,7 @@ final class HCNetwork: @unchecked Sendable {
         return cached
     }
 
-    /// Cached active connections. The first call computes them; never call it first
+    /// Cached connections. The first call computes them; never call it first
     /// from the main thread.
     func getNetworkInfo() -> [NetworkInfo] {
         cachedNetworkInfo() ?? refresh()
@@ -131,15 +133,26 @@ final class HCNetwork: @unchecked Sendable {
         )
         let primary = primaryInterface()
 
-        // Active: an IPv4 address that is not self-assigned. One card per interface
+        // Active: an IPv4 address that is not self-assigned. One row per interface
         // (the first service in order when several share it).
         var seen = Set<String>()
-        let active = services
+        let sorted = services.sorted {
+            Self.displayOrder($0, $1, primary: primary)
+        }
+        let active = sorted
             .filter { !Self.routableIPv4(ipv4Addresses($0)).isEmpty }
-            .sorted { Self.displayOrder($0, $1, primary: primary) }
             .filter { seen.insert($0["interface"] as? String ?? UUID().uuidString).inserted }
 
-        // Read once for all the cards, only when a card needs them.
+        let inactive = sorted
+            .filter { Self.routableIPv4(ipv4Addresses($0)).isEmpty }
+            .map { service in
+                var info = basicInfo(service)
+                // Only to show itlwm as Wi-Fi.
+                addRegistryController(to: &info)
+                return info
+            }
+
+        // Read once for all the rows, only when a row needs them.
         var ethernetControllers: [[String: Any]]?
         return active.map { service in
             var info = details(service)
@@ -158,11 +171,11 @@ final class HCNetwork: @unchecked Sendable {
             }
             addRegistryController(to: &info)
             return info
-        }
+        } + inactive
     }
 
-    /// Fields read from the SPNetworkDataType service and from ifconfig.
-    private func details(_ service: [String: Any]) -> NetworkInfo {
+    /// Name, interface and kind: all there is to know about an inactive connection.
+    private func basicInfo(_ service: [String: Any]) -> NetworkInfo {
         var info = NetworkInfo()
         info.serviceName = service["_name"] as? String ?? ""
         info.bsdName = service["interface"] as? String ?? ""
@@ -174,6 +187,13 @@ final class HCNetwork: @unchecked Sendable {
             hardware: hardware
         )
         info.typeName = Self.typeName(info.kind, fallback: type)
+        return info
+    }
+
+    /// Fields read from the SPNetworkDataType service and from ifconfig.
+    private func details(_ service: [String: Any]) -> NetworkInfo {
+        var info = basicInfo(service)
+        info.isActive = true
 
         let ipv4 = service["IPv4"] as? [String: Any] ?? [:]
         info.ipv4 = Self.routableIPv4(ipv4Addresses(service))
@@ -506,6 +526,75 @@ final class HCNetwork: @unchecked Sendable {
                 comment: "Thunderbolt Bridge"
             )
         case .other: fallback
+        }
+    }
+}
+
+// MARK: - Network Changes
+
+/// Tells when the network configuration changes: an interface connected or
+/// disconnected, an address assigned, a service added, removed or reordered.
+enum NetworkChanges {
+    private final class Observer: @unchecked Sendable {
+        let continuation: AsyncStream<Void>.Continuation
+        var store: SCDynamicStore?
+
+        init(_ continuation: AsyncStream<Void>.Continuation) {
+            self.continuation = continuation
+        }
+    }
+
+    /// One element per change, several in a row merged into one while the reader
+    /// is busy. Stops observing when the reading task is cancelled.
+    static func stream() -> AsyncStream<Void> {
+        AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
+            let observer = Observer(continuation)
+            var context = SCDynamicStoreContext(
+                version: 0,
+                info: Unmanaged.passUnretained(observer).toOpaque(),
+                retain: { pointer in
+                    _ = Unmanaged<Observer>.fromOpaque(pointer).retain()
+                    return pointer
+                },
+                release: { Unmanaged<Observer>.fromOpaque($0).release() },
+                copyDescription: nil
+            )
+            guard
+                let store = SCDynamicStoreCreate(
+                    nil,
+                    "AboutThisHack.NetworkChanges" as CFString,
+                    { _, _, info in
+                        guard let info else { return }
+                        Unmanaged<Observer>.fromOpaque(info)
+                            .takeUnretainedValue().continuation.yield()
+                    },
+                    &context
+                )
+            else {
+                continuation.finish()
+                return
+            }
+            SCDynamicStoreSetNotificationKeys(
+                store,
+                [
+                    "State:/Network/Global/IPv4", "Setup:/Network/Global/IPv4",
+                ] as CFArray,
+                [
+                    "State:/Network/Interface/.*/(IPv4|Link)",
+                    "Setup:/Network/Service/[^/]+",
+                ] as CFArray
+            )
+            SCDynamicStoreSetDispatchQueue(
+                store,
+                DispatchQueue(label: "AboutThisHack.NetworkChanges")
+            )
+            observer.store = store
+            continuation.onTermination = { _ in
+                if let store = observer.store {
+                    SCDynamicStoreSetDispatchQueue(store, nil)
+                }
+                observer.store = nil
+            }
         }
     }
 }

@@ -152,6 +152,12 @@
 "menu.window.network" = "Rete";
 "network.none" = "Nessuna connessione di rete attiva";
 "network.primary" = "Connessione principale";
+"network.traffic" = "Traffico di rete";
+"network.download" = "Download";
+"network.upload" = "Upload";
+"network.per_sec" = "/s";
+"network.connected" = "Connesso";
+"network.not_connected" = "Non connesso";
 "network.type.ethernet" = "Ethernet";
 "network.type.wifi" = "Wi-Fi";
 "network.type.iphone" = "iPhone (USB)";

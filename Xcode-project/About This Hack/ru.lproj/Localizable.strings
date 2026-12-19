@@ -152,6 +152,12 @@
 "menu.window.network" = "Сеть";
 "network.none" = "Нет активного сетевого подключения";
 "network.primary" = "Основное подключение";
+"network.traffic" = "Сетевой трафик";
+"network.download" = "Загрузка";
+"network.upload" = "Отправка";
+"network.per_sec" = "/с";
+"network.connected" = "Подключено";
+"network.not_connected" = "Не подключено";
 "network.type.ethernet" = "Ethernet";
 "network.type.wifi" = "Wi-Fi";
 "network.type.iphone" = "iPhone (USB)";

@@ -57,6 +57,7 @@
 		VCAUDIO0000000000000001 /* ViewControllerAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCAUDIO0000000000000002 /* ViewControllerAudio.swift */; };
 		VCBLUETOOTH00000000000001 /* ViewControllerBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */; };
 		VCNETWORK00000000000001 /* ViewControllerNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCNETWORK00000000000002 /* ViewControllerNetwork.swift */; };
+		NETTRAFFIC0000000000001 /* NetworkTrafficCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = NETTRAFFIC0000000000002 /* NetworkTrafficCard.swift */; };
 		VCTEMPERATURES0000000001 /* ViewControllerTemperatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCTEMPERATURES0000000002 /* ViewControllerTemperatures.swift */; };
 		VCTHUNDERB0000000000001 /* ViewControllerThunderbolt.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCTHUNDERB0000000000002 /* ViewControllerThunderbolt.swift */; };
 /* End PBXBuildFile section */
@@ -143,6 +144,7 @@
 		VCAUDIO0000000000000002 /* ViewControllerAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerAudio.swift; sourceTree = "<group>"; };
 		VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerBluetooth.swift; sourceTree = "<group>"; };
 		VCNETWORK00000000000002 /* ViewControllerNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerNetwork.swift; sourceTree = "<group>"; };
+		NETTRAFFIC0000000000002 /* NetworkTrafficCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkTrafficCard.swift; sourceTree = "<group>"; };
 		VCTEMPERATURES0000000002 /* ViewControllerTemperatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerTemperatures.swift; sourceTree = "<group>"; };
 		VCTHUNDERB0000000000002 /* ViewControllerThunderbolt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerThunderbolt.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -242,6 +244,7 @@
 				VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */,
 				58B988D326D7ABFE0092EC5B /* ViewControllerDisplays.swift */,
 				VCNETWORK00000000000002 /* ViewControllerNetwork.swift */,
+				NETTRAFFIC0000000000002 /* NetworkTrafficCard.swift */,
 				VCTEMPERATURES0000000002 /* ViewControllerTemperatures.swift */,
 				VCTHUNDERB0000000000002 /* ViewControllerThunderbolt.swift */,
 				58B988D626D7ACD70092EC5B /* ViewControllerStorage.swift */,
@@ -422,6 +425,7 @@
 				STORAGECARDVIEW00000001 /* StorageCardView.swift in Sources */,
 				PAGEDCAROUSEL0000000001 /* PagedCarousel.swift in Sources */,
 				VCNETWORK00000000000001 /* ViewControllerNetwork.swift in Sources */,
+				NETTRAFFIC0000000000001 /* NetworkTrafficCard.swift in Sources */,
 				VCTHUNDERB0000000000001 /* ViewControllerThunderbolt.swift in Sources */,
 				VCBLUETOOTH00000000000001 /* ViewControllerBluetooth.swift in Sources */,
 				D9E195DA2F1184F5009E9F91 /* SettingsView.swift in Sources */,
@@ -623,7 +627,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1711;
+				CURRENT_PROJECT_VERSION = 1712;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
@@ -640,7 +644,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 5.6.1;
+				MARKETING_VERSION = 5.6.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.0xCUBE.About-This-Hack";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -661,7 +665,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1711;
+				CURRENT_PROJECT_VERSION = 1712;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
@@ -678,7 +682,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 5.6.1;
+				MARKETING_VERSION = 5.6.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.0xCUBE.About-This-Hack";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

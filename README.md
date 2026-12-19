@@ -35,7 +35,7 @@ Some will like it, some won't, and many others would have done it differently (p
 - App is certified by Apple
 - Fast first data display
 - Scripts to automate the release creation and the DMG upload to GitHub with app cast.xml update
-- Add network tab showing info of the active connections (one card per connection)
+- Add network tab showing the network traffic and the list of connections, active and inactive, with the details of the active ones
 - Add Bluetooth tab showing device information
 - Add Thunderbolt tab showing the Thunderbolt / USB4 buses and the connected devices
 - Add Temperatures tab showing the temperature sensors (CPU, GPU, SSD, memory...), on real Macs only.
@@ -107,7 +107,9 @@ When SimpleHDA is active alongside AppleALC, the integrated audio driver is show
 
 ## Network tab
 
-The network tab shows information of the active connections, one card per connection in a carousel (as in the Displays tab):
+The network tab shows the network traffic (download and upload speed, with a chart of the last seconds) and the list of connections, as in System Settings. The design comes from the Network tab of [AboutThisMac](https://github.com/perez987/AboutThisMac):
+
+- Active connections have a chevron that shows their details; inactive ones are greyed out
 
 - A connection is active when it has an IPv4 address that is not self-assigned (169.254.x.x): the ones System Settings shows as Connected
 - The primary connection (the one macOS routes traffic through) comes first and, when there is more than one, is marked as such; the others follow in System Settings service order
@@ -131,7 +133,7 @@ The Bluetooth tab shows information of the active device in interactive mode: bu
 
 ## Thunderbolt tab
 
-The Thunderbolt tab shows the Thunderbolt / USB4 buses first, with or without devices, and then the devices connected to them (docks, displays, audio interfaces, disk enclosures...), one card per bus or device in a carousel (as in the Displays, Storage and Network tabs):
+The Thunderbolt tab shows the Thunderbolt / USB4 buses first, with or without devices, and then the devices connected to them (docks, displays, audio interfaces, disk enclosures...), one card per bus or device in a carousel (as in the Displays and Storage tabs):
 
 - Bus cards: type, port, speed, vendor, firmware and connected devices
 - Device cards: vendor, bus and port, the device they are daisy-chained to, speed and firmware
