@@ -1,5 +1,10 @@
 # Releases Changelog
 
+## 5.6.2 - Dec 19, 2026
+
+- Redesign Network tab with traffic chart and connection list
+- Design based on the Network tab of iTGower/AboutThisMac
+
 ## 5.6.1 - Dec 18, 2026
 
 - Thunderbolt: fixed the names of two Intel Alpine Ridge controllers (JHL6540 and JHL6340 were swapped)
