@@ -43,7 +43,6 @@ About-This-Hack/
 ├── appcast-6.xml                      ← Sparkle feed read by SUFeedURL (updated by Scripts/publish.sh)
 ├── appcast-6glass.xml                 ← Sparkle feed of the glass variant (updated by publish.sh run in About-This-Hack-glass)
 ├── appcast.xml                        ← Sparkle feed of 4.x (updated by Scripts/publish.sh of About-This-Hack-4)
-├── appcast-6glass-beta.xml            ← older feed, not touched by the scripts
 ├── Scripts/                           ← release.sh and publish.sh (see Releasing)
 ├── Distribute/                        ← DMGs built by release.sh (git-ignored)
 └── Xcode-project/
