@@ -311,6 +311,9 @@ enum ThunderboltBusInspector {
     /// controllers found among the PCIe bridges, with what is tunnelled
     /// through them (`PCIeTunnelInspector`).
     nonisolated static func buses() -> [ThunderboltBusItem] {
+        #if DEBUG
+        if ThunderboltDemo.isEnabled { return ThunderboltDemo.buses() }
+        #endif
         let buses = profilerBuses()
         return buses.isEmpty ? PCIeTunnelInspector.buses() : buses
     }
@@ -997,3 +1000,32 @@ final class ThunderboltStore: Sendable {
         }
     }
 }
+
+// MARK: - Demo data (README screenshots)
+
+#if DEBUG
+/// Fake Thunderbolt hardware for screenshots. Debug builds launched with
+/// `-ATHDemoThunderbolt YES` only.
+enum ThunderboltDemo {
+    nonisolated static let diskModel = "Samsung SSD 980 PRO 2TB"
+
+    nonisolated static var isEnabled: Bool {
+        UserDefaults.standard.bool(forKey: "ATHDemoThunderbolt")
+    }
+
+    /// Alpine Ridge controller with an eGPU in port 1 and a disk in port 2.
+    nonisolated static func buses() -> [ThunderboltBusItem] {
+        let controller = PCIeTunnelController(deviceID: 0x15D3, branches: [
+            PCIeTunnelBranch(
+                slot: 1, vendorID: 0x8086, deviceID: 0x1576, classCode: 0x0604,
+                diskNames: [], models: ["AMD Radeon RX 6600 XT"]
+            ),
+            PCIeTunnelBranch(
+                slot: 4, vendorID: 0x8086, deviceID: 0x15EF, classCode: 0x0604,
+                diskNames: [diskModel], models: []
+            ),
+        ])
+        return [PCIeTunnelInspector.bus(from: controller, number: 0)]
+    }
+}
+#endif

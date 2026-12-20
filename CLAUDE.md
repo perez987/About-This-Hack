@@ -255,6 +255,7 @@ Assets are in `Assets.xcassets`. Notable image sets:
   xcodebuild test -project "About This Hack.xcodeproj" -scheme "About This Hack-glass" -destination platform=macOS
   ```
 - The app is storyboard-free: `NSPrincipalClass` points to `AppDelegate`, and `AppDelegate.main()` is the entry point (marked `@main`).
+- Demo Thunderbolt data for README screenshots: Debug builds launched with `-ATHDemoThunderbolt YES` (in the shared scheme under Run → Arguments Passed On Launch, unchecked by default; not an environment variable) show a fake Alpine Ridge controller with an eGPU and a disk in the Thunderbolt tab, and that disk in the Storage tab. Code in `ThunderboltDemo` (`HCThunderbolt.swift`) and `demoThunderboltVolume()` (`ViewControllerStorage.swift`), inside `#if DEBUG`, so Release builds do not contain it.
 
 ## Releasing
 

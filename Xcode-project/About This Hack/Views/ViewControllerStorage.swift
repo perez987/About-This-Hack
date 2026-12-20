@@ -376,12 +376,52 @@ enum StorageViewModel {
             found.append((emptyOpticalDrive(drive), 2))
         }
 
+        #if DEBUG
+        if ThunderboltDemo.isEnabled { found.append((demoThunderboltVolume(), 1)) }
+        #endif
+
         return found.sorted {
             if $0.rank != $1.rank { return $0.rank < $1.rank }
             return $0.volume.id.localizedStandardCompare($1.volume.id)
                 == .orderedAscending
         }.map(\.volume)
     }
+
+    #if DEBUG
+    /// Fake Thunderbolt disk for screenshots (see `ThunderboltDemo`).
+    private static func demoThunderboltVolume() -> StorageVolume {
+        let total = 2_000_189_177_856
+        let free = 1_264_500_000_000
+        func item(_ key: String, _ value: String) -> DetailItem {
+            DetailItem(key: NSLocalizedString(key, comment: ""), value: value)
+        }
+        return StorageVolume(
+            id: "/Volumes/Thunderbolt SSD",
+            name: "Thunderbolt SSD",
+            imageName: thunderboltImageName,
+            summary: summary(
+                name: "Thunderbolt SSD",
+                location: "External Thunderbolt",
+                total: total,
+                free: free
+            ),
+            usedFraction: 1 - Double(free) / Double(total),
+            isEjectable: true,
+            baseDetails: baseDetails(
+                mountPoint: "/Volumes/Thunderbolt SSD",
+                fileSystem: "APFS",
+                protocol: thunderboltProtocol(over: "PCI-Express")
+            ),
+            hardwareDetails: [
+                item("storage.key.bsd_name", "disk10s2"),
+                item("storage.key.device_model", ThunderboltDemo.diskModel),
+                item("storage.key.firmware", "5B2QGXA7"),
+                item("storage.key.medium_type", "SSD"),
+                item("storage.key.location", NSLocalizedString("storage.external", comment: "")),
+            ]
+        )
+    }
+    #endif
 
     /// Two summary lines, as the startup disk shows them: "Name (Location
     /// Protocol)" and size / available space.
