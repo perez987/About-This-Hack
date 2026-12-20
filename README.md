@@ -139,10 +139,9 @@ The Thunderbolt tab shows the Thunderbolt / USB4 buses first, with or without de
 - Device cards: vendor, bus and port, the device they are daisy-chained to, speed and firmware
 - Thunderbolt disks are also shown in the Storage tab, with the Thunderbolt icon
 
-| |
-| --- |
-| ![Thunderbolt](Images/Thunderbolt1.png) |
-| ![Thunderbolt](Images/Thunderbolt2.png) | 
+| | |
+| --- | --- |
+| ![Thunderbolt](Images/Thunderbolt1.png) | ![Thunderbolt](Images/Thunderbolt2.png) | 
 
 ## Temperatures tab
 
