@@ -51,13 +51,13 @@
 		LANGSV000000000000001 /* LanguageSelectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGSV000000000000002 /* LanguageSelectorView.swift */; };
 		LANGWC000000000000001 /* LanguageSelectorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGWC000000000000002 /* LanguageSelectorWindowController.swift */; };
 		LOCBUILD000000000000001 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = LOCVAR00000000000000001 /* Localizable.strings */; };
+		NETTRAFFIC0000000000001 /* NetworkTrafficCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = NETTRAFFIC0000000000002 /* NetworkTrafficCard.swift */; };
 		PAGEDCAROUSEL0000000001 /* PagedCarousel.swift in Sources */ = {isa = PBXBuildFile; fileRef = PAGEDCAROUSEL0000000002 /* PagedCarousel.swift */; };
 		STORAGECARDVIEW00000001 /* StorageCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = STORAGECARDVIEW00000002 /* StorageCardView.swift */; };
 		STORAGEDETAILSPOP000001 /* StorageDetailsPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = STORAGEDETAILSPOP000002 /* StorageDetailsPopover.swift */; };
 		VCAUDIO0000000000000001 /* ViewControllerAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCAUDIO0000000000000002 /* ViewControllerAudio.swift */; };
 		VCBLUETOOTH00000000000001 /* ViewControllerBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */; };
 		VCNETWORK00000000000001 /* ViewControllerNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCNETWORK00000000000002 /* ViewControllerNetwork.swift */; };
-		NETTRAFFIC0000000000001 /* NetworkTrafficCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = NETTRAFFIC0000000000002 /* NetworkTrafficCard.swift */; };
 		VCTEMPERATURES0000000001 /* ViewControllerTemperatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCTEMPERATURES0000000002 /* ViewControllerTemperatures.swift */; };
 		VCTHUNDERB0000000000001 /* ViewControllerThunderbolt.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCTHUNDERB0000000000002 /* ViewControllerThunderbolt.swift */; };
 /* End PBXBuildFile section */
@@ -138,13 +138,13 @@
 		LOCES00000000000000000001 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
 		LOCFR00000000000000000001 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		LOCIT00000000000000000001 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
+		NETTRAFFIC0000000000002 /* NetworkTrafficCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkTrafficCard.swift; sourceTree = "<group>"; };
 		PAGEDCAROUSEL0000000002 /* PagedCarousel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PagedCarousel.swift; sourceTree = "<group>"; };
 		STORAGECARDVIEW00000002 /* StorageCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageCardView.swift; sourceTree = "<group>"; };
 		STORAGEDETAILSPOP000002 /* StorageDetailsPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageDetailsPopover.swift; sourceTree = "<group>"; };
 		VCAUDIO0000000000000002 /* ViewControllerAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerAudio.swift; sourceTree = "<group>"; };
 		VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerBluetooth.swift; sourceTree = "<group>"; };
 		VCNETWORK00000000000002 /* ViewControllerNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerNetwork.swift; sourceTree = "<group>"; };
-		NETTRAFFIC0000000000002 /* NetworkTrafficCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkTrafficCard.swift; sourceTree = "<group>"; };
 		VCTEMPERATURES0000000002 /* ViewControllerTemperatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerTemperatures.swift; sourceTree = "<group>"; };
 		VCTHUNDERB0000000000002 /* ViewControllerThunderbolt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerThunderbolt.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -233,6 +233,7 @@
 				LANGSV000000000000002 /* LanguageSelectorView.swift */,
 				LANGWC000000000000002 /* LanguageSelectorWindowController.swift */,
 				C1LOADIND000000000000002 /* LoadingIndicatorController.swift */,
+				NETTRAFFIC0000000000002 /* NetworkTrafficCard.swift */,
 				PAGEDCAROUSEL0000000002 /* PagedCarousel.swift */,
 				D9E195D92F1184F5009E9F91 /* SettingsView.swift */,
 				D99B37082F1010F400B71FAE /* SettingsWindowController.swift */,
@@ -244,11 +245,10 @@
 				VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */,
 				58B988D326D7ABFE0092EC5B /* ViewControllerDisplays.swift */,
 				VCNETWORK00000000000002 /* ViewControllerNetwork.swift */,
-				NETTRAFFIC0000000000002 /* NetworkTrafficCard.swift */,
-				VCTEMPERATURES0000000002 /* ViewControllerTemperatures.swift */,
-				VCTHUNDERB0000000000002 /* ViewControllerThunderbolt.swift */,
 				58B988D626D7ACD70092EC5B /* ViewControllerStorage.swift */,
 				58B988D726D7ACD80092EC5B /* ViewControllerSupport.swift */,
+				VCTEMPERATURES0000000002 /* ViewControllerTemperatures.swift */,
+				VCTHUNDERB0000000000002 /* ViewControllerThunderbolt.swift */,
 				C1BAD6FE26D70091008460FB /* WindowController.swift */,
 			);
 			path = Views;
