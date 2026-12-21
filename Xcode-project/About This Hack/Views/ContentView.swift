@@ -179,6 +179,9 @@ private struct FakeSidebarLayout: View {
         case .thunderbolt:
             // Same as Network: the buses are collected on their own background thread.
             ThunderboltView()
+        case .usb:
+            // Same as Network: read from the IORegistry on its own background thread.
+            USBView()
         case .temperatures:
             // Real Macs only. Read live from the sensors, independently of the
             // launch data.

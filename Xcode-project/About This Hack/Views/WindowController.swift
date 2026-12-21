@@ -18,6 +18,7 @@ enum AppSection: String, CaseIterable, Identifiable {
     case network
     case bluetooth
     case thunderbolt
+    case usb
     case temperatures
     case support
 
@@ -41,6 +42,8 @@ enum AppSection: String, CaseIterable, Identifiable {
             NSLocalizedString("segment.title.bluetooth", comment: "Bluetooth")
         case .thunderbolt:
             NSLocalizedString("segment.title.thunderbolt", comment: "Thunderbolt")
+        case .usb:
+            NSLocalizedString("segment.title.usb", comment: "USB")
         case .temperatures:
             NSLocalizedString("segment.title.temperatures", comment: "Temperatures")
         case .support:
@@ -57,6 +60,7 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .network: "network"
         case .bluetooth: "antenna.radiowaves.left.and.right"  // sidebar draws BluetoothSidebarIcon instead
         case .thunderbolt: "bolt.circle"
+        case .usb: "cable.connector"
         case .temperatures: "thermometer.medium"
         case .support: "questionmark.circle"
         }
@@ -78,6 +82,8 @@ enum AppSection: String, CaseIterable, Identifiable {
             NSLocalizedString("segment.tooltip.bluetooth", comment: "Bluetooth tooltip")
         case .thunderbolt:
             NSLocalizedString("segment.tooltip.thunderbolt", comment: "Thunderbolt tooltip")
+        case .usb:
+            NSLocalizedString("segment.tooltip.usb", comment: "USB tooltip")
         case .temperatures:
             NSLocalizedString("segment.tooltip.temperatures", comment: "Temperatures tooltip")
         case .support:
@@ -268,10 +274,11 @@ class AppState: ObservableObject {
         guard !didStartLoading else { return }
         didStartLoading = true
         let displaySummary = OverviewSnapshot.screenSummary()
-        // The Network, Bluetooth and Thunderbolt tabs do not depend on the data files: collect them in parallel.
+        // The Network, Bluetooth, Thunderbolt and USB tabs do not depend on the data files: collect them in parallel.
         HCNetwork.shared.prewarmInBackground()
         HCBluetooth.shared.prewarmInBackground()
         ThunderboltStore.shared.prewarmInBackground()
+        HCUSB.shared.prewarmInBackground()
         DispatchQueue.global(qos: .userInitiated).async {
             // Fast path, as upstream commit 064d609: Graphics and Display come from native
             // APIs and Memory only needs the quick SPMemoryDataType report, so the Overview

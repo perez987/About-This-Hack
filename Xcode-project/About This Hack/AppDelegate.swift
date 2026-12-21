@@ -139,6 +139,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     @IBAction func showNetwork(_: Any) { show(.network) }
     @IBAction func showBluetooth(_: Any) { show(.bluetooth) }
     @IBAction func showThunderbolt(_: Any) { show(.thunderbolt) }
+    @IBAction func showUSB(_: Any) { show(.usb) }
     @IBAction func showTemperatures(_: Any) { show(.temperatures) }
     @IBAction func showHelp(_: Any) { show(.support) }
 
@@ -371,8 +372,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             (NSLocalizedString("menu.window.network", comment: "Network"), #selector(showNetwork(_:)), "5"),
             (NSLocalizedString("menu.window.bluetooth", comment: "Bluetooth"), #selector(showBluetooth(_:)), "6"),
             (NSLocalizedString("menu.window.thunderbolt", comment: "Thunderbolt"), #selector(showThunderbolt(_:)), "7"),
-            (NSLocalizedString("menu.window.temperatures", comment: "Temperatures"), #selector(showTemperatures(_:)), "8"),
-            (NSLocalizedString("menu.window.support", comment: "Support"), #selector(showHelp(_:)), "9"),
+            (NSLocalizedString("menu.window.usb", comment: "USB"), #selector(showUSB(_:)), "8"),
+            (NSLocalizedString("menu.window.temperatures", comment: "Temperatures"), #selector(showTemperatures(_:)), "9"),
+            (NSLocalizedString("menu.window.support", comment: "Support"), #selector(showHelp(_:)), "0"),
         ]
         for tab in tabItems {
             let item = NSMenuItem(title: tab.title, action: tab.action, keyEquivalent: tab.key)

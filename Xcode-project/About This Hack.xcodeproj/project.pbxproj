@@ -48,6 +48,7 @@
 		HCSTORAGEINSP000000000001 /* StorageHardwareInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCSTORAGEINSP000000000002 /* StorageHardwareInspector.swift */; };
 		HCTEMPERATURES0000000001 /* HCTemperatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCTEMPERATURES0000000002 /* HCTemperatures.swift */; };
 		HCTHUNDERBOLT000000000001 /* HCThunderbolt.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCTHUNDERBOLT000000000002 /* HCThunderbolt.swift */; };
+		HCUSB0000000000000000001 /* HCUSB.swift in Sources */ = {isa = PBXBuildFile; fileRef = HCUSB0000000000000000002 /* HCUSB.swift */; };
 		LANGSV000000000000001 /* LanguageSelectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGSV000000000000002 /* LanguageSelectorView.swift */; };
 		LANGWC000000000000001 /* LanguageSelectorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGWC000000000000002 /* LanguageSelectorWindowController.swift */; };
 		LOCBUILD000000000000001 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = LOCVAR00000000000000001 /* Localizable.strings */; };
@@ -60,6 +61,7 @@
 		VCNETWORK00000000000001 /* ViewControllerNetwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCNETWORK00000000000002 /* ViewControllerNetwork.swift */; };
 		VCTEMPERATURES0000000001 /* ViewControllerTemperatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCTEMPERATURES0000000002 /* ViewControllerTemperatures.swift */; };
 		VCTHUNDERB0000000000001 /* ViewControllerThunderbolt.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCTHUNDERB0000000000002 /* ViewControllerThunderbolt.swift */; };
+		VCUSB0000000000000000001 /* ViewControllerUSB.swift in Sources */ = {isa = PBXBuildFile; fileRef = VCUSB0000000000000000002 /* ViewControllerUSB.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -132,6 +134,7 @@
 		HCSTORAGEINSP000000000002 /* StorageHardwareInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageHardwareInspector.swift; sourceTree = "<group>"; };
 		HCTEMPERATURES0000000002 /* HCTemperatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCTemperatures.swift; sourceTree = "<group>"; };
 		HCTHUNDERBOLT000000000002 /* HCThunderbolt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCThunderbolt.swift; sourceTree = "<group>"; };
+		HCUSB0000000000000000002 /* HCUSB.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HCUSB.swift; sourceTree = "<group>"; };
 		LANGSV000000000000002 /* LanguageSelectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSelectorView.swift; sourceTree = "<group>"; };
 		LANGWC000000000000002 /* LanguageSelectorWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSelectorWindowController.swift; sourceTree = "<group>"; };
 		LOCEN00000000000000000001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -147,6 +150,7 @@
 		VCNETWORK00000000000002 /* ViewControllerNetwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerNetwork.swift; sourceTree = "<group>"; };
 		VCTEMPERATURES0000000002 /* ViewControllerTemperatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerTemperatures.swift; sourceTree = "<group>"; };
 		VCTHUNDERB0000000000002 /* ViewControllerThunderbolt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerThunderbolt.swift; sourceTree = "<group>"; };
+		VCUSB0000000000000000002 /* ViewControllerUSB.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewControllerUSB.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -243,6 +247,7 @@
 				115D921326D6F65500F5DF35 /* ViewController.swift */,
 				VCAUDIO0000000000000002 /* ViewControllerAudio.swift */,
 				VCBLUETOOTH00000000000002 /* ViewControllerBluetooth.swift */,
+				VCUSB0000000000000000002 /* ViewControllerUSB.swift */,
 				58B988D326D7ABFE0092EC5B /* ViewControllerDisplays.swift */,
 				VCNETWORK00000000000002 /* ViewControllerNetwork.swift */,
 				58B988D626D7ACD70092EC5B /* ViewControllerStorage.swift */,
@@ -278,6 +283,7 @@
 			children = (
 				D903343A2F7F00AE000528E8 /* HCAudio.swift */,
 				HCBLUETOOTH00000000000002 /* HCBluetooth.swift */,
+				HCUSB0000000000000000002 /* HCUSB.swift */,
 				DC6870592A6473F000CAD908 /* HCBootloader.swift */,
 				DC68704B2A6341E700CAD908 /* HCCPU.swift */,
 				DC68705B2A6474B600CAD908 /* HCDisplay.swift */,
@@ -416,6 +422,7 @@
 				VCAUDIO0000000000000001 /* ViewControllerAudio.swift in Sources */,
 				HCNETWORK00000000000001 /* HCNetwork.swift in Sources */,
 				HCBLUETOOTH00000000000001 /* HCBluetooth.swift in Sources */,
+				HCUSB0000000000000000001 /* HCUSB.swift in Sources */,
 				HCOPTICALDRIVE00000000001 /* HCOpticalDrive.swift in Sources */,
 				HCTHUNDERBOLT000000000001 /* HCThunderbolt.swift in Sources */,
 				HCTEMPERATURES0000000001 /* HCTemperatures.swift in Sources */,
@@ -428,6 +435,7 @@
 				NETTRAFFIC0000000000001 /* NetworkTrafficCard.swift in Sources */,
 				VCTHUNDERB0000000000001 /* ViewControllerThunderbolt.swift in Sources */,
 				VCBLUETOOTH00000000000001 /* ViewControllerBluetooth.swift in Sources */,
+				VCUSB0000000000000000001 /* ViewControllerUSB.swift in Sources */,
 				D9E195DA2F1184F5009E9F91 /* SettingsView.swift in Sources */,
 				DC6870562A6473AE00CAD908 /* HCGPU.swift in Sources */,
 				DC6870462A63334400CAD908 /* HCVersion.swift in Sources */,
@@ -627,7 +635,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1713;
+				CURRENT_PROJECT_VERSION = 1714;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
@@ -644,7 +652,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 5.6.3;
+				MARKETING_VERSION = 5.6.4;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.0xCUBE.About-This-Hack";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -665,7 +673,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1713;
+				CURRENT_PROJECT_VERSION = 1714;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
@@ -682,7 +690,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 5.6.3;
+				MARKETING_VERSION = 5.6.4;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.0xCUBE.About-This-Hack";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
