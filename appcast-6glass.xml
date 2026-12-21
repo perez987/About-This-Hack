@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.6.2</title>
+            <title>Version 5.6.3</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack-glass 5.6.3</h3>
+				<ul>
+					<li>Hide network services marked as hidden by macOS</li>
+				</ul>
 				<h3>What's New in About This Hack-glass 5.6.2</h3>
 				<ul>
 					<li>Redesign Network tab with traffic chart and connection list</li>
@@ -157,14 +161,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1712</sparkle:version>
-            <sparkle:shortVersionString>5.6.2</sparkle:shortVersionString>
+            <sparkle:version>1713</sparkle:version>
+            <sparkle:shortVersionString>5.6.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Sat, 19 Dec 2026 20:49:43 +0100</pubDate>
+            <pubDate>Mon, 21 Dec 2026 19:45:31 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.6.2/About.This.Hack-glass.5.6.2.dmg"
-                length="8522067"
-                sparkle:edSignature="KoeskAa9Cqxj31JgMxAgD6X4Xr0foe13GrwJaQX+Y/LSRk0dQyKOyzjQXEgSND/Y+pmG9PHnDSGA+ElB/vjhAw=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.6.3/About.This.Hack-glass.5.6.3.dmg"
+                length="8480131"
+                sparkle:edSignature="yHyQimdfvTy8zxcaQaYLHROcp6JIoAyDzvBOE2nDwVMSFIDrwGenzBMFsvsOSIYJYNf3vsxSzpZcPhXai9VbDw=="
                 type="application/octet-stream"
             />
         </item>
