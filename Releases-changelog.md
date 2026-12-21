@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.6.3 - Dec 21, 2026
+
+- Hide network services marked as hidden by macOS
+
 ## 5.6.2 - Dec 19, 2026
 
 - Redesign Network tab with traffic chart and connection list
