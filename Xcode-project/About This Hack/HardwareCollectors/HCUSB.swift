@@ -24,7 +24,8 @@ struct USBDevice: Sendable, Equatable, Identifiable {
     var vendorID = 0
     var productID = 0
     var kind: USBDeviceKind = .other
-    /// Root port of the controller, without the location ("HS05", "SS01", "Port-USB-C").
+    /// Root port of the controller, without the location ("HS05", "SS01"), or the
+    /// physical receptacle on Apple Silicon ("USB-C port 2").
     var port = ""
     /// Registry name of the controller ("XHC", "XHC2"…).
     var controller = ""
@@ -285,6 +286,15 @@ final class HCUSB: @unchecked Sendable {
                     if IOObjectConformsTo(current, "AppleUSBHostPort") != 0 {
                         rootPort = HCUSB.registryName(current)
                         connector = HCUSB.intProperty(current, "UsbConnector")
+                        // Apple Silicon: "usb-drd1-port-hs" says little; its
+                        // UsbIOPort names the physical receptacle ("Port-USB-C@2").
+                        if let physical = PhysicalPort(of: current) {
+                            rootPort = physical.name
+                            controller = ""
+                            if connector == nil, physical.type == "USB-C" {
+                                connector = 9
+                            }
+                        }
                     }
                     IOObjectRelease(parent)
                     return
@@ -292,6 +302,43 @@ final class HCUSB: @unchecked Sendable {
                 IOObjectRelease(current)
                 current = parent
             }
+        }
+    }
+
+    /// Physical receptacle of an Apple Silicon root port, from its `UsbIOPort`
+    /// property: the HPM interface `Port-USB-C@2`, whose `PortTypeDescription`
+    /// and `PortNumber` give "USB-C port 2". Nil on Intel Macs and Hackintoshes.
+    private struct PhysicalPort {
+        let type: String
+        let number: Int
+        var name: String {
+            String(
+                format: NSLocalizedString("usb.physical_port", comment: "USB-C port 2"),
+                type, number
+            )
+        }
+
+        init?(of port: io_registry_entry_t) {
+            guard let path = HCUSB.stringProperty(port, "UsbIOPort") else { return nil }
+            let hpm = IORegistryEntryFromPath(kIOMainPortDefault, path)
+            defer { if hpm != 0 { IOObjectRelease(hpm) } }
+
+            // Fallback on the path itself: ".../Port-USB-C@2".
+            let last = path.split(separator: "/").last.map(String.init) ?? ""
+            let parts = last.split(separator: "@")
+            var type = parts.first.map { String($0) } ?? ""
+            if type.hasPrefix("Port-") { type.removeFirst("Port-".count) }
+            var number = parts.count > 1 ? Int(parts[1]) : nil
+
+            if hpm != 0 {
+                if let description = HCUSB.stringProperty(hpm, "PortTypeDescription") {
+                    type = description
+                }
+                number = HCUSB.intProperty(hpm, "PortNumber") ?? number
+            }
+            guard !type.isEmpty, let number else { return nil }
+            self.type = type
+            self.number = number
         }
     }
 

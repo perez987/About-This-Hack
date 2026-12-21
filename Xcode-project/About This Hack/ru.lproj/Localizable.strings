@@ -350,6 +350,7 @@
 "usb.attachment.non_removable" = "Несъёмное";
 "usb.attachment.built_in" = "Встроенное";
 "usb.connector.internal" = "Внутренний";
+"usb.physical_port" = "Порт %1$@ %2$d";
 "usb.speed_mbps" = "%@ Мбит/с";
 "usb.speed_gbps" = "%@ Гбит/с";
 "usb.spec.kind" = "Тип устройства";

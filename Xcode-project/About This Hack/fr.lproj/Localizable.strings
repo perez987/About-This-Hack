@@ -349,6 +349,7 @@
 "usb.attachment.non_removable" = "Non amovible";
 "usb.attachment.built_in" = "Intégré";
 "usb.connector.internal" = "Interne";
+"usb.physical_port" = "Port %1$@ %2$d";
 "usb.speed_mbps" = "%@ Mbit/s";
 "usb.speed_gbps" = "%@ Gbit/s";
 "usb.spec.kind" = "Type de périphérique";

@@ -157,6 +157,10 @@ The USB tab lists the connected USB devices (hubs are left out), one small card 
 
 The list is refreshed when a device is connected or disconnected while the tab is open.
 
+| |
+| --- |
+| ![USB](Images/USB.png) | 
+
 ## Temperatures tab
 
 The Temperatures tab shows the temperature sensors of the system, one row per sensor with its icon, refreshed every 2 seconds while the tab is open. It is available on real Macs only (Apple Silicon, Intel, and Macs patched with OpenCore Legacy Patcher); Hackintoshes do not have this tab.
