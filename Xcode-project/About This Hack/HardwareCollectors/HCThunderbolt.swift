@@ -312,7 +312,7 @@ enum ThunderboltBusInspector {
     /// through them (`PCIeTunnelInspector`).
     nonisolated static func buses() -> [ThunderboltBusItem] {
         #if DEBUG
-        if ThunderboltDemo.isEnabled { return ThunderboltDemo.buses() }
+        if ThunderboltDemo.isEnabled { return ThunderboltDemo.buses(real: profilerBuses()) }
         #endif
         let buses = profilerBuses()
         return buses.isEmpty ? PCIeTunnelInspector.buses() : buses
@@ -1013,8 +1013,37 @@ enum ThunderboltDemo {
         UserDefaults.standard.bool(forKey: "ATHDemoThunderbolt")
     }
 
+    /// The Mac's real buses, the first one with a Thunderbolt disk plugged
+    /// into its port and an eGPU daisy-chained behind it. Without a real bus,
+    /// an Alpine Ridge controller with the eGPU in port 1 and the disk in port 2.
+    nonisolated static func buses(real: [ThunderboltBusItem]) -> [ThunderboltBusItem] {
+        guard let first = real.first else { return alpineRidge() }
+        let port = first.receptacles.first?.id
+        let receptacles = first.receptacles.enumerated().map { index, receptacle in
+            ThunderboltReceptacle(id: receptacle.id, speed: receptacle.speed, isConnected: index == 0)
+        }
+        let speed = first.receptacles.first?.speed ?? first.busSpeed ?? "Up to 40 Gb/s"
+        let enclosure = "Envoy Ultra"
+        var disk = ThunderboltDeviceItem(
+            id: "tb-demo-disk", name: enclosure, vendor: "OWC", speed: speed,
+            firmware: "56.2", busNumber: first.number, port: port, upstreamDevice: nil
+        )
+        disk.isStorage = true
+        let eGPU = ThunderboltDeviceItem(
+            id: "tb-demo-egpu", name: "AMD Radeon RX 6600 XT eGPU", vendor: "Sonnet Technologies",
+            speed: speed, firmware: "31.1", busNumber: first.number, port: port, upstreamDevice: enclosure
+        )
+        let demoBus = ThunderboltBusItem(
+            id: first.id, number: first.number, isUSB4: first.isUSB4,
+            receptacles: receptacles, busSpeed: first.busSpeed,
+            vendor: first.vendor, firmware: first.firmware,
+            devices: first.devices + [disk, eGPU]
+        )
+        return [demoBus] + real.dropFirst()
+    }
+
     /// Alpine Ridge controller with an eGPU in port 1 and a disk in port 2.
-    nonisolated static func buses() -> [ThunderboltBusItem] {
+    nonisolated private static func alpineRidge() -> [ThunderboltBusItem] {
         let controller = PCIeTunnelController(deviceID: 0x15D3, branches: [
             PCIeTunnelBranch(
                 slot: 1, vendorID: 0x8086, deviceID: 0x1576, classCode: 0x0604,

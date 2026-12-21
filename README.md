@@ -141,7 +141,8 @@ The Thunderbolt tab shows the Thunderbolt / USB4 buses first, with or without de
 
 | | |
 | --- | --- |
-| ![Thunderbolt](Images/Thunderbolt1.png) | ![Thunderbolt](Images/Thunderbolt2.png) | 
+| ![Thunderbolt](Images/Thunderbolt1.png) | ![Thunderbolt](Images/Thunderbolt2.png) |
+| ![Thunderbolt](Images/Thunderbolt3.png) | ![Thunderbolt](Images/Thunderbolt4.png) | 
 
 ## Temperatures tab
 

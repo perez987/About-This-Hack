@@ -127,10 +127,14 @@ final class HCNetwork: @unchecked Sendable {
     // MARK: - Compute
 
     private func compute() -> [NetworkInfo] {
+        // System Settings and networksetup skip services macOS marks as hidden
+        // (e.g. en3/en4 on Apple Silicon, the USB-C device-mode NCM interfaces
+        // paired with anpi0/anpi1); system_profiler lists them, so drop them here.
+        let hidden = Self.hiddenInterfaces()
         let services = jsonArray(
             run("system_profiler SPNetworkDataType -json 2>/dev/null"),
             key: "SPNetworkDataType"
-        )
+        ).filter { !hidden.contains($0["interface"] as? String ?? "") }
         let primary = primaryInterface()
 
         // Active: an IPv4 address that is not self-assigned. One row per interface
@@ -440,6 +444,30 @@ final class HCNetwork: @unchecked Sendable {
             ) as? [String: Any]
         else { return nil }
         return value["PrimaryInterface"] as? String
+    }
+
+    /// BSD names of the interfaces whose network services all have
+    /// `HiddenConfiguration` set in the SystemConfiguration preferences, the ones
+    /// System Settings and `networksetup -listallnetworkservices` do not show.
+    static func hiddenInterfaces() -> Set<String> {
+        guard
+            let prefs = SCPreferencesCreate(nil, "AboutThisHack" as CFString, nil),
+            let services = SCPreferencesGetValue(prefs, "NetworkServices" as CFString)
+                as? [String: [String: Any]]
+        else { return [] }
+        var hidden = Set<String>()
+        var visible = Set<String>()
+        for service in services.values {
+            guard let interface = service["Interface"] as? [String: Any],
+                let device = interface["DeviceName"] as? String
+            else { continue }
+            if interface["HiddenConfiguration"] as? Bool == true {
+                hidden.insert(device)
+            } else {
+                visible.insert(device)
+            }
+        }
+        return hidden.subtracting(visible)
     }
 
     private func ipv4Addresses(_ service: [String: Any]) -> [String] {
