@@ -1,5 +1,10 @@
 # Releases Changelog
 
+## 5.6.6 - Dec 22, 2026
+
+- Redesign Bluetooth tab with the controller and the connected devices
+- Update the list when a device connects or disconnects
+
 ## 5.6.5 - Dec 22, 2026
 
 - Add USB tab with info about the connected devices
