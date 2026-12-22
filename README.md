@@ -13,7 +13,7 @@
 
 2009-Nissan-Cube is the author of the original [About This Hack](https://github.com/2009-Nissan-Cube/About-This-Hack) repository, excellent project that Hackintosh users really like. About This Hack was built with AppKit-Swift. For graphical interfaces, AppKit uses Interface Builder files, which are more complex to manage compared to SwiftUI's simpler code.
 
-I have worked on the migration of the project from AppKit-XIB to pure SwiftUI, adopting a modern interface with a left-hand sidebar containing links to the tabs (Overview, Displays, Storage, Audio, Network, Bluetooth, Thunderbolt, USB, Temperatures and Support), whose values are displayed on the right. Fonts and other elements have been enlarged, improving readability on high-resolution screens.
+I have worked on the migration of the project from AppKit-XIB to pure SwiftUI, adopting a modern interface with a left-hand sidebar containing links to the tabs (Overview, Displays, Storage, Audio, Network, Bluetooth, USB, Temperatures, Thunderbolt and Support), whose values are displayed on the right. Fonts and other elements have been enlarged, improving readability on high-resolution screens.
 
 Some will like it, some won't, and many others would have done it differently (probably better). Therefore, issues and pull requests are welcome.
 
@@ -37,9 +37,9 @@ Some will like it, some won't, and many others would have done it differently (p
 - Scripts to automate the release creation and the DMG upload to GitHub with app cast.xml update
 - Add network tab showing the network traffic and the list of connections, active and inactive, with the details of the active ones
 - Add Bluetooth tab showing device information
-- Add Thunderbolt tab showing the Thunderbolt / USB4 buses and the connected devices
 - Add USB tab showing the connected USB devices and the port they are plugged into
 - Add Temperatures tab showing the temperature sensors (CPU, GPU, SSD, memory...), on real Macs only.
+- Add Thunderbolt tab showing the Thunderbolt / USB4 buses and the connected devices
 
 You can read about the migration process in [AppKit-XIB to SwiftUI](DOCS/AppKit-XIB-to-SwiftUI.md).
 
@@ -132,19 +132,6 @@ The Bluetooth tab shows information of the active device in interactive mode: bu
 | --- |
 | ![Bluetooth](Images/Bluetooth.png) | 
 
-## Thunderbolt tab
-
-The Thunderbolt tab shows the Thunderbolt / USB4 buses first, with or without devices, and then the devices connected to them (docks, displays, audio interfaces, disk enclosures...), one card per bus or device in a carousel (as in the Displays and Storage tabs):
-
-- Bus cards: type, port, speed, vendor, firmware and connected devices
-- Device cards: vendor, bus and port, the device they are daisy-chained to, speed and firmware
-- Thunderbolt disks are also shown in the Storage tab, with the Thunderbolt icon
-
-| | |
-| --- | --- |
-| ![Thunderbolt](Images/Thunderbolt1.png) | ![Thunderbolt](Images/Thunderbolt2.png) |
-| ![Thunderbolt](Images/Thunderbolt3.png) | ![Thunderbolt](Images/Thunderbolt4.png) | 
-
 ## USB tab
 
 The USB tab lists the connected USB devices (hubs are left out), one small card per device, as in the Network tab. Each card shows the device name, its manufacturer and the port it is plugged into, named as in the ACPI tables or the USB port map (`HS07`, `SS01`...) instead of its location ID (`0x14700000`). The chevron on the right expands the card with:
@@ -177,6 +164,19 @@ The Temperatures tab shows the temperature sensors of the system, one row per se
 | |
 | --- |
 | ![Temperatures](Images/Sensors.png) | 
+
+## Thunderbolt tab
+
+The Thunderbolt tab shows the Thunderbolt / USB4 buses first, with or without devices, and then the devices connected to them (docks, displays, audio interfaces, disk enclosures...), one card per bus or device in a carousel (as in the Displays and Storage tabs):
+
+- Bus cards: type, port, speed, vendor, firmware and connected devices
+- Device cards: vendor, bus and port, the device they are daisy-chained to, speed and firmware
+- Thunderbolt disks are also shown in the Storage tab, with the Thunderbolt icon
+
+| | |
+| --- | --- |
+| ![Thunderbolt](Images/Thunderbolt1.png) | ![Thunderbolt](Images/Thunderbolt2.png) |
+| ![Thunderbolt](Images/Thunderbolt3.png) | ![Thunderbolt](Images/Thunderbolt4.png) | 
 
 ## Support
 

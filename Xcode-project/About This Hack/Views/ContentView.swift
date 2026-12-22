@@ -176,9 +176,6 @@ private struct FakeSidebarLayout: View {
         case .bluetooth:
             // Same as Network: HCBluetooth is collected on its own background thread.
             BluetoothView()
-        case .thunderbolt:
-            // Same as Network: the buses are collected on their own background thread.
-            ThunderboltView()
         case .usb:
             // Same as Network: read from the IORegistry on its own background thread.
             USBView()
@@ -190,6 +187,9 @@ private struct FakeSidebarLayout: View {
             } else {
                 OverviewView()
             }
+        case .thunderbolt:
+            // Same as Network: the buses are collected on their own background thread.
+            ThunderboltView()
         case .support:
             SupportView()
         }

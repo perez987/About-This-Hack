@@ -17,9 +17,9 @@ enum AppSection: String, CaseIterable, Identifiable {
     case audio
     case network
     case bluetooth
-    case thunderbolt
     case usb
     case temperatures
+    case thunderbolt
     case support
 
     var id: String {
@@ -40,12 +40,12 @@ enum AppSection: String, CaseIterable, Identifiable {
             NSLocalizedString("segment.title.network", comment: "Network")
         case .bluetooth:
             NSLocalizedString("segment.title.bluetooth", comment: "Bluetooth")
-        case .thunderbolt:
-            NSLocalizedString("segment.title.thunderbolt", comment: "Thunderbolt")
         case .usb:
             NSLocalizedString("segment.title.usb", comment: "USB")
         case .temperatures:
             NSLocalizedString("segment.title.temperatures", comment: "Temperatures")
+        case .thunderbolt:
+            NSLocalizedString("segment.title.thunderbolt", comment: "Thunderbolt")
         case .support:
             NSLocalizedString("segment.title.support", comment: "Support")
         }
@@ -59,9 +59,9 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .audio: "waveform.circle"
         case .network: "network"
         case .bluetooth: "antenna.radiowaves.left.and.right"  // sidebar draws BluetoothSidebarIcon instead
-        case .thunderbolt: "bolt.circle"
         case .usb: "cable.connector"
         case .temperatures: "thermometer.medium"
+        case .thunderbolt: "bolt.circle"
         case .support: "questionmark.circle"
         }
     }
@@ -80,12 +80,12 @@ enum AppSection: String, CaseIterable, Identifiable {
             NSLocalizedString("segment.tooltip.network", comment: "Network tooltip")
         case .bluetooth:
             NSLocalizedString("segment.tooltip.bluetooth", comment: "Bluetooth tooltip")
-        case .thunderbolt:
-            NSLocalizedString("segment.tooltip.thunderbolt", comment: "Thunderbolt tooltip")
         case .usb:
             NSLocalizedString("segment.tooltip.usb", comment: "USB tooltip")
         case .temperatures:
             NSLocalizedString("segment.tooltip.temperatures", comment: "Temperatures tooltip")
+        case .thunderbolt:
+            NSLocalizedString("segment.tooltip.thunderbolt", comment: "Thunderbolt tooltip")
         case .support:
             NSLocalizedString("segment.tooltip.support", comment: "Support tooltip")
         }
