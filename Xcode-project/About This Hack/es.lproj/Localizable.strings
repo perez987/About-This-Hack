@@ -179,7 +179,7 @@
 
 /* Bluetooth tab */
 "segment.title.bluetooth" = "Bluetooth";
-"segment.tooltip.bluetooth" = "Controlador Bluetooth";
+"segment.tooltip.bluetooth" = "Controlador Bluetooth y dispositivos conectados";
 "menu.window.bluetooth" = "Bluetooth";
 "bluetooth.none" = "No se ha encontrado ningún controlador Bluetooth";
 "bluetooth.spec.state" = "Estado";
@@ -193,6 +193,28 @@
 "bluetooth.state.off" = "Desactivado";
 "bluetooth.chipset.thirdParty" = "Fabricado por terceros";
 "bluetooth.transport.usbPort" = "%@ (puerto %@)";
+"bluetooth.controller" = "Controlador Bluetooth";
+"bluetooth.devices" = "Dispositivos conectados";
+"bluetooth.devices.none" = "No hay dispositivos conectados";
+"bluetooth.spec.kind" = "Tipo de dispositivo";
+"bluetooth.spec.manufacturer" = "Fabricante";
+"bluetooth.spec.battery" = "Batería";
+"bluetooth.spec.services" = "Servicios";
+"bluetooth.spec.ids" = "ID fabricante:producto";
+"bluetooth.battery.left" = "Izquierdo %@";
+"bluetooth.battery.right" = "Derecho %@";
+"bluetooth.battery.case" = "Estuche %@";
+"bluetooth.kind.keyboard" = "Teclado";
+"bluetooth.kind.mouse" = "Ratón";
+"bluetooth.kind.trackpad" = "Trackpad";
+"bluetooth.kind.headphones" = "Auriculares";
+"bluetooth.kind.speaker" = "Altavoz";
+"bluetooth.kind.gameController" = "Mando de juegos";
+"bluetooth.kind.phone" = "Teléfono";
+"bluetooth.kind.tablet" = "Tableta";
+"bluetooth.kind.computer" = "Ordenador";
+"bluetooth.kind.watch" = "Reloj";
+"bluetooth.kind.other" = "Dispositivo Bluetooth";
 
 /* Displays and Storage card popovers */
 "displays.no_additional_info" = "No hay datos adicionales del informe del sistema";

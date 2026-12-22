@@ -521,6 +521,38 @@ final class BluetoothParsingTests: XCTestCase {
         XCTAssertFalse(info.hasData)
         XCTAssertNil(info.isOn)
     }
+
+    func testConnectedDevices() throws {
+        let json = """
+            {"SPBluetoothDataType":[{
+              "controller_properties":{"controller_chipset":"BCM_4388C2"},
+              "device_connected":[
+                {"Work Mouse":{"device_address":"02:00:00:00:00:02",
+                  "device_batteryLevelMain":"100 %","device_minorType":"Mouse",
+                  "device_productID":"0x082F","device_services":"0x400020 < HID BLE >",
+                  "device_vendorID":"0x045E"}},
+                {"AirPods Pro":{"device_address":"02:00:00:00:00:01",
+                  "device_batteryLevelLeft":"85%","device_batteryLevelRight":"80%",
+                  "device_minorType":"Headphones","device_vendorID":"0x004C"}}],
+              "device_not_connected":[{"Phone":{"device_address":"02:00:00:00:00:03"}}]}]}
+            """
+        let devices = HCBluetooth.parse(profilerJSON: json, loadedKexts: [:]).devices
+        XCTAssertEqual(devices.map(\.name), ["AirPods Pro", "Work Mouse"])
+
+        let airPods = try XCTUnwrap(devices.first)
+        XCTAssertEqual(airPods.kind, .headphones)
+        XCTAssertEqual(airPods.vendor, "Apple")
+        XCTAssertEqual(airPods.batteryLevel, 80)
+        XCTAssertNil(airPods.batteryCase)
+        XCTAssertEqual(airPods.idString, "")
+
+        let mouse = try XCTUnwrap(devices.last)
+        XCTAssertEqual(mouse.kind, .mouse)
+        XCTAssertEqual(mouse.vendor, "Microsoft")
+        XCTAssertEqual(mouse.batteryLevel, 100)
+        XCTAssertEqual(mouse.services, "HID, BLE")
+        XCTAssertEqual(mouse.idString, "045E:082F")
+    }
 }
 
 final class LocalizationTests: XCTestCase {

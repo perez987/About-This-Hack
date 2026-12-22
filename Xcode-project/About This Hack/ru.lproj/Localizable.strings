@@ -180,7 +180,7 @@
 
 /* Bluetooth tab */
 "segment.title.bluetooth" = "Bluetooth";
-"segment.tooltip.bluetooth" = "Контроллер Bluetooth";
+"segment.tooltip.bluetooth" = "Контроллер Bluetooth и подключённые устройства";
 "menu.window.bluetooth" = "Bluetooth";
 "bluetooth.none" = "Контроллер Bluetooth не найден";
 "bluetooth.spec.state" = "Состояние";
@@ -194,6 +194,28 @@
 "bluetooth.state.off" = "Выкл.";
 "bluetooth.chipset.thirdParty" = "Сторонний производитель";
 "bluetooth.transport.usbPort" = "%@ (порт %@)";
+"bluetooth.controller" = "Контроллер Bluetooth";
+"bluetooth.devices" = "Подключённые устройства";
+"bluetooth.devices.none" = "Нет подключённых устройств";
+"bluetooth.spec.kind" = "Тип устройства";
+"bluetooth.spec.manufacturer" = "Производитель";
+"bluetooth.spec.battery" = "Аккумулятор";
+"bluetooth.spec.services" = "Службы";
+"bluetooth.spec.ids" = "ID производителя:продукта";
+"bluetooth.battery.left" = "Левый %@";
+"bluetooth.battery.right" = "Правый %@";
+"bluetooth.battery.case" = "Футляр %@";
+"bluetooth.kind.keyboard" = "Клавиатура";
+"bluetooth.kind.mouse" = "Мышь";
+"bluetooth.kind.trackpad" = "Трекпад";
+"bluetooth.kind.headphones" = "Наушники";
+"bluetooth.kind.speaker" = "Динамик";
+"bluetooth.kind.gameController" = "Игровой контроллер";
+"bluetooth.kind.phone" = "Телефон";
+"bluetooth.kind.tablet" = "Планшет";
+"bluetooth.kind.computer" = "Компьютер";
+"bluetooth.kind.watch" = "Часы";
+"bluetooth.kind.other" = "Устройство Bluetooth";
 
 /* Displays and Storage card popovers */
 "displays.no_additional_info" = "Нет дополнительных данных из отчета о системе";

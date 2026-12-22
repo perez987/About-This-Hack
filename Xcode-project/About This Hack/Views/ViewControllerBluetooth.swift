@@ -2,7 +2,11 @@
 //  ViewControllerBluetooth.swift
 //  About This Hack
 //
-//  SwiftUI Bluetooth tab: details of the Bluetooth controller.
+//  SwiftUI Bluetooth tab, in the style of the Network tab: first the card of the
+//  Bluetooth controller, with its power switch and the restart and settings
+//  buttons, then one small card per connected device. Cards expand with their
+//  chevron. Followed while the tab is shown: devices that connect or disconnect
+//  come and go by themselves.
 //
 
 import SwiftUI
@@ -10,17 +14,16 @@ import SwiftUI
 // MARK: - Bluetooth View
 
 struct BluetoothView: View {
-    @EnvironmentObject private var appState: AppState
-
     /// Starts with the value pre-warmed in the background when the app launches
-    /// (nil while that first collection is still running), then refreshes on a
-    /// background thread each time the tab appears.
+    /// (nil while that first collection is still running), then read again on a
+    /// background thread every few seconds while the tab is shown.
     @State private var info: BluetoothInfo? = HCBluetooth.shared
         .cachedBluetoothInfo()
-
-    private let labelWidth: CGFloat = 154
+    @State private var expandedID: String?
     @State private var isChangingPower = false
     @State private var isRestartingDaemon = false
+
+    private static let controllerID = "controller"
 
     var body: some View {
         Group {
@@ -30,120 +33,143 @@ struct BluetoothView: View {
                 LoadingView()
             }
         }
+        // Polled: the report takes well under 0.1 s and covers every kind of device,
+        // while the IOBluetooth notifications ask for the Bluetooth permission.
         .task {
-            let fresh = await Task.detached(priority: .userInitiated) {
-                HCBluetooth.shared.refresh()
-            }.value
-            if fresh != info {
-                info = fresh
+            while !Task.isCancelled {
+                await reload()
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+            }
+        }
+    }
+
+    private func reload() async {
+        guard !isChangingPower, !isRestartingDaemon else { return }
+        let fresh = await Self.collect()
+        // A reading started before the switch was clicked is out of date.
+        guard !Task.isCancelled, !isChangingPower, !isRestartingDaemon else {
+            return
+        }
+        show(fresh)
+    }
+
+    private static func collect() async -> BluetoothInfo {
+        await Task.detached(priority: .userInitiated) {
+            HCBluetooth.shared.refresh()
+        }.value
+    }
+
+    /// Animates the devices that come and go.
+    private func show(_ fresh: BluetoothInfo) {
+        guard fresh != info else { return }
+        guard let old = info, old.devices.map(\.id) != fresh.devices.map(\.id)
+        else {
+            info = fresh
+            return
+        }
+        withAnimation(.easeInOut(duration: 0.25)) {
+            info = fresh
+            if let expandedID, expandedID != Self.controllerID,
+                !fresh.devices.contains(where: { $0.id == expandedID })
+            {
+                self.expandedID = nil
             }
         }
     }
 
     private func content(_ info: BluetoothInfo) -> some View {
-        VStack(spacing: 0) {
-            Spacer()
-            VStack(spacing: 20) {
-                BluetoothBadge()
-                    .frame(width: 84, height: 84)
-                    .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
-                    .padding(.bottom, 14)
-
-                if info.hasData {
-                    specsSection(info)
-                    controls(info)
-                        .padding(.top, 18)
-                } else {
-                    Text(
-                        NSLocalizedString(
-                            "bluetooth.none",
-                            comment: "No Bluetooth controller"
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 10) {
+                    if info.hasData {
+                        BluetoothControllerCard(
+                            info: info,
+                            isExpanded: expandedID == Self.controllerID,
+                            isChangingPower: isChangingPower,
+                            isRestartingDaemon: isRestartingDaemon,
+                            onToggle: { toggle(Self.controllerID, proxy: proxy) },
+                            onSetPower: setPower,
+                            onRestart: restartDaemon
                         )
-                    )
-                    .font(.system(size: 13))
-                    .foregroundColor(.secondary)
+                        .id(Self.controllerID)
+                    } else {
+                        message("bluetooth.none")
+                            .padding(.top, 20)
+                    }
+
+                    if info.hasData && info.isOn != false {
+                        Text(
+                            NSLocalizedString(
+                                "bluetooth.devices",
+                                comment: "Header of the connected devices"
+                            )
+                        )
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.leading, 12)
+                        .padding(.top, 8)
+
+                        if info.devices.isEmpty {
+                            message("bluetooth.devices.none")
+                                .padding(.top, 6)
+                        }
+                        ForEach(info.devices) { device in
+                            BluetoothDeviceRow(
+                                device: device,
+                                isExpanded: expandedID == device.id,
+                                onToggle: { toggle(device.id, proxy: proxy) }
+                            )
+                            .id(device.id)
+                            .transition(.opacity)
+                        }
+                    }
                 }
+                .frame(maxWidth: 480)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 16)
+                .frame(maxWidth: .infinity)
             }
-            Spacer()
+            // With scroll bars always visible, the cards would get narrower each
+            // time a row expands.
+            .scrollIndicators(.never)
+            // Keeps the content from scrolling under the title bar, which is
+            // transparent in glass windows.
+            .padding(.top, 1)
+            .clipped()
         }
-        // Keep the block slightly above center, clear of the window's bottom edge.
-        .padding(.bottom, 36)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    // MARK: - Specs Section
+    private func message(_ key: String) -> some View {
+        Text(NSLocalizedString(key, comment: "Nothing to show in the Bluetooth tab"))
+            .font(.system(size: 13))
+            .foregroundColor(.secondary)
+    }
 
-    private func specsSection(_ info: BluetoothInfo) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            row("bluetooth.spec.state", stateText(info.isOn))
-            row(
-                "bluetooth.spec.chipset",
-                chipsetText(info.chipset),
-                tooltip: info.services
-            )
-            row("bluetooth.spec.firmware", info.firmware)
-            row("bluetooth.spec.vendor", info.vendor)
-            row("bluetooth.spec.transport", transportText(info))
-            row("bluetooth.spec.driver", info.driver)
-            if !info.macAddress.isEmpty {
-                MACAddressRow(
-                    labelKey: "bluetooth.spec.mac",
-                    value: info.macAddress
-                )
+    /// One card expanded at a time, scrolled into view when it does not fit.
+    private func toggle(_ id: String, proxy: ScrollViewProxy) {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            expandedID = expandedID == id ? nil : id
+        }
+        guard expandedID == id else { return }
+        Task {
+            // Once the card has its final height.
+            try? await Task.sleep(nanoseconds: 220_000_000)
+            withAnimation(.easeInOut(duration: 0.2)) {
+                proxy.scrollTo(id)
             }
         }
     }
 
     // MARK: - Controls
 
-    /// Power switch, bluetoothd restart and Bluetooth Settings shortcut.
-    private func controls(_ info: BluetoothInfo) -> some View {
-        HStack(spacing: 18) {
-            if info.isOn != nil {
-                Toggle(isOn: Binding(
-                    get: { info.isOn ?? false },
-                    set: { setPower($0) }
-                )) {
-                    Text(NSLocalizedString("bluetooth.title", value: "Bluetooth", comment: ""))
-                        .font(.system(size: 12))
-                }
-                .toggleStyle(.switch)
-                .controlSize(.small)
-                .disabled(isChangingPower)
-                .help(NSLocalizedString("bluetooth.power_help", value: "Turn Bluetooth on or off", comment: ""))
-            }
-
-            Button {
-                restartDaemon()
-            } label: {
-                HStack(spacing: 5) {
-                    if isRestartingDaemon {
-                        ProgressView().controlSize(.mini)
-                    } else {
-                        Image(systemName: "arrow.triangle.2.circlepath")
-                    }
-                    Text(NSLocalizedString("bluetooth.restart_service", value: "Restart Service", comment: ""))
-                }
-            }
-            .controlSize(.small)
-            .disabled(isRestartingDaemon)
-            .help(NSLocalizedString("bluetooth.restart_service_help", value: "Restarts bluetoothd (requires an administrator password)", comment: ""))
-
-            Button {
-                BluetoothControls.openSettings()
-            } label: {
-                Label(NSLocalizedString("bluetooth.open_settings", value: "Bluetooth Settings", comment: ""), systemImage: "gear")
-            }
-            .controlSize(.small)
-        }
-    }
-
     private func setPower(_ on: Bool) {
         guard !isChangingPower else { return }
         isChangingPower = true
         info?.isOn = on
         Task {
-            info = await Task.detached(priority: .userInitiated) {
+            let fresh = await Task.detached(priority: .userInitiated) {
                 _ = BluetoothControls.setPower(on)
                 for _ in 0..<15 {
                     try? await Task.sleep(nanoseconds: 200_000_000)
@@ -151,6 +177,7 @@ struct BluetoothView: View {
                 }
                 return HCBluetooth.shared.refresh()
             }.value
+            show(fresh)
             isChangingPower = false
         }
     }
@@ -164,16 +191,173 @@ struct BluetoothView: View {
             }.value
             if restarted {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
-                info = await Task.detached(priority: .userInitiated) {
-                    HCBluetooth.shared.refresh()
-                }.value
+                show(await Self.collect())
             }
             isRestartingDaemon = false
         }
     }
+}
 
-    private func stateText(_ isOn: Bool?) -> String {
-        switch isOn {
+// MARK: - Controller Card
+
+/// The controller that gives Bluetooth to the Mac: name and state, power switch
+/// and chevron; its details when expanded; the buttons always at the bottom.
+private struct BluetoothControllerCard: View {
+    @EnvironmentObject private var appState: AppState
+
+    let info: BluetoothInfo
+    let isExpanded: Bool
+    let isChangingPower: Bool
+    let isRestartingDaemon: Bool
+    let onToggle: () -> Void
+    let onSetPower: (Bool) -> Void
+    let onRestart: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            if isExpanded {
+                divider
+                details
+                    .padding(.vertical, 10)
+                    .transition(.opacity)
+            }
+            divider
+            buttons
+        }
+        .clipped()
+        .networkCardBackground(isHovered: isHovered)
+        .onHover { hovering in
+            withAnimation(.easeInOut(duration: 0.15)) {
+                isHovered = hovering
+            }
+        }
+    }
+
+    private var divider: some View {
+        Divider()
+            .opacity(0.5)
+            .padding(.horizontal, 12)
+    }
+
+    /// The switch sits between two buttons that expand the card, not inside one:
+    /// a control nested in a button does not get its clicks reliably.
+    private var header: some View {
+        HStack(alignment: .center, spacing: 0) {
+            Button(action: onToggle) {
+                HStack(alignment: .center, spacing: 12) {
+                    BluetoothCardIcon(
+                        color: info.isOn == false ? .secondary : .accentColor
+                    )
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(
+                            NSLocalizedString(
+                                "bluetooth.controller",
+                                comment: "Title of the controller card"
+                            )
+                        )
+                        .font(.system(size: 13, weight: .medium))
+                        .lineLimit(1)
+                        status
+                    }
+                    Spacer(minLength: 8)
+                }
+                .padding(.leading, 12)
+                .padding(.vertical, 10)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if let isOn = info.isOn {
+                Toggle(
+                    "Bluetooth",
+                    isOn: Binding(get: { isOn }, set: { onSetPower($0) })
+                )
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .disabled(isChangingPower || isRestartingDaemon)
+                .help(NSLocalizedString("bluetooth.power_help", comment: "Power switch tooltip"))
+            }
+
+            Button(action: onToggle) {
+                CardChevron(isExpanded: isExpanded)
+                    .padding(.horizontal, 12)
+                    .frame(maxHeight: .infinity)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHidden(true)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Green dot and "On · BCM_4388C2", as the status of a network connection.
+    private var status: some View {
+        HStack(spacing: 5) {
+            if let isOn = info.isOn {
+                Circle()
+                    .fill(isOn ? Color.green : Color.gray)
+                    .frame(width: 8, height: 8)
+            }
+            Text(
+                [stateText, chipsetText]
+                    .filter { !$0.isEmpty }
+                    .joined(separator: " · ")
+            )
+            .font(.system(size: 11))
+            .foregroundColor(.secondary)
+            .lineLimit(1)
+        }
+    }
+
+    private var details: some View {
+        BluetoothDetails {
+            BluetoothDetailRow("bluetooth.spec.state", stateText)
+            BluetoothDetailRow("bluetooth.spec.chipset", chipsetText)
+            BluetoothDetailRow("bluetooth.spec.firmware", info.firmware)
+            BluetoothDetailRow("bluetooth.spec.vendor", info.vendor)
+            BluetoothDetailRow("bluetooth.spec.transport", transportText)
+            BluetoothDetailRow("bluetooth.spec.driver", info.driver)
+            BluetoothDetailRow("bluetooth.spec.services", info.services)
+            BluetoothMACRow(value: info.macAddress)
+        }
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 10) {
+            Button(action: onRestart) {
+                HStack(spacing: 5) {
+                    if isRestartingDaemon {
+                        ProgressView().controlSize(.mini)
+                    } else {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                    }
+                    Text(NSLocalizedString("bluetooth.restart_service", comment: "Restart button"))
+                }
+            }
+            .disabled(isRestartingDaemon || isChangingPower)
+            .help(NSLocalizedString("bluetooth.restart_service_help", comment: "Restart button tooltip"))
+
+            Button {
+                BluetoothControls.openSettings()
+            } label: {
+                Label(
+                    NSLocalizedString("bluetooth.open_settings", comment: "Settings button"),
+                    systemImage: "gear"
+                )
+            }
+        }
+        .controlSize(.small)
+        .padding(.leading, 48)  // aligned with the title
+        .padding(.trailing, 12)
+        .padding(.vertical, 9)
+    }
+
+    private var stateText: String {
+        switch info.isOn {
         case true?: NSLocalizedString("bluetooth.state.on", comment: "On")
         case false?: NSLocalizedString("bluetooth.state.off", comment: "Off")
         case nil: ""
@@ -182,7 +366,7 @@ struct BluetoothView: View {
 
     /// "USB (HS07 port)" on Hackintoshes, where knowing the motherboard port the
     /// Bluetooth device uses helps with USB port mapping; the plain transport elsewhere.
-    private func transportText(_ info: BluetoothInfo) -> String {
+    private var transportText: String {
         guard !info.usbPort.isEmpty, appState.isHackintoshEarly else {
             return info.transport
         }
@@ -197,33 +381,207 @@ struct BluetoothView: View {
     }
 
     /// Controllers run by community kexts report "THIRD_PARTY_DONGLE" as chipset.
-    private func chipsetText(_ chipset: String) -> String {
-        chipset.caseInsensitiveCompare("THIRD_PARTY_DONGLE") == .orderedSame
+    private var chipsetText: String {
+        info.chipset.caseInsensitiveCompare("THIRD_PARTY_DONGLE") == .orderedSame
             ? NSLocalizedString(
                 "bluetooth.chipset.thirdParty",
                 comment: "Chipset of a non-native controller"
             )
-            : chipset
+            : info.chipset
+    }
+}
+
+// MARK: - Device Row
+
+private struct BluetoothDeviceRow: View {
+    let device: BluetoothDevice
+    let isExpanded: Bool
+    let onToggle: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button(action: onToggle) { header }
+                .buttonStyle(.plain)
+            if isExpanded {
+                Divider()
+                    .opacity(0.5)
+                    .padding(.horizontal, 12)
+                details
+                    .padding(.vertical, 10)
+                    .transition(.opacity)
+            }
+        }
+        .clipped()
+        .networkCardBackground(isHovered: isHovered)
+        .onHover { hovering in
+            withAnimation(.easeInOut(duration: 0.15)) {
+                isHovered = hovering
+            }
+        }
     }
 
-    @ViewBuilder
-    private func row(_ key: String, _ value: String, tooltip: String = "")
-        -> some View
-    {
-        if !value.isEmpty {
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(NSLocalizedString(key, comment: ""))
-                    .font(.system(size: 13))
-                    .foregroundColor(.secondary)
-                    .frame(width: labelWidth, alignment: .trailing)
-                    .padding(.trailing, 8)
-                Text(value)
-                    .font(.system(size: 13))
-                    .textSelection(.enabled)
-                    .frame(minWidth: labelWidth + 8, alignment: .leading)
-                    .help(tooltip)
+    private var header: some View {
+        HStack(alignment: .center, spacing: 12) {
+            if let symbol = device.kind.systemImage {
+                Image(systemName: symbol)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(.accentColor)
+                    .frame(width: 24, height: 24, alignment: .center)
+            } else {
+                BluetoothCardIcon(color: .accentColor)
             }
-            .padding(.trailing, 50)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(device.name)
+                    .font(.system(size: 13, weight: .medium))
+                    .lineLimit(1)
+
+                // "Headphones · Apple"
+                Text(
+                    [device.kind.localizedName, device.vendor]
+                        .filter { !$0.isEmpty }
+                        .joined(separator: " · ")
+                )
+                .font(.system(size: 11))
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+            }
+
+            Spacer(minLength: 8)
+
+            if let level = device.batteryLevel {
+                HStack(spacing: 4) {
+                    Text(Self.percent(level))
+                        .font(.system(size: 11))
+                        .monospacedDigit()
+                    Image(systemName: Self.batterySymbol(level))
+                        .font(.system(size: 13))
+                }
+                .foregroundColor(level <= 20 ? .red : .secondary)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(
+                    NSLocalizedString("bluetooth.spec.battery", comment: "Battery level")
+                )
+                .accessibilityValue(Self.percent(level))
+            }
+
+            CardChevron(isExpanded: isExpanded)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+    }
+
+    private var details: some View {
+        BluetoothDetails {
+            BluetoothDetailRow("bluetooth.spec.kind", device.kind.localizedName)
+            BluetoothDetailRow("bluetooth.spec.manufacturer", device.vendor)
+            BluetoothDetailRow("bluetooth.spec.battery", batteryText)
+            BluetoothDetailRow("bluetooth.spec.firmware", device.firmware)
+            BluetoothDetailRow("bluetooth.spec.services", device.services)
+            BluetoothDetailRow("bluetooth.spec.ids", device.idString)
+            BluetoothMACRow(value: device.macAddress)
+        }
+    }
+
+    /// "45%", or "Left 85%, right 80%, case 60%" for earphones.
+    private var batteryText: String {
+        var parts = device.batteryMain.map { [Self.percent($0)] } ?? []
+        for (key, level) in [
+            ("bluetooth.battery.left", device.batteryLeft),
+            ("bluetooth.battery.right", device.batteryRight),
+            ("bluetooth.battery.case", device.batteryCase),
+        ] {
+            guard let level else { continue }
+            parts.append(
+                String(
+                    format: NSLocalizedString(key, comment: "Battery of one part"),
+                    Self.percent(level)
+                )
+            )
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    private static func percent(_ level: Int) -> String {
+        (Double(level) / 100).formatted(.percent.precision(.fractionLength(0)))
+    }
+
+    private static func batterySymbol(_ level: Int) -> String {
+        switch level {
+        case ..<13: "battery.0"
+        case ..<38: "battery.25"
+        case ..<63: "battery.50"
+        case ..<88: "battery.75"
+        default: "battery.100"
+        }
+    }
+}
+
+// MARK: - Card Pieces
+
+private struct CardChevron: View {
+    let isExpanded: Bool
+
+    var body: some View {
+        Image(systemName: "chevron.right")
+            .font(.system(size: 11, weight: .bold))
+            .foregroundColor(.secondary)
+            .rotationEffect(.degrees(isExpanded ? 90 : 0))
+    }
+}
+
+/// Details of a card, aligned with its title.
+private struct BluetoothDetails<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) { content }
+            .font(.system(size: 12))
+            .padding(.leading, 48)
+            .padding(.trailing, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private let detailLabelWidth: CGFloat = 150
+
+/// Left out when the value is empty.
+private struct BluetoothDetailRow: View {
+    let key: String
+    let value: String
+
+    init(_ key: String, _ value: String) {
+        self.key = key
+        self.value = value
+    }
+
+    var body: some View {
+        if !value.isEmpty {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(NSLocalizedString(key, comment: "Bluetooth detail"))
+                    .foregroundColor(.secondary)
+                    .frame(width: detailLabelWidth, alignment: .leading)
+                Text(value)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+private struct BluetoothMACRow: View {
+    let value: String
+
+    var body: some View {
+        if !value.isEmpty {
+            MACAddressRow(
+                labelKey: "bluetooth.spec.mac",
+                value: value,
+                labelWidth: detailLabelWidth
+            )
         }
     }
 }
@@ -267,28 +625,17 @@ struct BluetoothSidebarIcon: View {
     }
 }
 
-/// Large tab icon: the rune on a tinted capsule, in the style of the
-/// hierarchical SF Symbols used by the other tabs.
-private struct BluetoothBadge: View {
+/// The rune as the icon of a card, at the size of the SF Symbols of the others.
+private struct BluetoothCardIcon: View {
+    let color: Color
+
     var body: some View {
-        GeometryReader { geo in
-            let height = geo.size.height
-            ZStack {
-                Capsule()
-                    .fill(Color.accentColor.opacity(0.25))
-                    .frame(width: height * 0.66, height: height)
-                BluetoothRune()
-                    .stroke(
-                        Color.accentColor,
-                        style: StrokeStyle(
-                            lineWidth: height * 0.07,
-                            lineCap: .round,
-                            lineJoin: .round
-                        )
-                    )
-                    .frame(width: height * 0.3, height: height * 0.56)
-            }
-            .frame(width: geo.size.width, height: height)
-        }
+        BluetoothRune()
+            .stroke(
+                color,
+                style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)
+            )
+            .frame(width: 9.5, height: 17)
+            .frame(width: 24, height: 24)
     }
 }

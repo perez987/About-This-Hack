@@ -215,7 +215,7 @@ private struct NetworkRow: View {
 /// Details of an active connection, aligned with its name.
 private struct NetworkDetails: View {
     let info: NetworkInfo
-    @State private var isMACHidden = true
+    private let labelWidth: CGFloat = 170
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -233,7 +233,11 @@ private struct NetworkDetails: View {
             //            row("network.spec.dns", info.dns)
             //            row("network.spec.ipv6", info.ipv6)
             if !info.macAddress.isEmpty {
-                macRow
+                MACAddressRow(
+                    labelKey: "network.spec.mac",
+                    value: info.macAddress,
+                    labelWidth: labelWidth
+                )
             }
         }
         .font(.system(size: 12))
@@ -254,73 +258,40 @@ private struct NetworkDetails: View {
         }
     }
 
-    /// Hidden by default, as the serial number in Overview.
-    private var macRow: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            label("network.spec.mac")
-            if isMACHidden {
-                Text(String(repeating: "•", count: 11))
-            } else {
-                Text(info.macAddress)
-                    .textSelection(.enabled)
-            }
-            Button(action: { isMACHidden.toggle() }) {
-                Image(systemName: isMACHidden ? "eye.slash" : "eye")
-                    .font(.system(size: 11))
-                    .foregroundColor(.secondary)
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
     private func label(_ key: String) -> some View {
         Text(NSLocalizedString(key, comment: "Network connection detail"))
             .foregroundColor(.secondary)
-            .frame(width: 170, alignment: .leading)
+            .frame(width: labelWidth, alignment: .leading)
     }
 }
 
 // MARK: - MAC Address Row
 
-/// MAC address, hidden by default with a show/hide toggle (same style as the
-/// Serial Number row in Overview). Used by the Bluetooth tab.
+/// MAC address in the details of a card, hidden by default with a show/hide
+/// toggle, as the serial number in Overview. Used by the Network and Bluetooth tabs.
 struct MACAddressRow: View {
-    var labelKey = "network.spec.mac"
+    let labelKey: String
     let value: String
-    var labelWidth: CGFloat = 154
-    var trailingPadding: CGFloat = 50
+    let labelWidth: CGFloat
     @State private var isHidden = true
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(
-                NSLocalizedString(labelKey, comment: "MAC address label")
-            )
-            .font(.system(size: 13))
-            .foregroundColor(.secondary)
-            .frame(width: labelWidth, alignment: .trailing)
-            .padding(.trailing, 8)
-
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                if isHidden {
-                    Text(String(repeating: "•", count: 11))
-                        .font(.system(size: 13))
-                } else {
-                    Text(value)
-                        .font(.system(size: 13))
-                        .textSelection(.enabled)
-                }
-
-                Button(action: { isHidden.toggle() }) {
-                    Image(systemName: isHidden ? "eye.slash" : "eye")
-                        .font(.system(size: 11))
-                        .foregroundColor(.secondary)
-                }
-                .buttonStyle(.plain)
-                .padding(.leading, 6)
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(NSLocalizedString(labelKey, comment: "MAC address label"))
+                .foregroundColor(.secondary)
+                .frame(width: labelWidth, alignment: .leading)
+            if isHidden {
+                Text(String(repeating: "•", count: 11))
+            } else {
+                Text(value)
+                    .textSelection(.enabled)
             }
-            .frame(minWidth: labelWidth + 8, alignment: .leading)
+            Button(action: { isHidden.toggle() }) {
+                Image(systemName: isHidden ? "eye.slash" : "eye")
+                    .font(.system(size: 11))
+                    .foregroundColor(.secondary)
+            }
+            .buttonStyle(.plain)
         }
-        .padding(.trailing, trailingPadding)
     }
 }

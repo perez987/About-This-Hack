@@ -123,8 +123,11 @@ The network tab shows the network traffic (download and upload speed, with a cha
 
 ## Bluetooth tab
 
-The Bluetooth tab shows information of the active device in interactive mode: buttons to turn Bluetooth off, on, or restart it, and a button that opens Bluetooth settings.
+The Bluetooth tab lists the Bluetooth controller of the Mac and the connected devices, one small card per device, as in the Network tab. The chevron on the right expands a card to show its details.
 
+- The controller always comes first, with a switch to turn Bluetooth on or off, a button to restart the service and a button that opens Bluetooth settings
+- Connected devices show their type, manufacturer and battery level and, when expanded, firmware, services, vendor:product ID and MAC address
+- The list follows the devices that connect or disconnect while the tab is open
 - The Bluetooth tab displays the driver if it is an Intel chipset: `IntelBluetoothFirmware` or `IntelBTUnified`
 - Co-Authored-By: Claude Opus 5.5.
 

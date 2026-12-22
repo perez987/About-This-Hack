@@ -7,7 +7,8 @@
 //  community kexts used on Hackintoshes with Intel Bluetooth cards
 //  (IntelBluetoothFirmware, IntelBTUnified), read from the loaded kext list.
 //  For a USB controller, also the name of the XHC root port it hangs from
-//  (e.g. HS07), read from the IORegistry.
+//  (e.g. HS07), read from the IORegistry. The connected devices come from the
+//  same report (device_connected).
 //
 
 import AppKit
@@ -30,7 +31,123 @@ struct BluetoothInfo: Sendable, Equatable {
     /// The Bluetooth tab shows it on Hackintoshes only.
     var usbPort = ""
 
+    /// Devices connected right now, sorted by name.
+    var devices: [BluetoothDevice] = []
+
     var hasData: Bool { !chipset.isEmpty || !macAddress.isEmpty }
+}
+
+// MARK: - Bluetooth Device Model
+
+struct BluetoothDevice: Sendable, Equatable, Identifiable {
+    /// MAC address, or the name when none is reported.
+    var id: String
+    var name = ""
+    var kind: BluetoothDeviceKind = .other
+    var macAddress = ""
+    /// Vendor and product IDs as reported ("0x004C"), "" when unknown.
+    var vendorID = ""
+    var productID = ""
+    var firmware = ""
+    var services = ""
+    /// Battery levels in percent, nil when not reported. Earphones report the
+    /// left, right and case ones instead of the main one.
+    var batteryMain: Int?
+    var batteryLeft: Int?
+    var batteryRight: Int?
+    var batteryCase: Int?
+
+    /// Manufacturer name, "" when the ID is not a known one.
+    var vendor: String {
+        guard let id = Int(vendorID.dropFirst(2), radix: 16) else { return "" }
+        return BluetoothVendors.name(for: id) ?? ""
+    }
+
+    /// "004C:2014"
+    var idString: String {
+        guard vendorID.hasPrefix("0x"), productID.hasPrefix("0x") else { return "" }
+        return "\(vendorID.dropFirst(2)):\(productID.dropFirst(2))"
+    }
+
+    /// Level shown on the card: the main battery, or the lowest earphone.
+    var batteryLevel: Int? {
+        batteryMain ?? [batteryLeft, batteryRight].compactMap { $0 }.min()
+    }
+}
+
+/// What the device is, from the minor type macOS reports.
+enum BluetoothDeviceKind: String, Sendable {
+    case keyboard, mouse, trackpad, headphones, speaker, gameController, phone,
+        tablet, computer, watch, other
+
+    init(minorType: String, name: String) {
+        // Some devices report no type: the name often tells.
+        let type = minorType.isEmpty ? name : minorType
+        func has(_ words: String...) -> Bool {
+            words.contains { type.localizedCaseInsensitiveContains($0) }
+        }
+        if has("trackpad") {
+            self = .trackpad
+        } else if has("keyboard") {
+            self = .keyboard
+        } else if has("mouse") {
+            self = .mouse
+        } else if has("headphone", "headset", "earbuds", "airpods", "hands") {
+            self = .headphones
+        } else if has("speaker") {
+            self = .speaker
+        } else if has("gamepad", "joystick", "controller") {
+            self = .gameController
+        } else if has("phone") {
+            self = .phone
+        } else if has("ipad", "tablet") {
+            self = .tablet
+        } else if has("watch") {
+            self = .watch
+        } else if has("macbook", "imac", "laptop", "desktop", "computer") {
+            self = .computer
+        } else {
+            self = .other
+        }
+    }
+
+    /// nil: no fitting SF Symbol, the Bluetooth rune is shown.
+    var systemImage: String? {
+        switch self {
+        case .keyboard: "keyboard"
+        case .mouse: "computermouse"
+        case .trackpad: "rectangle.and.hand.point.up.left"
+        case .headphones: "headphones"
+        case .speaker: "hifispeaker"
+        case .gameController: "gamecontroller"
+        case .phone: "iphone"
+        case .tablet: "ipad"
+        case .computer: "laptopcomputer"
+        case .watch: "applewatch"
+        case .other: nil
+        }
+    }
+
+    var localizedName: String {
+        NSLocalizedString(
+            "bluetooth.kind.\(rawValue)",
+            comment: "Kind of Bluetooth device"
+        )
+    }
+}
+
+/// Vendor names. A device reports either a Bluetooth SIG company ID (Apple is
+/// 0x004C) or a USB vendor ID (Microsoft is 0x045E).
+enum BluetoothVendors {
+    private static let sigNames: [Int: String] = [
+        0x0006: "Microsoft", 0x004C: "Apple", 0x0057: "Harman",
+        0x0075: "Samsung", 0x0087: "Garmin", 0x009E: "Bose", 0x00E0: "Google",
+        0x012D: "Sony", 0x01DA: "Logitech",
+    ]
+
+    static func name(for id: Int) -> String? {
+        sigNames[id] ?? USBVendors.name(for: id)
+    }
 }
 
 // MARK: - HCBluetooth Collector
@@ -92,6 +209,9 @@ final class HCBluetooth: @unchecked Sendable {
         if info.transport.caseInsensitiveCompare("USB") == .orderedSame {
             info.usbPort = Self.xhciRootPortName()
         }
+        #if DEBUG
+        if BluetoothDemo.isEnabled { BluetoothDemo.addDevices(to: &info) }
+        #endif
 
         condition.lock()
         cached = info
@@ -114,7 +234,11 @@ final class HCBluetooth: @unchecked Sendable {
         guard let data = profilerJSON.data(using: .utf8),
             let json = try? JSONSerialization.jsonObject(with: data)
                 as? [String: Any],
-            let entries = json["SPBluetoothDataType"] as? [[String: Any]],
+            let entries = json["SPBluetoothDataType"] as? [[String: Any]]
+        else { return info }
+        info.devices = connectedDevices(in: entries)
+
+        guard
             let controller = entries.lazy.compactMap({
                 $0["controller_properties"] as? [String: Any]
             }).first
@@ -137,15 +261,63 @@ final class HCBluetooth: @unchecked Sendable {
         info.vendor = value("controller_vendorID")
         info.macAddress = value("controller_address")
 
-        // "0x392039 < HFP AVRCP A2DP HID … >" → "HFP AVRCP A2DP HID …"
-        let services = value("controller_supportedServices")
-        if let open = services.firstIndex(of: "<"),
-            let close = services.lastIndex(of: ">"), open < close
-        {
-            info.services = services[services.index(after: open)..<close]
-                .split(separator: " ").joined(separator: ", ")
-        }
+        info.services = serviceList(value("controller_supportedServices"))
         return info
+    }
+
+    /// "0x392039 < HFP AVRCP A2DP HID … >" → "HFP, AVRCP, A2DP, HID, …"
+    private static func serviceList(_ services: String) -> String {
+        guard let open = services.firstIndex(of: "<"),
+            let close = services.lastIndex(of: ">"), open < close
+        else { return "" }
+        return services[services.index(after: open)..<close]
+            .split(separator: " ").joined(separator: ", ")
+    }
+
+    /// `device_connected` is a list of one-entry dictionaries, name → properties.
+    private static func connectedDevices(in entries: [[String: Any]])
+        -> [BluetoothDevice]
+    {
+        entries
+            .flatMap { $0["device_connected"] as? [[String: Any]] ?? [] }
+            .flatMap { $0 }
+            .map { name, value in
+                device(name: name, properties: value as? [String: Any] ?? [:])
+            }
+            // The order of the report is not stable.
+            .sorted { ($0.name.lowercased(), $0.id) < ($1.name.lowercased(), $1.id) }
+    }
+
+    private static func device(name: String, properties: [String: Any])
+        -> BluetoothDevice
+    {
+        func value(_ key: String) -> String {
+            (properties[key] as? String ?? "").trimmingCharacters(
+                in: .whitespaces
+            )
+        }
+        // "85%", or "85 %" depending on the locale.
+        func battery(_ part: String) -> Int? {
+            Int(value("device_batteryLevel\(part)").filter(\.isNumber))
+        }
+        let address = value("device_address")
+        return BluetoothDevice(
+            id: address.isEmpty ? name : address,
+            name: name,
+            kind: BluetoothDeviceKind(
+                minorType: value("device_minorType"),
+                name: name
+            ),
+            macAddress: address,
+            vendorID: value("device_vendorID"),
+            productID: value("device_productID"),
+            firmware: value("device_firmwareVersion"),
+            services: serviceList(value("device_services")),
+            batteryMain: battery("Main"),
+            batteryLeft: battery("Left"),
+            batteryRight: battery("Right"),
+            batteryCase: battery("Case")
+        )
     }
 
     /// "IntelBluetoothFirmware 2.4.0" when one of the Intel kexts is loaded, else "".
@@ -321,3 +493,44 @@ enum BluetoothControls {
         }
     }
 }
+
+// MARK: - Demo Data
+
+#if DEBUG
+/// Fake devices to try the Bluetooth tab without any: launch a Debug build with
+/// `-ATHDemoBluetooth YES`. The game controller connects and disconnects every
+/// 10 seconds, to see the list follow the changes. They go away when Bluetooth
+/// is turned off, as real ones do.
+enum BluetoothDemo {
+    static var isEnabled: Bool {
+        UserDefaults.standard.bool(forKey: "ATHDemoBluetooth")
+    }
+
+    static func addDevices(to info: inout BluetoothInfo) {
+        guard info.isOn != false else { return }
+        info.devices += [headphones, keyboard]
+        if Int(ProcessInfo.processInfo.systemUptime / 10).isMultiple(of: 2) {
+            info.devices.append(gameController)
+        }
+        info.devices.sort { $0.name.lowercased() < $1.name.lowercased() }
+    }
+
+    private static let headphones = BluetoothDevice(
+        id: "bt-demo-headphones", name: "AirPods Pro", kind: .headphones,
+        macAddress: "02:00:00:AA:BB:01", vendorID: "0x004C", productID: "0x2014",
+        firmware: "7A305", services: "HFP, AVRCP, A2DP, AACP, GATT",
+        batteryLeft: 85, batteryRight: 80, batteryCase: 60
+    )
+    private static let keyboard = BluetoothDevice(
+        id: "bt-demo-keyboard", name: "Magic Keyboard", kind: .keyboard,
+        macAddress: "02:00:00:AA:BB:02", vendorID: "0x004C", productID: "0x029C",
+        firmware: "2.0.6", services: "HID, ACL", batteryMain: 45
+    )
+    private static let gameController = BluetoothDevice(
+        id: "bt-demo-controller", name: "DualSense Wireless Controller",
+        kind: .gameController, macAddress: "02:00:00:AA:BB:03",
+        vendorID: "0x054C", productID: "0x0CE6", firmware: "1.0.0",
+        services: "HID", batteryMain: 15
+    )
+}
+#endif
