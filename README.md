@@ -61,9 +61,9 @@ A throwback to the (better) About This Mac view from pre-Ventura. Get instant ac
 
 Visualize your connected displays with their respective resolutions.
 
-| |
-| --- |
-| ![Displays](Images/Displays.png) |
+| | |
+| --- | --- |
+| ![Storage](Images/Displays1.png) | ![Storage](Images/Displays2.png) |
 
 ## Storage
 
