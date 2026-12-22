@@ -2,8 +2,14 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.6.3</title>
+            <title>Version 5.6.5</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.6.5</h3>
+				<ul>
+					<li>Add USB tab with info about the connected devices</li>
+					<li>Show physical USB-C port names on Apple Silicon in the USB tab</li>
+					<li>Move Thunderbolt tab to last place before Support</li>
+				</ul>
 				<h3>What's New in About This Hack 5.6.3</h3>
 				<ul>
 					<li>Hide network services marked as hidden by macOS</li>
@@ -160,14 +166,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1713</sparkle:version>
-            <sparkle:shortVersionString>5.6.3</sparkle:shortVersionString>
+            <sparkle:version>1715</sparkle:version>
+            <sparkle:shortVersionString>5.6.5</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Mon, 21 Dec 2026 19:45:12 +0100</pubDate>
+            <pubDate>Tue, 22 Dec 2026 10:40:20 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.6.3/About.This.Hack.5.6.3.dmg"
-                length="8470068"
-                sparkle:edSignature="iE8Ohg6rJoSBnLC951LSIA5ncF5Q/miIPLhXQj9CrX/NywMDDoUYIM29AtvbyUf2SfwDDZn4yfOTDYgFxPSsAg=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.6.5/About.This.Hack.5.6.5.dmg"
+                length="8577085"
+                sparkle:edSignature="+p8Gd4Ug/J6vN9ddLJgP/tHXURX4MFGk1s1apIpKuwn8GWzjEyEeA0YVkzOVrdNuEVGszr/HN3SbZI+Q2SJYCA=="
                 type="application/octet-stream"
             />
         </item>
