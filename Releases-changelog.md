@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.6.7 - Dec 22, 2026
+
+- Improve icon legibility in the glass version when there is a light background behind the app
+
 ## 5.6.6 - Dec 22, 2026
 
 - Redesign Bluetooth tab with the controller and the connected devices

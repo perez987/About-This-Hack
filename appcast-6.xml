@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.6.6</title>
+            <title>Version 5.6.7</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.6.7</h3>
+				<ul>
+					<li>Improve icon legibility in the glass version when there is a light background behind the app</li>
+				</ul>
 				<h3>What's New in About This Hack 5.6.6</h3>
 				<ul>
 					<li>Redesign Bluetooth tab with the controller and the connected devices</li>
@@ -171,14 +175,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1716</sparkle:version>
-            <sparkle:shortVersionString>5.6.6</sparkle:shortVersionString>
+            <sparkle:version>1717</sparkle:version>
+            <sparkle:shortVersionString>5.6.7</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Tue, 22 Dec 2026 15:52:02 +0100</pubDate>
+            <pubDate>Tue, 22 Dec 2026 20:44:46 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.6.6/About.This.Hack.5.6.6.dmg"
-                length="8596666"
-                sparkle:edSignature="RQTqI7XwVdI5o9N2wD4yM0Klt8HF+BdzZhwe4FTyVJvAraAIFKUc/agFOX6BjAHE2HcoKYKs4bNYJfI7M19VDA=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.6.7/About.This.Hack.5.6.7.dmg"
+                length="8650193"
+                sparkle:edSignature="re/gYaww4RoWfG0D6tXQgq4KnNwQYU+bsdUZBkAHh3UVAMcUM3cU8sDPT0Q5nnDSVk/6nlYFWX9z4vxM56IcAA=="
                 type="application/octet-stream"
             />
         </item>
