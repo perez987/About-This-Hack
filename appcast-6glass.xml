@@ -2,8 +2,13 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.6.5</title>
+            <title>Version 5.6.6</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack-glass 5.6.6</h3>
+				<ul>
+					<li>Redesign Bluetooth tab with the controller and the connected devices</li>
+					<li>Update the list when a device connects or disconnects</li>
+				</ul>
 				<h3>What's New in About This Hack-glass 5.6.5</h3>
 				<ul>
 					<li>Add USB tab with info about the connected devices</li>
@@ -167,14 +172,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1715</sparkle:version>
-            <sparkle:shortVersionString>5.6.5</sparkle:shortVersionString>
+            <sparkle:version>1716</sparkle:version>
+            <sparkle:shortVersionString>5.6.6</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Tue, 22 Dec 2026 10:43:10 +0100</pubDate>
+            <pubDate>Tue, 22 Dec 2026 15:52:20 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.6.5/About.This.Hack-glass.5.6.5.dmg"
-                length="8610642"
-                sparkle:edSignature="e9iYixpd0OKCoHsJbTz/gDhj+L79J08G8revkdJAuMv91fWY9wxY9C5YGr7CVnsRiDlErU/MN6gEC/1/FJDhCA=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.6.6/About.This.Hack-glass.5.6.6.dmg"
+                length="8628586"
+                sparkle:edSignature="azEVmuTaombHTyNaGgkliqciqLXZwlMX3pHprLnNPpxSZxKhNaQuf8xp8yYCZlPcUDOEM2u18A/JRtaMk+jQBA=="
                 type="application/octet-stream"
             />
         </item>
