@@ -144,9 +144,10 @@ The USB tab lists the connected USB devices (hubs are left out), one small card 
 
 The list is refreshed when a device is connected or disconnected while the tab is open.
 
-| |
-| --- |
-| ![USB](Images/USB.png) | 
+| | |
+| --- | --- |
+| ![Storage](Images/USB1.png) | ![Storage](Images/USB2.png) |
+| ![Storage](Images/USB3.png) | ![Storage](Images/USB4.png) |
 
 ## Temperatures tab
 
