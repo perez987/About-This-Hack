@@ -2,8 +2,6 @@
 
 ## 5.6.5 - Dec 22, 2026
 
-**USB tab**
-
 - Add USB tab with info about the connected devices
 - Show physical USB-C port names on Apple Silicon in the USB tab
 - Move Thunderbolt tab to last place before Support
