@@ -23,6 +23,7 @@
 "segment.tooltip.displays" = "Monitore und Auflösungen";
 "segment.tooltip.storage" = "Startvolumen, Verbindungstyp und verfügbarer Speicherplatz";
 "segment.tooltip.audio" = "Informationen zum Audio-Codec des Mainboards";
+"segment.tooltip.audio.mac" = "Tonausgabe- und Toneingabegeräte";
 "segment.tooltip.support" = "Support-Links und Hilfe für deinen Hackintosh oder Mac";
 
 /* Storage */
@@ -94,6 +95,22 @@
 "audio.spec.product" = "Gerät";
 "audio.spec.graphics_card" = "Grafikkarte";
 "audio.spec.developer" = "Entwickler";
+
+/* Audio tab of real Macs */
+"audio.output" = "Ausgabe";
+"audio.output.none" = "Keine Ausgabegeräte";
+"audio.input" = "Eingabe";
+"audio.input.none" = "Keine Eingabegeräte";
+"audio.default" = "Standard";
+"audio.mute" = "Stummschalten";
+"audio.unmute" = "Stummschaltung aufheben";
+"audio.volume.output" = "Ausgabelautstärke";
+"audio.volume.input" = "Eingangslautstärke";
+"audio.volume.none" = "Dieses Gerät hat keine Lautstärkeregelung";
+"audio.transport.built_in" = "Integriert";
+"audio.transport.virtual" = "Virtuell";
+"audio.transport.aggregate" = "Hauptgerät";
+"audio.transport.continuity" = "Integration";
 
 /* Support tab – link titles */
 "support.macos_user_guide" = "macOS-Benutzerhandbuch";

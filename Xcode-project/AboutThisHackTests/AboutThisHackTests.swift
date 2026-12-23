@@ -477,6 +477,60 @@ final class AudioDriverTests: XCTestCase {
     }
 }
 
+final class AudioManufacturerTests: XCTestCase {
+    func testBuiltInMicrophoneIsAppleInAnyLanguage() {
+        for name in ["MacBook Air Microphone", "Micrófono del MacBook Air", "Микрофон MacBook Air"] {
+            for reported in ["Apple Inc.", ""] {
+                XCTAssertEqual(
+                    AudioManufacturer.name(reported: reported, transport: .builtIn, deviceName: name),
+                    "Apple Inc."
+                )
+            }
+        }
+    }
+
+    func testUSBDeviceWithoutManufacturerUsesItsVendorID() {
+        for reported in ["", "Unknown Manufacturer", "Fabricante desconocido"] {
+            XCTAssertEqual(
+                AudioManufacturer.name(
+                    reported: reported, transport: .usb, deviceName: "HD Pro Webcam C920",
+                    modelUID: "HD Pro Webcam C920:046D:082D"
+                ),
+                "Logitech"
+            )
+        }
+        XCTAssertEqual(
+            AudioManufacturer.name(
+                reported: "C-Media Electronics Inc.", transport: .usb, deviceName: "USB Audio",
+                modelUID: "USB Audio:0D8C:0014"
+            ),
+            "C-Media Electronics Inc."
+        )
+    }
+
+    func testBluetoothDeviceIsNotTakenForApple() {
+        func name(_ device: String, vendor: String = "") -> String {
+            AudioManufacturer.name(
+                reported: "Apple Inc.", transport: .bluetooth, deviceName: device,
+                bluetoothVendor: vendor
+            )
+        }
+        XCTAssertEqual(name("My headphones", vendor: "Bose"), "Bose")
+        XCTAssertEqual(name("JBL Flip 6"), "JBL")
+        XCTAssertEqual(name("AirPods Pro"), "Apple Inc.")
+        XCTAssertEqual(name("XYZ-100"), "")
+    }
+
+    func testDisplayMakerCodeIsSpelledOut() {
+        XCTAssertEqual(
+            AudioManufacturer.name(reported: "GSM", transport: .hdmi, deviceName: "TV"), "LG"
+        )
+        XCTAssertEqual(
+            AudioManufacturer.name(reported: "ZZZ", transport: .displayPort, deviceName: "Monitor"), "ZZZ"
+        )
+    }
+}
+
 final class BluetoothParsingTests: XCTestCase {
     private let json = """
         {"SPBluetoothDataType":[{"controller_properties":{
@@ -623,6 +677,15 @@ final class LiveHardwareTests: XCTestCase {
         XCTAssertFalse(HCStartupDisk.shared.getStartupDisk().isEmpty)
         XCTAssertFalse(HCBootloader.shared.getBootloader().isEmpty)
         XCTAssertFalse(HCVersion.shared.osNumber.isEmpty)
+    }
+
+    func testRealMacAudioDevicesHaveManufacturer() throws {
+        try XCTSkipUnless(AppState.shared.isRealMac, "Real Macs only")
+        XCTAssertTrue(AppState.shared.isAudioTabVisible)
+        for device in HCAudioDevices.shared.refresh() where device.transport == .builtIn {
+            XCTAssertFalse(device.name.isEmpty)
+            XCTAssertFalse(device.manufacturer.isEmpty, device.name)
+        }
     }
 
     func testAudioCollectorReturnsValuesWhenAudioTabIsVisible() throws {

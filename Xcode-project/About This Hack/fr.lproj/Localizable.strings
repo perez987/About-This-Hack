@@ -22,6 +22,7 @@
 "segment.tooltip.displays" = "Écrans et résolutions";
 "segment.tooltip.storage" = "Disque de démarrage, type de connexion et espace disponible";
 "segment.tooltip.audio" = "Informations sur le codec audio de la carte mère";
+"segment.tooltip.audio.mac" = "Périphériques de sortie et d’entrée audio";
 "segment.tooltip.support" = "Présentation des liens d'assistance pour votre hackintosh ou Mac";
 
 /* Storage */
@@ -93,6 +94,22 @@
 "audio.spec.product" = "Périphérique";
 "audio.spec.graphics_card" = "Carte graphique";
 "audio.spec.developer" = "Développeur";
+
+/* Onglet Audio des vrais Mac */
+"audio.output" = "Sortie";
+"audio.output.none" = "Aucun périphérique de sortie";
+"audio.input" = "Entrée";
+"audio.input.none" = "Aucun périphérique d’entrée";
+"audio.default" = "Par défaut";
+"audio.mute" = "Couper le son";
+"audio.unmute" = "Rétablir le son";
+"audio.volume.output" = "Volume de sortie";
+"audio.volume.input" = "Volume d’entrée";
+"audio.volume.none" = "Ce périphérique n’a pas de réglage du volume";
+"audio.transport.built_in" = "Intégré";
+"audio.transport.virtual" = "Virtuel";
+"audio.transport.aggregate" = "Agrégé";
+"audio.transport.continuity" = "Continuité";
 
 /* Onglet Assistance – titres des liens */
 "support.macos_user_guide" = "Guide de l'utilisateur macOS";

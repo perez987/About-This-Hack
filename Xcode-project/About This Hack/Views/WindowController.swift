@@ -75,7 +75,9 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .storage:
             NSLocalizedString("segment.tooltip.storage", comment: "Storage tooltip")
         case .audio:
-            NSLocalizedString("segment.tooltip.audio", comment: "Audio tooltip")
+            AppState.shared.shouldShowAudioTab
+                ? NSLocalizedString("segment.tooltip.audio", comment: "Audio tooltip")
+                : NSLocalizedString("segment.tooltip.audio.mac", comment: "Audio tooltip on real Macs")
         case .network:
             NSLocalizedString("segment.tooltip.network", comment: "Network tooltip")
         case .bluetooth:
@@ -120,11 +122,14 @@ class AppState: ObservableObject {
         didSet {
             if isDataLoaded, !oldValue {
                 print("Hardware data loaded")
-                if selectedSection == .audio, !shouldShowAudioTab {
+                if selectedSection == .audio, !isAudioTabVisible {
                     selectedSection = .overview
                 }
                 if selectedSection == .temperatures, !isRealMac {
                     selectedSection = .overview
+                }
+                if !shouldShowAudioTab, isRealMac {
+                    HCAudioDevices.shared.prewarmInBackground()
                 }
             }
         }
@@ -146,7 +151,7 @@ class AppState: ObservableObject {
     private static func printRealMacOnce() {
         guard !didPrintRealMac else { return }
         didPrintRealMac = true
-        print("Mac: no audio tab")
+        print("Real Mac: audio devices tab")
     }
 
     /// True when running on a Hackintosh (OpenCore without OCLP, or Clover).
@@ -218,7 +223,8 @@ class AppState: ObservableObject {
         return false
     }
 
-    /// True on a real Mac, where the Temperatures tab is shown: Apple iBoot (Apple
+    /// True on a real Mac, where the Temperatures tab and the Mac version of the
+    /// Audio tab are shown: Apple iBoot (Apple
     /// Silicon) always; Apple UEFI (Intel without OpenCore, Clover or VirtualSMC)
     /// from the start, unless `isHackintosh` finds a Hackintosh-only audio driver
     /// once data has loaded; OpenCore with OCLP when `isHackintosh` says it is a
@@ -242,7 +248,11 @@ class AppState: ObservableObject {
         return false
     }
 
-    /// True when the audio tab should be visible.
+    /// True when the sidebar and the Window menu show an Audio tab: the Hackintosh
+    /// one (`shouldShowAudioTab`, `AudioView`) or that of real Macs (`MacAudioView`).
+    var isAudioTabVisible: Bool { shouldShowAudioTab || isRealMac }
+
+    /// True when the Hackintosh audio tab (codec, driver, layout ID...) should be visible.
     /// Shown on Hackintoshes running AppleALC, SimpleHDA, HDAUniversal, IOAudioHDA, VoodooHDA (with getdump available),
     /// or with a USB, eqMac, HDMI, or DisplayPort audio device set as the default output.
     /// Hidden on real Macs and on Hackintoshes where none of these are active

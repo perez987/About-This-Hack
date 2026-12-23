@@ -85,7 +85,19 @@ Add disk and display details popover to Storage and Displays tab.
 
 ## Audio
 
-Check audio information. This applies only to Hackintosh; original Macs do not have an audio tab.  Macs with OpenCore / OCLP are treated as Hackintosh.
+The Audio tab is different on real Macs and on Hackintoshes.
+
+### Real Macs
+
+The tab lists the sound output and input devices, one small card per device, as in the Bluetooth tab. The content comes from the Audio tab of [AboutThisMac](https://github.com/perez987/AboutThisMac):
+
+- Connection type (built-in, USB, Bluetooth, HDMI...), device name and manufacturer
+- Volume slider and mute button, when the device has them
+- The list, the volume and the mute state follow the changes made outside the app while the tab is open
+
+### Hackintosh
+
+Check audio codec information. Macs with OpenCore / OCLP are treated as Hackintosh when their sound output is one of those listed below.
 
 The Audio tab is displayed in these situations:
 

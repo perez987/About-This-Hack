@@ -131,11 +131,11 @@ private struct FakeSidebarLayout: View {
         }
     }
 
-    /// Audio only where `shouldShowAudioTab`, Temperatures only on real Macs.
+    /// Audio only where `isAudioTabVisible`, Temperatures only on real Macs.
     private var visibleSections: [AppSection] {
         AppSection.allCases.filter { section in
             switch section {
-            case .audio: appState.shouldShowAudioTab
+            case .audio: appState.isAudioTabVisible
             case .temperatures: appState.isRealMac
             default: true
             }
@@ -166,6 +166,8 @@ private struct FakeSidebarLayout: View {
                 LoadingView()
             } else if appState.shouldShowAudioTab {
                 AudioView()
+            } else if appState.isRealMac {
+                MacAudioView()
             } else {
                 OverviewView()
             }

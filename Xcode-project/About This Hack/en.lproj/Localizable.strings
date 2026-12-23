@@ -22,6 +22,7 @@
 "segment.tooltip.displays" = "Screens and resolutions";
 "segment.tooltip.storage" = "Boot disk, connection type and available space";
 "segment.tooltip.audio" = "Motherboard audio codec information";
+"segment.tooltip.audio.mac" = "Sound output and input devices";
 "segment.tooltip.support" = "Presentation of support links for help with your hackintosh or mac";
 
 /* Storage */
@@ -93,6 +94,22 @@
 "audio.spec.product" = "Device";
 "audio.spec.graphics_card" = "Graphics card";
 "audio.spec.developer" = "Developer";
+
+/* Audio tab of real Macs */
+"audio.output" = "Output";
+"audio.output.none" = "No output devices";
+"audio.input" = "Input";
+"audio.input.none" = "No input devices";
+"audio.default" = "Default";
+"audio.mute" = "Mute";
+"audio.unmute" = "Unmute";
+"audio.volume.output" = "Output volume";
+"audio.volume.input" = "Input volume";
+"audio.volume.none" = "This device has no volume control";
+"audio.transport.built_in" = "Built-in";
+"audio.transport.virtual" = "Virtual";
+"audio.transport.aggregate" = "Aggregate";
+"audio.transport.continuity" = "Continuity";
 
 /* Support tab – link titles */
 "support.macos_user_guide" = "macOS User Guide";

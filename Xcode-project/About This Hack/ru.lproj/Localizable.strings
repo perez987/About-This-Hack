@@ -23,6 +23,7 @@
 "segment.tooltip.displays" = "Экраны и разрешения";
 "segment.tooltip.storage" = "Загрузочный диск, тип подключения и доступное пространство";
 "segment.tooltip.audio" = "Информация об аудиокодеке";
+"segment.tooltip.audio.mac" = "Устройства вывода и ввода звука";
 "segment.tooltip.support" = "Представление ссылок на поддержку для помощи по вашему хакинтошу или Mac";
 
 /* Storage */
@@ -94,6 +95,22 @@
 "audio.spec.product" = "Устройство";
 "audio.spec.graphics_card" = "Видеокарта";
 "audio.spec.developer" = "Разработчик";
+
+/* Audio tab of real Macs */
+"audio.output" = "Выход";
+"audio.output.none" = "Нет устройств вывода";
+"audio.input" = "Вход";
+"audio.input.none" = "Нет устройств ввода";
+"audio.default" = "По умолчанию";
+"audio.mute" = "Выключить звук";
+"audio.unmute" = "Включить звук";
+"audio.volume.output" = "Громкость выхода";
+"audio.volume.input" = "Громкость входа";
+"audio.volume.none" = "У этого устройства нет регулировки громкости";
+"audio.transport.built_in" = "Встроенное";
+"audio.transport.virtual" = "Виртуальное";
+"audio.transport.aggregate" = "Составное";
+"audio.transport.continuity" = "Непрерывность";
 
 /* Support tab – link titles */
 "support.macos_user_guide" = "Руководство пользователя macOS";

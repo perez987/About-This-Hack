@@ -23,6 +23,7 @@
 "segment.tooltip.displays" = "Schermi e risoluzioni";
 "segment.tooltip.storage" = "Disco di avvio, tipo di connessione e spazio disponibile";
 "segment.tooltip.audio" = "Informazioni sul codec audio della scheda madre";
+"segment.tooltip.audio.mac" = "Dispositivi di uscita e ingresso audio";
 "segment.tooltip.support" = "Presentazione dei link di supporto per il tuo hackintosh o Mac";
 
 /* Storage */
@@ -94,6 +95,22 @@
 "audio.spec.product" = "Dispositivo";
 "audio.spec.graphics_card" = "Scheda grafica";
 "audio.spec.developer" = "Sviluppatore";
+
+/* Scheda Audio dei veri Mac */
+"audio.output" = "Uscita";
+"audio.output.none" = "Nessun dispositivo di uscita";
+"audio.input" = "Ingresso";
+"audio.input.none" = "Nessun dispositivo di ingresso";
+"audio.default" = "Predefinito";
+"audio.mute" = "Disattiva audio";
+"audio.unmute" = "Attiva audio";
+"audio.volume.output" = "Volume di uscita";
+"audio.volume.input" = "Volume di ingresso";
+"audio.volume.none" = "Questo dispositivo non ha il controllo del volume";
+"audio.transport.built_in" = "Integrato";
+"audio.transport.virtual" = "Virtuale";
+"audio.transport.aggregate" = "Combinato";
+"audio.transport.continuity" = "Continuity";
 
 /* Scheda Supporto – titoli dei link */
 "support.macos_user_guide" = "Guida utente macOS";

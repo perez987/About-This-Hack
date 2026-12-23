@@ -200,7 +200,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         case #selector(checkForUpdates(_:)):
             return updaterController?.canCheckForUpdates ?? false
         case #selector(showAudio(_:)):
-            return AppState.shared.shouldShowAudioTab
+            return AppState.shared.isAudioTabVisible
         case #selector(showTemperatures(_:)):
             return AppState.shared.isRealMac
         default:
