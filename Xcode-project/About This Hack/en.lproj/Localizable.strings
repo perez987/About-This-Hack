@@ -110,6 +110,10 @@
 "audio.transport.virtual" = "Virtual";
 "audio.transport.aggregate" = "Aggregate";
 "audio.transport.continuity" = "Continuity";
+"audio.device.speakers" = "%@ Speakers";
+"audio.device.microphone" = "%@ Microphone";
+"audio.device.headphones" = "External Headphones";
+"audio.device.external_microphone" = "External Microphone";
 
 /* Support tab – link titles */
 "support.macos_user_guide" = "macOS User Guide";

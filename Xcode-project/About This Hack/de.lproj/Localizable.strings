@@ -111,6 +111,10 @@
 "audio.transport.virtual" = "Virtuell";
 "audio.transport.aggregate" = "Hauptgerät";
 "audio.transport.continuity" = "Integration";
+"audio.device.speakers" = "%@-Lautsprecher";
+"audio.device.microphone" = "%@-Mikrofon";
+"audio.device.headphones" = "Externe Kopfhörer";
+"audio.device.external_microphone" = "Externes Mikrofon";
 
 /* Support tab – link titles */
 "support.macos_user_guide" = "macOS-Benutzerhandbuch";

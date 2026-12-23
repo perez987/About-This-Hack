@@ -80,6 +80,41 @@ enum AudioTransport: Sendable, Equatable {
     }
 }
 
+// MARK: - Built-in Device Names
+
+/// macOS names the built-in devices in the system language, whatever the language
+/// of the app. Their UIDs are not translated: with them the name is composed in the
+/// language of the app, with the same wording as macOS (MacAudio.driver).
+enum BuiltInAudioName {
+    /// nil for any other device, or when the Mac model is not known: the name given
+    /// by macOS is used then.
+    static func name(uid: String, macName: String) -> String? {
+        switch uid {
+        case "BuiltInSpeakerDevice":
+            return family(of: macName).map {
+                String(format: NSLocalizedString("audio.device.speakers", comment: "MacBook Air Speakers"), $0)
+            }
+        case "BuiltInMicrophoneDevice":
+            return family(of: macName).map {
+                String(format: NSLocalizedString("audio.device.microphone", comment: "MacBook Air Microphone"), $0)
+            }
+        case "BuiltInHeadphoneOutputDevice":
+            return NSLocalizedString("audio.device.headphones", comment: "Headphone jack output")
+        case "BuiltInHeadphoneInputDevice":
+            return NSLocalizedString("audio.device.external_microphone", comment: "Headphone jack input")
+        default:
+            return nil
+        }
+    }
+
+    /// "MacBook Air (15-inch, M4, 2025)" → "MacBook Air"
+    private static func family(of macName: String) -> String? {
+        // The longer names first: "MacBook Air" before "MacBook".
+        ["MacBook Air", "MacBook Pro", "MacBook", "iMac Pro", "iMac", "Mac mini", "Mac Studio", "Mac Pro"]
+            .first { macName.range(of: $0, options: [.caseInsensitive, .anchored]) != nil }
+    }
+}
+
 // MARK: - Manufacturer
 
 /// Name of the manufacturer of an audio device. It never depends on words of the
@@ -205,7 +240,9 @@ final class HCAudioDevices: @unchecked Sendable {
             return nil
         }
         let uid = AudioObjects.string(id, kAudioDevicePropertyDeviceUID)
-        let name = AudioObjects.string(id, kAudioObjectPropertyName)
+        let name =
+            BuiltInAudioName.name(uid: uid, macName: HCMacModel.shared.macName)
+            ?? AudioObjects.string(id, kAudioObjectPropertyName)
         let transport = AudioTransport(
             AudioObjects.uint32(id, kAudioDevicePropertyTransportType) ?? 0
         )

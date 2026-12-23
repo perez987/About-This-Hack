@@ -489,6 +489,21 @@ final class AudioManufacturerTests: XCTestCase {
         }
     }
 
+    func testBuiltInDeviceNameUsesTheMacModel() {
+        func name(_ uid: String, _ mac: String) -> String? {
+            BuiltInAudioName.name(uid: uid, macName: mac)
+        }
+        for uid in ["BuiltInSpeakerDevice", "BuiltInMicrophoneDevice"] {
+            let air = name(uid, "MacBook Air (15-inch, M4, 2025)")
+            XCTAssertEqual(air?.contains("MacBook Air"), true)
+            XCTAssertEqual(air?.contains("15-inch"), false)
+            XCTAssertEqual(name(uid, "Mac Mini (2024)")?.contains("Mac mini"), true)
+            XCTAssertNil(name(uid, "Unknown"))
+        }
+        XCTAssertNotNil(name("BuiltInHeadphoneOutputDevice", "Unknown"))
+        XCTAssertNil(name("AppleUSBAudioEngine:Creative Technology Ltd:1", "MacBook Air"))
+    }
+
     func testUSBDeviceWithoutManufacturerUsesItsVendorID() {
         for reported in ["", "Unknown Manufacturer", "Fabricante desconocido"] {
             XCTAssertEqual(

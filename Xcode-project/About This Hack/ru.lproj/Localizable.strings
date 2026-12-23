@@ -111,6 +111,10 @@
 "audio.transport.virtual" = "Виртуальное";
 "audio.transport.aggregate" = "Составное";
 "audio.transport.continuity" = "Непрерывность";
+"audio.device.speakers" = "Динамики %@";
+"audio.device.microphone" = "Микрофон %@";
+"audio.device.headphones" = "Внешние наушники";
+"audio.device.external_microphone" = "Внешний микрофон";
 
 /* Support tab – link titles */
 "support.macos_user_guide" = "Руководство пользователя macOS";
