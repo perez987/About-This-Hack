@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.6.8 - Dec 23, 2026
+
+- Add Audio tab for real Macs: one expandable card per sound output and input device.
+
 ## 5.6.7 - Dec 22, 2026
 
 - Improve icon legibility in the glass version when there is a light background behind the app
