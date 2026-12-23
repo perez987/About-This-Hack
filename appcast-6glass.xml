@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.6.8</title>
+            <title>Version 5.6.9</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack-glass 5.6.9</h3>
+				<ul>
+					<li>Show built-in audio device names in the app language</li>
+				</ul>
 				<h3>What's New in About This Hack-glass 5.6.8</h3>
 				<ul>
 					<li>Add Audio tab for real Macs: one expandable card per sound output and input device.</li>
@@ -180,14 +184,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1718</sparkle:version>
-            <sparkle:shortVersionString>5.6.8</sparkle:shortVersionString>
+            <sparkle:version>1719</sparkle:version>
+            <sparkle:shortVersionString>5.6.9</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Wed, 23 Dec 2026 14:57:24 +0100</pubDate>
+            <pubDate>Wed, 23 Dec 2026 16:03:59 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.6.8/About.This.Hack-glass.5.6.8.dmg"
-                length="8732662"
-                sparkle:edSignature="Z5pffan1ubR7b/LR0qdQS+kltO6sGKpwYpdhFabymqo0XA/Ig4frtLgBisygQRzB87yKfkfyM0a5evu1gLkrBw=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.6.9/About.This.Hack-glass.5.6.9.dmg"
+                length="8734543"
+                sparkle:edSignature="HzW/CjQ9bK/f0m5DnGYtXcPowbHIib0K5tjvrgoQtINDq4Lr751oubxIISZt/lIo95G7MXYfal9+5GR5wHSrBw=="
                 type="application/octet-stream"
             />
         </item>
