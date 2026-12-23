@@ -95,6 +95,10 @@ The tab lists the sound output and input devices, one small card per device, as 
 - Volume slider and mute button, when the device has them
 - The list, the volume and the mute state follow the changes made outside the app while the tab is open
 
+| |
+| --- |
+| ![Audio](Images/Audio-mac.png) | 
+
 ### Hackintosh
 
 Check audio codec information. Macs with OpenCore / OCLP are treated as Hackintosh when their sound output is one of those listed below.
