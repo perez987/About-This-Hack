@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.6.9 - Dec 23, 2026
+
+- Show built-in audio device names in the app language
+
 ## 5.6.8 - Dec 23, 2026
 
 - Add Audio tab for real Macs: one expandable card per sound output and input device.
