@@ -2,8 +2,13 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.6.9</title>
+            <title>Version 5.7.0</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.7.0</h3>
+				<ul>
+					<li>Add Sensors tab on Hackintosh machines with temperature chart</li>
+					<li>Add temperature chart to the temperatures tab of real Macs</li>
+				</ul>
 				<h3>What's New in About This Hack 5.6.9</h3>
 				<ul>
 					<li>Show built-in audio device names in the app language (real Macs)</li>
@@ -183,14 +188,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1719</sparkle:version>
-            <sparkle:shortVersionString>5.6.9</sparkle:shortVersionString>
+            <sparkle:version>1720</sparkle:version>
+            <sparkle:shortVersionString>5.7.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Wed, 23 Dec 2026 16:03:50 +0100</pubDate>
+            <pubDate>Thu, 24 Dec 2026 19:14:06 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.6.9/About.This.Hack.5.6.9.dmg"
-                length="8697473"
-                sparkle:edSignature="/MdHjxJamUnAisQPowA1nhXuRJq9R1qGXdS69XWdhU88aUWEMNpXqXKvKPf4zdQzNjgWVxbeWi2XslGCs2HtBA=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.7.0/About.This.Hack.5.7.0.dmg"
+                length="8814354"
+                sparkle:edSignature="vUf58nOC7P/1aV+ttWlVCuQkr7N1GPSIr4Q8FEKG7AdhS795E35ZYhUeWIQo9ckFU6bgLLIVSIaAuiaVmOnUCw=="
                 type="application/octet-stream"
             />
         </item>

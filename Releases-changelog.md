@@ -1,5 +1,10 @@
 # Releases Changelog
 
+## 5.7.0 - Dec 24, 2026
+
+- Add Sensors tab on Hackintosh machines with temperature chart
+- Add temperature chart to the temperatures tab of real Macs
+
 ## 5.6.9 - Dec 23, 2026
 
 - Show built-in audio device names in the app language
