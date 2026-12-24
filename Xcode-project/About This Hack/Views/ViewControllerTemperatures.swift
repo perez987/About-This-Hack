@@ -4,9 +4,9 @@
 //
 //  SwiftUI Temperatures tab, refreshed every two seconds while it is shown.
 //  Real Macs: one row per temperature sensor (CPU, GPU, SSD…). Hackintoshes,
-//  where it is called Sensors: CPU and GPU temperatures, main fan and power.
-//  Both end with the chart of the CPU and GPU temperatures. Based on the
-//  sensors tab of the upstream AboutThisMac project.
+//  where it is called Sensors: CPU and GPU temperatures and main fan. Both
+//  end with the chart of the CPU and GPU temperatures. Based on the sensors
+//  tab of the upstream AboutThisMac project.
 //
 
 import AppKit
@@ -56,12 +56,6 @@ struct TemperaturesView: View {
                         sectionTitle("sensors.cooling")
                         fanRow(fan)
                     }
-                    if snapshot.power.cpu != nil || snapshot.power.gpu != nil
-                        || snapshot.power.total != nil
-                    {
-                        sectionTitle("sensors.power")
-                        powerRows(snapshot.power)
-                    }
                     if sampler.hasHistory {
                         TemperatureHistoryCard(samples: sampler.samples)
                             .padding(.top, 6)
@@ -109,39 +103,6 @@ struct TemperaturesView: View {
             color: TemperatureColor.color(forFan: fan)
         )
     }
-
-    @ViewBuilder
-    private func powerRows(_ power: PowerReading) -> some View {
-        if let cpu = power.cpu {
-            powerRow(TemperatureSensorKind.cpu.systemImage, TemperatureSensorKind.cpu.titleKey, cpu)
-        }
-        if let gpu = power.gpu {
-            powerRow(TemperatureSensorKind.gpu.systemImage, TemperatureSensorKind.gpu.titleKey, gpu)
-        }
-        if let total = power.total {
-            powerRow(
-                "bolt.fill", "sensors.power.total", total,
-                detail: power.isTotalASum
-                    ? [TemperatureSensorKind.cpu, .gpu]
-                        .map { NSLocalizedString($0.titleKey, comment: "CPU or GPU") }
-                        .joined(separator: " + ")
-                    : nil
-            )
-        }
-    }
-
-    private func powerRow(
-        _ systemImage: String, _ titleKey: String, _ watts: Double, detail: String? = nil
-    ) -> some View {
-        SensorRow(
-            systemImage: systemImage,
-            title: NSLocalizedString(titleKey, comment: "Power sensor"),
-            detail: detail,
-            value: String(format: "%.1f ", watts)
-                + NSLocalizedString("sensors.unit.watt", comment: "Watts"),
-            color: nil
-        )
-    }
 }
 
 // MARK: - Sensor Row
@@ -151,8 +112,8 @@ private struct SensorRow: View {
     let title: String
     var detail: String?
     let value: String
-    /// Color of the value and its dot, nil when no value is good or bad.
-    let color: Color?
+    /// Color of the value and its dot.
+    let color: Color
 
     @State private var isHovered = false
 
@@ -176,9 +137,9 @@ private struct SensorRow: View {
             Spacer()
             Text(value)
                 .font(.system(size: 13, weight: .medium, design: .monospaced))
-                .foregroundColor(color ?? .secondary)
+                .foregroundColor(color)
             Circle()
-                .fill(color ?? .accentColor)
+                .fill(color)
                 .frame(width: 5, height: 5)
                 .padding(.trailing, 2)
         }

@@ -817,18 +817,6 @@ final class SensorDetailsTests: XCTestCase {
 }
 
 final class HackintoshSensorTests: XCTestCase {
-    func testTotalPower() {
-        XCTAssertEqual(PowerReading(cpu: 28, gpu: 13).total, 41)
-        XCTAssertEqual(PowerReading(cpu: 28, gpu: 13, system: 90).total, 90)
-        XCTAssertNil(PowerReading(cpu: 28).total)
-    }
-
-    func testMissingPowerReadingsKeepTheirRow() {
-        let previous = PowerReading(cpu: 28, gpu: 13)
-        XCTAssertEqual(PowerReading().filled(from: previous), PowerReading(cpu: 28, gpu: 0))
-        XCTAssertEqual(PowerReading(cpu: 30).filled(from: nil), PowerReading(cpu: 30))
-    }
-
     func testFanMaximumIsEstimatedWhenBogus() {
         XCTAssertEqual(FanReading(rpm: 956, reportedMax: 3315).maxRPM, 3315)
         XCTAssertEqual(FanReading(rpm: 956, reportedMax: 0).maxRPM, 2500)

@@ -370,13 +370,10 @@
 
 /* Sensors tab (Temperatures tab on Hackintoshes) */
 "segment.title.sensors" = "Sensoren";
-"segment.tooltip.sensors" = "Temperaturen von CPU und GPU, Lüfter und Leistung";
+"segment.tooltip.sensors" = "Temperaturen von CPU und GPU sowie Lüfterdrehzahl";
 "sensors.none" = "Keine Sensoren gefunden";
 "sensors.fan" = "Lüfter";
 "sensors.cooling" = "Kühlung";
-"sensors.power" = "Leistung";
-"sensors.power.total" = "Gesamtleistung";
-"sensors.unit.watt" = "W";
 "sensors.unit.rpm" = "U/min";
 
 /* USB tab */

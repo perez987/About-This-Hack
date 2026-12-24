@@ -50,9 +50,7 @@ final class TemperatureSampler: ObservableObject {
         }
     }
 
-    func add(_ reading: SensorSnapshot) {
-        var fresh = reading
-        fresh.power = reading.power.filled(from: snapshot?.power)
+    func add(_ fresh: SensorSnapshot) {
         if fresh != snapshot {
             snapshot = fresh
         }

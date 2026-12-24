@@ -14,9 +14,9 @@
 //    IOKit SMART plug-ins (no administrator rights needed). Hard disks are
 //    left out: reading their SMART data would wake them up.
 //
-//  Hackintoshes (readHackintosh()): CPU and GPU temperatures, speed of the
-//  main fan and power, from the SMC keys that VirtualSMC and its plug-ins (or
-//  FakeSMC) publish, and from the statistics of the graphics driver.
+//  Hackintoshes (readHackintosh()): CPU and GPU temperatures and speed of the
+//  main fan, from the SMC keys that VirtualSMC and its plug-ins (or FakeSMC)
+//  publish, and from the statistics of the graphics driver.
 //
 //  Reading takes a few milliseconds but must stay off the main thread.
 //
@@ -78,42 +78,13 @@ struct FanReading: Equatable, Sendable {
     }
 }
 
-/// Power in watts (Hackintoshes), nil where nothing measures it.
-struct PowerReading: Equatable, Sendable {
-    var cpu: Double?
-    var gpu: Double?
-    /// Whole system, only from an SMC key that measures it.
-    var system: Double?
-
-    /// The measured system power or, without it, the sum of CPU and GPU.
-    var total: Double? {
-        if let system { return system }
-        guard let cpu, let gpu else { return nil }
-        return cpu + gpu
-    }
-
-    var isTotalASum: Bool { system == nil }
-
-    /// The SMC reads 0 now and then between updates, which the reader reports
-    /// as nil: a row already shown stays. The CPU and the system always use
-    /// some power, so they keep their value; an idle GPU can really be at 0.
-    func filled(from previous: PowerReading?) -> PowerReading {
-        PowerReading(
-            cpu: cpu ?? previous?.cpu,
-            gpu: gpu ?? previous?.gpu.map { _ in 0 },
-            system: system ?? previous?.system
-        )
-    }
-}
-
-/// Everything the tab shows. Fan and power only on Hackintoshes.
+/// Everything the tab shows. Fan only on Hackintoshes.
 struct SensorSnapshot: Equatable, Sendable {
     var temperatures: [TemperatureReading] = []
     var fan: FanReading?
-    var power = PowerReading()
 
     var isEmpty: Bool {
-        temperatures.isEmpty && fan == nil && power == PowerReading()
+        temperatures.isEmpty && fan == nil
     }
 
     func celsius(_ kind: TemperatureSensorKind) -> Double? {
@@ -145,17 +116,16 @@ enum HCTemperatures {
 
     // MARK: Hackintoshes
 
-    /// CPU and GPU temperatures, main fan and power of a Hackintosh.
+    /// CPU and GPU temperatures and main fan of a Hackintosh.
     static func readHackintosh() -> SensorSnapshot {
         var snapshot = SensorSnapshot()
         #if !arch(arm64)
             let smc = SMCConnection()
-            let graphics = readGraphicsDriver()
 
             let cpu = smc?.firstValid(cpuKeys, 10...130)
             // TCGC is the integrated GPU: last, so it never hides a graphics card.
             let gpu = smc?.firstValid(["TG0D", "TG0P", "TG1D"], 10...130)
-                ?? graphics?.celsius
+                ?? readGraphicsDriver()
                 ?? smc?.firstValid(["TCGC"], 10...130)
             if let cpu {
                 snapshot.temperatures.append(TemperatureReading(kind: .cpu, celsius: cpu))
@@ -165,13 +135,6 @@ enum HCTemperatures {
             }
 
             snapshot.fan = smc?.mainFan()
-            // From 0.01: keys that exist but read 0 are skipped.
-            snapshot.power = PowerReading(
-                cpu: smc?.firstValid(["PCPC", "PC0R", "PC0C", "PCPR"], 0.01...500),
-                gpu: graphics?.watts
-                    ?? smc?.firstValid(["PCPG", "PG0R", "PG0C", "PCGC"], 0.01...800),
-                system: smc?.firstValid(["PSTR", "PDTR", "PT0R"], 0.01...2000)
-            )
         #endif
         return snapshot
     }
@@ -179,10 +142,10 @@ enum HCTemperatures {
     #if !arch(arm64)
         private static let cpuKeys = ["TC0P", "TC0D", "TC0E", "TC0F", "TC0C", "TCXC", "TC1C"]
 
-        /// Temperature and power that the driver of a graphics card (AMD) publishes
-        /// in the IORegistry; the hottest card when there are several.
-        private static func readGraphicsDriver() -> (celsius: Double, watts: Double?)? {
-            var result: (celsius: Double, watts: Double?)?
+        /// Temperature that the driver of a graphics card (AMD) publishes in the
+        /// IORegistry; the hottest card when there are several.
+        private static func readGraphicsDriver() -> Double? {
+            var result: Double?
             forEachIOService("IOAccelerator") { entry in
                 guard let statistics = IORegistryEntryCreateCFProperty(
                     entry, "PerformanceStatistics" as CFString, kCFAllocatorDefault, 0
@@ -190,9 +153,9 @@ enum HCTemperatures {
                 let celsius = ["Temperature(C)", "GPU Core Temperature", "Die Temperature"]
                     .lazy.compactMap { (statistics[$0] as? NSNumber)?.doubleValue }
                     .first { (10...130).contains($0) }
-                guard let celsius, celsius > result?.celsius ?? 0 else { return }
-                let watts = (statistics["Total Power(W)"] as? NSNumber)?.doubleValue
-                result = (celsius, watts.flatMap { (0.01...800).contains($0) ? $0 : nil })
+                if let celsius {
+                    result = max(result ?? 0, celsius)
+                }
             }
             return result
         }

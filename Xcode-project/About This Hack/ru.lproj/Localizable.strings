@@ -370,13 +370,10 @@
 
 /* Sensors tab (Temperatures tab on Hackintoshes) */
 "segment.title.sensors" = "Датчики";
-"segment.tooltip.sensors" = "Температуры процессора и видеокарты, вентилятор и мощность";
+"segment.tooltip.sensors" = "Температуры процессора и видеокарты, скорость вентилятора";
 "sensors.none" = "Датчики не найдены";
 "sensors.fan" = "Вентилятор";
 "sensors.cooling" = "Охлаждение";
-"sensors.power" = "Мощность";
-"sensors.power.total" = "Общая мощность";
-"sensors.unit.watt" = "Вт";
 "sensors.unit.rpm" = "об/мин";
 
 /* USB tab */

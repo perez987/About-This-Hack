@@ -369,13 +369,10 @@
 
 /* Sensors tab (Temperatures tab on Hackintoshes) */
 "segment.title.sensors" = "Sensores";
-"segment.tooltip.sensors" = "Temperaturas de CPU y GPU, ventilador y potencia";
+"segment.tooltip.sensors" = "Temperaturas de CPU y GPU, y velocidad del ventilador";
 "sensors.none" = "No se han encontrado sensores";
 "sensors.fan" = "Ventilador";
 "sensors.cooling" = "Refrigeración";
-"sensors.power" = "Potencia";
-"sensors.power.total" = "Potencia total";
-"sensors.unit.watt" = "W";
 "sensors.unit.rpm" = "RPM";
 
 /* USB tab */

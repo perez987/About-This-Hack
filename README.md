@@ -38,7 +38,7 @@ Some will like it, some won't, and many others would have done it differently (p
 - Add network tab showing the network traffic and the list of connections, active and inactive, with the details of the active ones
 - Add Bluetooth tab showing device information
 - Add USB tab showing the connected USB devices and the port they are plugged into
-- Add Temperatures tab showing the temperature sensors (CPU, GPU, SSD, memory...) on real Macs, and Sensors tab (CPU and GPU temperatures, main fan and power) on Hackintoshes, both with a temperature chart
+- Add Temperatures tab showing the temperature sensors (CPU, GPU, SSD, memory...) on real Macs, and Sensors tab (CPU and GPU temperatures and main fan) on Hackintoshes, both with a temperature chart
 - Add Thunderbolt tab showing the Thunderbolt / USB4 buses and the connected devices
 
 You can read about the migration process in [AppKit-XIB to SwiftUI](DOCS/AppKit-XIB-to-SwiftUI.md).
@@ -192,7 +192,6 @@ On Hackintoshes the tab is called Sensors and shows:
 
 - CPU and GPU temperatures
 - Speed of the main fan (the first one in use); other fans are left out
-- Power of the CPU and the GPU, and total power: the one measured by the system or, without it, the sum of CPU and GPU
 - The same temperature chart
 
 The values come from the SMC keys published by VirtualSMC and its plug-ins (SMCProcessor, SMCSuperIO...) and, for AMD graphics cards, from the graphics driver. Rows without a value are not shown.
