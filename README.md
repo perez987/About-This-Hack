@@ -182,9 +182,9 @@ The Temperatures tab shows the temperature sensors of the system, one row per se
 - Based on the sensors tab of [AboutThisMac](https://github.com/iTGower/AboutThisMac) by iTGower
 - Co-Authored-By: Claude Opus 5.5.
 
-| |
-| --- |
-| ![Temperatures](Images/Sensors.png) | 
+| Mac | Hack |
+| --- | --- |
+| ![Temperatures](Images/Sensors-mac.png) | ![Temperatures](Images/Sensors-hack.png) | 
 
 ### Sensors tab (Hackintoshes)
 
