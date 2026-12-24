@@ -85,9 +85,7 @@ Add disk and display details popover to Storage and Displays tab.
 
 ## Audio
 
-The Audio tab is different on real Macs and on Hackintoshes.
-
-### Real Macs
+### Mac
 
 The tab lists the sound output and input devices, one small card per device, as in the Bluetooth tab. The content comes from the Audio tab of [AboutThisMac](https://github.com/perez987/AboutThisMac):
 
@@ -122,7 +120,7 @@ When SimpleHDA is active alongside AppleALC, the integrated audio driver is show
 | --- |
 | ![Audio](Images/Audio.png) | 
 
-## Network tab
+## Network
 
 The network tab shows the network traffic (download and upload speed, with a chart of the last seconds) and the list of connections, as in System Settings. The design comes from the Network tab of [AboutThisMac](https://github.com/perez987/AboutThisMac):
 
@@ -137,7 +135,7 @@ The network tab shows the network traffic (download and upload speed, with a cha
 | --- |
 | ![Network](Images/Network.png) | 
 
-## Bluetooth tab
+## Bluetooth
 
 The Bluetooth tab lists the Bluetooth controller of the Mac and the connected devices, one small card per device, as in the Network tab. The chevron on the right expands a card to show its details.
 
@@ -151,7 +149,7 @@ The Bluetooth tab lists the Bluetooth controller of the Mac and the connected de
 | --- | --- |
 | ![Storage](Images/Bluetooth1.png) | ![Storage](Images/Bluetooth2.png) |
 
-## USB tab
+## USB
 
 The USB tab lists the connected USB devices (hubs are left out), one small card per device, as in the Network tab. Each card shows the device name, its manufacturer and the port it is plugged into, named as in the ACPI tables or the USB port map (`HS07`, `SS01`...) instead of its location ID (`0x14700000`). The chevron on the right expands the card with:
 
@@ -168,7 +166,9 @@ The list is refreshed when a device is connected or disconnected while the tab i
 | ![Storage](Images/USB1.png) | ![Storage](Images/USB2.png) |
 | ![Storage](Images/USB3.png) | ![Storage](Images/USB4.png) |
 
-## Temperatures tab (Mac)
+## Sensors
+
+### Mac
 
 The Temperatures tab shows the temperature sensors of the system, one row per sensor with its icon, refreshed every 2 seconds while the tab is open. It is the version of real Macs (Apple Silicon, Intel, and Macs patched with OpenCore Legacy Patcher); Hackintoshes have the Sensors tab instead (see below).
 
@@ -186,7 +186,7 @@ The Temperatures tab shows the temperature sensors of the system, one row per se
 | --- |
 | ![Temperatures](Images/Sensors-mac.png) |
 
-### Sensors tab (Hackintosh)
+### Hackintosh
 
 On Hackintoshes the tab is called Sensors and shows:
 
@@ -200,7 +200,7 @@ The values come from the SMC keys published by VirtualSMC and its plug-ins (SMCP
 | --- |
 | ![Temperatures](Images/Sensors-hack.png) | 
 
-## Thunderbolt tab
+## Thunderbolt
 
 The Thunderbolt tab shows the Thunderbolt / USB4 buses first, with or without devices, and then the devices connected to them (docks, displays, audio interfaces, disk enclosures...), one card per bus or device in a carousel (as in the Displays and Storage tabs):
 
