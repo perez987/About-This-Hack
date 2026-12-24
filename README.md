@@ -168,7 +168,7 @@ The list is refreshed when a device is connected or disconnected while the tab i
 | ![Storage](Images/USB1.png) | ![Storage](Images/USB2.png) |
 | ![Storage](Images/USB3.png) | ![Storage](Images/USB4.png) |
 
-## Temperatures tab
+## Temperatures tab (Mac)
 
 The Temperatures tab shows the temperature sensors of the system, one row per sensor with its icon, refreshed every 2 seconds while the tab is open. It is the version of real Macs (Apple Silicon, Intel, and Macs patched with OpenCore Legacy Patcher); Hackintoshes have the Sensors tab instead (see below).
 
@@ -182,11 +182,11 @@ The Temperatures tab shows the temperature sensors of the system, one row per se
 - Based on the sensors tab of [AboutThisMac](https://github.com/iTGower/AboutThisMac) by iTGower
 - Co-Authored-By: Claude Opus 5.5.
 
-| Mac | Hack |
-| --- | --- |
-| ![Temperatures](Images/Sensors-mac.png) | ![Temperatures](Images/Sensors-hack.png) | 
+|  |
+| --- |
+| ![Temperatures](Images/Sensors-mac.png) |
 
-### Sensors tab (Hackintoshes)
+### Sensors tab (Hackintosh)
 
 On Hackintoshes the tab is called Sensors and shows:
 
@@ -195,6 +195,10 @@ On Hackintoshes the tab is called Sensors and shows:
 - The same temperature chart
 
 The values come from the SMC keys published by VirtualSMC and its plug-ins (SMCProcessor, SMCSuperIO...) and, for AMD graphics cards, from the graphics driver. Rows without a value are not shown.
+
+|  |
+| --- |
+| ![Temperatures](Images/Sensors-hack.png) | 
 
 ## Thunderbolt tab
 
