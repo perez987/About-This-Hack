@@ -358,7 +358,6 @@
 /* Temperatures tab */
 "segment.title.temperatures" = "Температуры";
 "segment.tooltip.temperatures" = "Температуры процессора, видеокарты, дисков и других датчиков";
-"menu.window.temperatures" = "Температуры";
 "temperatures.none" = "Датчики температуры не найдены";
 "temperatures.sensor.cpu" = "Процессор";
 "temperatures.sensor.gpu" = "Видеокарта";
@@ -367,6 +366,18 @@
 "temperatures.sensor.wifi" = "Wi-Fi";
 "temperatures.sensor.battery" = "Аккумулятор";
 "temperatures.sensor.airflow" = "Воздушный поток";
+"temperatures.history" = "История температур";
+
+/* Sensors tab (Temperatures tab on Hackintoshes) */
+"segment.title.sensors" = "Датчики";
+"segment.tooltip.sensors" = "Температуры процессора и видеокарты, вентилятор и мощность";
+"sensors.none" = "Датчики не найдены";
+"sensors.fan" = "Вентилятор";
+"sensors.cooling" = "Охлаждение";
+"sensors.power" = "Мощность";
+"sensors.power.total" = "Общая мощность";
+"sensors.unit.watt" = "Вт";
+"sensors.unit.rpm" = "об/мин";
 
 /* USB tab */
 "segment.title.usb" = "USB";

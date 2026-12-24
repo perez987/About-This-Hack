@@ -2,9 +2,11 @@
 //  ViewControllerTemperatures.swift
 //  About This Hack
 //
-//  SwiftUI Temperatures tab: one row per temperature sensor (CPU, GPU, SSD…),
-//  refreshed every two seconds while the tab is shown. Based on the sensors
-//  tab of the upstream AboutThisMac project, temperatures only.
+//  SwiftUI Temperatures tab, refreshed every two seconds while it is shown.
+//  Real Macs: one row per temperature sensor (CPU, GPU, SSD…). Hackintoshes,
+//  where it is called Sensors: CPU and GPU temperatures, main fan and power.
+//  Both end with the chart of the CPU and GPU temperatures. Based on the
+//  sensors tab of the upstream AboutThisMac project.
 //
 
 import AppKit
@@ -13,81 +15,157 @@ import SwiftUI
 // MARK: - Temperatures View
 
 struct TemperaturesView: View {
-    @EnvironmentObject private var appState: AppState
-    @State private var readings: [TemperatureReading]?
-    @State private var hoveredID: String?
+    let isHackintosh: Bool
 
-    private static let refreshInterval: UInt64 = 2_000_000_000
+    @EnvironmentObject private var appState: AppState
+    @StateObject private var sampler = TemperatureSampler()
 
     var body: some View {
         Group {
-            if let readings {
-                content(readings)
+            if let snapshot = sampler.snapshot {
+                if snapshot.isEmpty {
+                    Text(
+                        NSLocalizedString(
+                            isHackintosh ? "sensors.none" : "temperatures.none",
+                            comment: "No sensors"
+                        )
+                    )
+                    .font(.system(size: 13))
+                    .foregroundColor(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    content(snapshot)
+                }
             } else {
                 LoadingView()
             }
         }
-        .task {
-            // Ends on its own when the tab disappears (the task is cancelled).
-            while !Task.isCancelled {
-                let fresh = await Task.detached(priority: .userInitiated) {
-                    HCTemperatures.read()
-                }.value
-                if fresh != readings {
-                    readings = fresh
-                }
-                try? await Task.sleep(nanoseconds: Self.refreshInterval)
-            }
-        }
+        // Ends on its own when the tab disappears (the task is cancelled).
+        .task(id: isHackintosh) { await sampler.run(isHackintosh: isHackintosh) }
     }
 
-    private func content(_ readings: [TemperatureReading]) -> some View {
-        VStack(spacing: 0) {
-            Spacer()
-            if readings.isEmpty {
-                Text(
-                    NSLocalizedString(
-                        "temperatures.none",
-                        comment: "No temperature sensors"
-                    )
-                )
-                .font(.system(size: 13))
-                .foregroundColor(.secondary)
-            } else {
-                ScrollView {
-                    VStack(spacing: 10) {
-                        ForEach(readings) { reading in
-                            row(reading)
-                        }
+    private func content(_ snapshot: SensorSnapshot) -> some View {
+        // Centered when it fits in the window, scrolled otherwise.
+        GeometryReader { geometry in
+            ScrollView {
+                VStack(spacing: 10) {
+                    ForEach(snapshot.temperatures) { reading in
+                        temperatureRow(reading)
                     }
-                    .frame(maxWidth: 440)
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 12)
-                    .frame(maxWidth: .infinity)
+                    if let fan = snapshot.fan {
+                        sectionTitle("sensors.cooling")
+                        fanRow(fan)
+                    }
+                    if snapshot.power.cpu != nil || snapshot.power.gpu != nil
+                        || snapshot.power.total != nil
+                    {
+                        sectionTitle("sensors.power")
+                        powerRows(snapshot.power)
+                    }
+                    if sampler.hasHistory {
+                        TemperatureHistoryCard(samples: sampler.samples)
+                            .padding(.top, 6)
+                    }
                 }
-                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 440)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 16)
+                .frame(maxWidth: .infinity, minHeight: geometry.size.height)
             }
-            Spacer()
+            .scrollIndicators(.never)
         }
-        // Keep the block slightly above center, clear of the window's bottom edge.
-        .padding(.bottom, 36)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Keeps the content from scrolling under the title bar, which is
+        // transparent in glass windows.
+        .clipped()
     }
 
-    private func row(_ reading: TemperatureReading) -> some View {
-        let isHovered = hoveredID == reading.id
-        let color = TemperatureColor.color(for: reading.celsius)
-        return HStack(alignment: .center, spacing: 12) {
-            Image(systemName: reading.systemImage)
+    // MARK: - Rows
+
+    private func sectionTitle(_ key: String) -> some View {
+        Text(NSLocalizedString(key, comment: "Header of a group of sensors"))
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundColor(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 12)
+            .padding(.top, 6)
+    }
+
+    private func temperatureRow(_ reading: TemperatureReading) -> some View {
+        SensorRow(
+            systemImage: reading.systemImage,
+            title: NSLocalizedString(reading.kind.titleKey, comment: "Temperature sensor"),
+            detail: reading.detail
+                ?? SensorDetails.detail(for: reading.kind, snapshot: appState.overviewData),
+            value: String(format: "%.1f °C", reading.celsius),
+            color: TemperatureColor.color(for: reading.celsius)
+        )
+    }
+
+    private func fanRow(_ fan: FanReading) -> some View {
+        SensorRow(
+            systemImage: "fan.fill",
+            title: NSLocalizedString("sensors.fan", comment: "Main fan"),
+            value: "\(fan.rpm) " + NSLocalizedString("sensors.unit.rpm", comment: "Revolutions per minute"),
+            color: TemperatureColor.color(forFan: fan)
+        )
+    }
+
+    @ViewBuilder
+    private func powerRows(_ power: PowerReading) -> some View {
+        if let cpu = power.cpu {
+            powerRow(TemperatureSensorKind.cpu.systemImage, TemperatureSensorKind.cpu.titleKey, cpu)
+        }
+        if let gpu = power.gpu {
+            powerRow(TemperatureSensorKind.gpu.systemImage, TemperatureSensorKind.gpu.titleKey, gpu)
+        }
+        if let total = power.total {
+            powerRow(
+                "bolt.fill", "sensors.power.total", total,
+                detail: power.isTotalASum
+                    ? [TemperatureSensorKind.cpu, .gpu]
+                        .map { NSLocalizedString($0.titleKey, comment: "CPU or GPU") }
+                        .joined(separator: " + ")
+                    : nil
+            )
+        }
+    }
+
+    private func powerRow(
+        _ systemImage: String, _ titleKey: String, _ watts: Double, detail: String? = nil
+    ) -> some View {
+        SensorRow(
+            systemImage: systemImage,
+            title: NSLocalizedString(titleKey, comment: "Power sensor"),
+            detail: detail,
+            value: String(format: "%.1f ", watts)
+                + NSLocalizedString("sensors.unit.watt", comment: "Watts"),
+            color: nil
+        )
+    }
+}
+
+// MARK: - Sensor Row
+
+private struct SensorRow: View {
+    let systemImage: String
+    let title: String
+    var detail: String?
+    let value: String
+    /// Color of the value and its dot, nil when no value is good or bad.
+    let color: Color?
+
+    @State private var isHovered = false
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: systemImage)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundColor(.accentColor)
                 .frame(width: 24, height: 24, alignment: .center)
             VStack(alignment: .leading, spacing: 1) {
-                Text(NSLocalizedString(reading.kind.titleKey, comment: "Temperature sensor"))
+                Text(title)
                     .font(.system(size: 13, weight: .medium))
-                if let detail = reading.detail
-                    ?? SensorDetails.detail(for: reading.kind, snapshot: appState.overviewData)
-                {
+                if let detail {
                     Text(detail)
                         .font(.system(size: 11))
                         .foregroundColor(.secondary)
@@ -96,17 +174,25 @@ struct TemperaturesView: View {
                 }
             }
             Spacer()
-            Text(String(format: "%.1f °C", reading.celsius))
+            Text(value)
                 .font(.system(size: 13, weight: .medium, design: .monospaced))
-                .foregroundColor(color)
+                .foregroundColor(color ?? .secondary)
             Circle()
-                .fill(color)
+                .fill(color ?? .accentColor)
                 .frame(width: 5, height: 5)
                 .padding(.trailing, 2)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(
+        .sensorCardBackground(isHovered: isHovered)
+        .onHover { isHovered = $0 }
+    }
+}
+
+extension View {
+    /// Background of the sensor rows and of the chart below them.
+    func sensorCardBackground(isHovered: Bool = false) -> some View {
+        background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(Color(NSColor.controlBackgroundColor).opacity(isHovered ? 0.8 : 0.4))
         )
@@ -114,9 +200,6 @@ struct TemperaturesView: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .stroke(Color.primary.opacity(isHovered ? 0.12 : 0.06), lineWidth: 1)
         )
-        .onHover { hovering in
-            hoveredID = hovering ? reading.id : nil
-        }
     }
 }
 
@@ -185,6 +268,14 @@ enum TemperatureColor {
     static func color(for celsius: Double) -> Color {
         if celsius < 55 { return normal }
         if celsius < 75 { return warm }
+        return hot
+    }
+
+    /// By the share of the highest speed of the fan.
+    static func color(forFan fan: FanReading) -> Color {
+        let ratio = Double(fan.rpm) / Double(fan.maxRPM)
+        if ratio < 0.6 { return normal }
+        if ratio < 0.85 { return warm }
         return hot
     }
 

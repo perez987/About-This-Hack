@@ -54,6 +54,7 @@
 		LANGWC000000000000001 /* LanguageSelectorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = LANGWC000000000000002 /* LanguageSelectorWindowController.swift */; };
 		LOCBUILD000000000000001 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = LOCVAR00000000000000001 /* Localizable.strings */; };
 		NETTRAFFIC0000000000001 /* NetworkTrafficCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = NETTRAFFIC0000000000002 /* NetworkTrafficCard.swift */; };
+		TEMPHISTRY0000000000001 /* TemperatureHistoryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = TEMPHISTRY0000000000002 /* TemperatureHistoryCard.swift */; };
 		PAGEDCAROUSEL0000000001 /* PagedCarousel.swift in Sources */ = {isa = PBXBuildFile; fileRef = PAGEDCAROUSEL0000000002 /* PagedCarousel.swift */; };
 		STORAGECARDVIEW00000001 /* StorageCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = STORAGECARDVIEW00000002 /* StorageCardView.swift */; };
 		STORAGEDETAILSPOP000001 /* StorageDetailsPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = STORAGEDETAILSPOP000002 /* StorageDetailsPopover.swift */; };
@@ -145,6 +146,7 @@
 		LOCFR00000000000000000001 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		LOCIT00000000000000000001 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
 		NETTRAFFIC0000000000002 /* NetworkTrafficCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkTrafficCard.swift; sourceTree = "<group>"; };
+		TEMPHISTRY0000000000002 /* TemperatureHistoryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemperatureHistoryCard.swift; sourceTree = "<group>"; };
 		PAGEDCAROUSEL0000000002 /* PagedCarousel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PagedCarousel.swift; sourceTree = "<group>"; };
 		STORAGECARDVIEW00000002 /* StorageCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageCardView.swift; sourceTree = "<group>"; };
 		STORAGEDETAILSPOP000002 /* StorageDetailsPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageDetailsPopover.swift; sourceTree = "<group>"; };
@@ -242,6 +244,7 @@
 				LANGWC000000000000002 /* LanguageSelectorWindowController.swift */,
 				C1LOADIND000000000000002 /* LoadingIndicatorController.swift */,
 				NETTRAFFIC0000000000002 /* NetworkTrafficCard.swift */,
+				TEMPHISTRY0000000000002 /* TemperatureHistoryCard.swift */,
 				PAGEDCAROUSEL0000000002 /* PagedCarousel.swift */,
 				D9E195D92F1184F5009E9F91 /* SettingsView.swift */,
 				D99B37082F1010F400B71FAE /* SettingsWindowController.swift */,
@@ -440,6 +443,7 @@
 				PAGEDCAROUSEL0000000001 /* PagedCarousel.swift in Sources */,
 				VCNETWORK00000000000001 /* ViewControllerNetwork.swift in Sources */,
 				NETTRAFFIC0000000000001 /* NetworkTrafficCard.swift in Sources */,
+				TEMPHISTRY0000000000001 /* TemperatureHistoryCard.swift in Sources */,
 				VCTHUNDERB0000000000001 /* ViewControllerThunderbolt.swift in Sources */,
 				VCBLUETOOTH00000000000001 /* ViewControllerBluetooth.swift in Sources */,
 				VCUSB0000000000000000001 /* ViewControllerUSB.swift in Sources */,
@@ -643,7 +647,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1719;
+				CURRENT_PROJECT_VERSION = 1720;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
@@ -660,7 +664,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 5.6.9;
+				MARKETING_VERSION = 5.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.0xCUBE.About-This-Hack";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -681,7 +685,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1719;
+				CURRENT_PROJECT_VERSION = 1720;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = ER43ZD2S4U;
 				ENABLE_APP_SANDBOX = NO;
@@ -698,7 +702,7 @@
 					"$(SDKROOT)/usr/lib/swift",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 5.6.9;
+				MARKETING_VERSION = 5.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.0xCUBE.About-This-Hack";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

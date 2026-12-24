@@ -816,6 +816,42 @@ final class SensorDetailsTests: XCTestCase {
     }
 }
 
+final class HackintoshSensorTests: XCTestCase {
+    func testTotalPower() {
+        XCTAssertEqual(PowerReading(cpu: 28, gpu: 13).total, 41)
+        XCTAssertEqual(PowerReading(cpu: 28, gpu: 13, system: 90).total, 90)
+        XCTAssertNil(PowerReading(cpu: 28).total)
+    }
+
+    func testMissingPowerReadingsKeepTheirRow() {
+        let previous = PowerReading(cpu: 28, gpu: 13)
+        XCTAssertEqual(PowerReading().filled(from: previous), PowerReading(cpu: 28, gpu: 0))
+        XCTAssertEqual(PowerReading(cpu: 30).filled(from: nil), PowerReading(cpu: 30))
+    }
+
+    func testFanMaximumIsEstimatedWhenBogus() {
+        XCTAssertEqual(FanReading(rpm: 956, reportedMax: 3315).maxRPM, 3315)
+        XCTAssertEqual(FanReading(rpm: 956, reportedMax: 0).maxRPM, 2500)
+        XCTAssertEqual(FanReading(rpm: 4000, reportedMax: 3315).maxRPM, 6000)
+    }
+
+    @MainActor
+    func testHistoryKeepsItsLength() {
+        let sampler = TemperatureSampler()
+        XCTAssertFalse(sampler.hasHistory)
+        sampler.add(SensorSnapshot(temperatures: [TemperatureReading(kind: .cpu, celsius: 40)]))
+        XCTAssertEqual(sampler.samples.count, TemperatureSampler.sampleCount)
+        XCTAssertEqual(sampler.samples.last?.cpu, 40)
+        XCTAssertNil(sampler.samples.last?.gpu)
+    }
+
+    /// Only CPU and GPU temperatures on Hackintoshes.
+    func testHackintoshTemperaturesAreCPUAndGPUOnly() {
+        let kinds = HCTemperatures.readHackintosh().temperatures.map(\.kind)
+        XCTAssertTrue(Set(kinds).isSubset(of: [.cpu, .gpu]))
+    }
+}
+
 final class StringExtensionTests: XCTestCase {
     func testRegexRemovalCoversCharactersOutsideTheBMP() {
         // "😀" is two UTF-16 units: a range built from `count` would stop one unit short.

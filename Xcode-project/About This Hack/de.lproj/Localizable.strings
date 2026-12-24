@@ -358,7 +358,6 @@
 /* Temperatures tab */
 "segment.title.temperatures" = "Temperaturen";
 "segment.tooltip.temperatures" = "Temperaturen von CPU, GPU, Laufwerken und weiteren Sensoren";
-"menu.window.temperatures" = "Temperaturen";
 "temperatures.none" = "Keine Temperatursensoren gefunden";
 "temperatures.sensor.cpu" = "CPU";
 "temperatures.sensor.gpu" = "GPU";
@@ -367,6 +366,18 @@
 "temperatures.sensor.wifi" = "WLAN";
 "temperatures.sensor.battery" = "Batterie";
 "temperatures.sensor.airflow" = "Luftstrom";
+"temperatures.history" = "Temperaturverlauf";
+
+/* Sensors tab (Temperatures tab on Hackintoshes) */
+"segment.title.sensors" = "Sensoren";
+"segment.tooltip.sensors" = "Temperaturen von CPU und GPU, Lüfter und Leistung";
+"sensors.none" = "Keine Sensoren gefunden";
+"sensors.fan" = "Lüfter";
+"sensors.cooling" = "Kühlung";
+"sensors.power" = "Leistung";
+"sensors.power.total" = "Gesamtleistung";
+"sensors.unit.watt" = "W";
+"sensors.unit.rpm" = "U/min";
 
 /* USB tab */
 "segment.title.usb" = "USB";

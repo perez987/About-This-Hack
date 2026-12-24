@@ -131,12 +131,12 @@ private struct FakeSidebarLayout: View {
         }
     }
 
-    /// Audio only where `isAudioTabVisible`, Temperatures only on real Macs.
+    /// Audio only where `isAudioTabVisible`, Temperatures where `isTemperaturesTabVisible`.
     private var visibleSections: [AppSection] {
         AppSection.allCases.filter { section in
             switch section {
             case .audio: appState.isAudioTabVisible
-            case .temperatures: appState.isRealMac
+            case .temperatures: appState.isTemperaturesTabVisible
             default: true
             }
         }
@@ -182,10 +182,9 @@ private struct FakeSidebarLayout: View {
             // Same as Network: read from the IORegistry on its own background thread.
             USBView()
         case .temperatures:
-            // Real Macs only. Read live from the sensors, independently of the
-            // launch data.
-            if appState.isRealMac {
-                TemperaturesView()
+            // Read live from the sensors, independently of the launch data.
+            if appState.isTemperaturesTabVisible {
+                TemperaturesView(isHackintosh: !appState.isRealMac)
             } else {
                 OverviewView()
             }

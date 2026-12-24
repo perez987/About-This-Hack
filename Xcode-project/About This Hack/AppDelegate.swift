@@ -202,7 +202,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         case #selector(showAudio(_:)):
             return AppState.shared.isAudioTabVisible
         case #selector(showTemperatures(_:)):
-            return AppState.shared.isRealMac
+            // "Temperatures" on real Macs, "Sensors" on Hackintoshes: not known yet
+            // when the menu is created.
+            menuItem.title = AppSection.temperatures.title
+            return AppState.shared.isTemperaturesTabVisible
         default:
             return true
         }
@@ -372,7 +375,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             (NSLocalizedString("menu.window.network", comment: "Network"), #selector(showNetwork(_:)), "5"),
             (NSLocalizedString("menu.window.bluetooth", comment: "Bluetooth"), #selector(showBluetooth(_:)), "6"),
             (NSLocalizedString("menu.window.usb", comment: "USB"), #selector(showUSB(_:)), "7"),
-            (NSLocalizedString("menu.window.temperatures", comment: "Temperatures"), #selector(showTemperatures(_:)), "8"),
+            (AppSection.temperatures.title, #selector(showTemperatures(_:)), "8"),
             (NSLocalizedString("menu.window.thunderbolt", comment: "Thunderbolt"), #selector(showThunderbolt(_:)), "9"),
             (NSLocalizedString("menu.window.support", comment: "Support"), #selector(showHelp(_:)), "0"),
         ]

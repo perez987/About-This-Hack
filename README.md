@@ -38,7 +38,7 @@ Some will like it, some won't, and many others would have done it differently (p
 - Add network tab showing the network traffic and the list of connections, active and inactive, with the details of the active ones
 - Add Bluetooth tab showing device information
 - Add USB tab showing the connected USB devices and the port they are plugged into
-- Add Temperatures tab showing the temperature sensors (CPU, GPU, SSD, memory...), on real Macs only.
+- Add Temperatures tab showing the temperature sensors (CPU, GPU, SSD, memory...) on real Macs, and Sensors tab (CPU and GPU temperatures, main fan and power) on Hackintoshes, both with a temperature chart
 - Add Thunderbolt tab showing the Thunderbolt / USB4 buses and the connected devices
 
 You can read about the migration process in [AppKit-XIB to SwiftUI](DOCS/AppKit-XIB-to-SwiftUI.md).
@@ -170,7 +170,7 @@ The list is refreshed when a device is connected or disconnected while the tab i
 
 ## Temperatures tab
 
-The Temperatures tab shows the temperature sensors of the system, one row per sensor with its icon, refreshed every 2 seconds while the tab is open. It is available on real Macs only (Apple Silicon, Intel, and Macs patched with OpenCore Legacy Patcher); Hackintoshes do not have this tab.
+The Temperatures tab shows the temperature sensors of the system, one row per sensor with its icon, refreshed every 2 seconds while the tab is open. It is the version of real Macs (Apple Silicon, Intel, and Macs patched with OpenCore Legacy Patcher); Hackintoshes have the Sensors tab instead (see below).
 
 - CPU, GPU, SSD, memory, Wi-Fi, battery and airflow, only those that report a value
 - Values in green (below 55 °C), orange (below 75 °C) or red, with shades readable in both light and dark mode
@@ -178,12 +178,24 @@ The Temperatures tab shows the temperature sensors of the system, one row per se
 - NVMe and SATA SSDs: one row per drive (model and disk), read from their SMART data; hard disks are left out so they are not woken up
 - CPU and GPU rows show the model, the memory row the memory type
 - Apple Silicon: the system HID temperature sensors
-- Based on the sensors tab of [AboutThisMac](https://github.com/iTGower/AboutThisMac) by iTGower, temperatures only
+- Chart of the CPU and GPU temperatures of the last two minutes; move the pointer over it to see the values
+- Based on the sensors tab of [AboutThisMac](https://github.com/iTGower/AboutThisMac) by iTGower
 - Co-Authored-By: Claude Opus 5.5.
 
 | |
 | --- |
 | ![Temperatures](Images/Sensors.png) | 
+
+### Sensors tab (Hackintoshes)
+
+On Hackintoshes the tab is called Sensors and shows:
+
+- CPU and GPU temperatures
+- Speed of the main fan (the first one in use); other fans are left out
+- Power of the CPU and the GPU, and total power: the one measured by the system or, without it, the sum of CPU and GPU
+- The same temperature chart
+
+The values come from the SMC keys published by VirtualSMC and its plug-ins (SMCProcessor, SMCSuperIO...) and, for AMD graphics cards, from the graphics driver. Rows without a value are not shown.
 
 ## Thunderbolt tab
 

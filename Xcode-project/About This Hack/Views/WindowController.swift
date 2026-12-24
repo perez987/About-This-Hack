@@ -43,7 +43,9 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .usb:
             NSLocalizedString("segment.title.usb", comment: "USB")
         case .temperatures:
-            NSLocalizedString("segment.title.temperatures", comment: "Temperatures")
+            AppState.shared.isRealMac
+                ? NSLocalizedString("segment.title.temperatures", comment: "Temperatures")
+                : NSLocalizedString("segment.title.sensors", comment: "Temperatures tab on Hackintoshes")
         case .thunderbolt:
             NSLocalizedString("segment.title.thunderbolt", comment: "Thunderbolt")
         case .support:
@@ -85,7 +87,9 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .usb:
             NSLocalizedString("segment.tooltip.usb", comment: "USB tooltip")
         case .temperatures:
-            NSLocalizedString("segment.tooltip.temperatures", comment: "Temperatures tooltip")
+            AppState.shared.isRealMac
+                ? NSLocalizedString("segment.tooltip.temperatures", comment: "Temperatures tooltip")
+                : NSLocalizedString("segment.tooltip.sensors", comment: "Temperatures tooltip on Hackintoshes")
         case .thunderbolt:
             NSLocalizedString("segment.tooltip.thunderbolt", comment: "Thunderbolt tooltip")
         case .support:
@@ -125,7 +129,7 @@ class AppState: ObservableObject {
                 if selectedSection == .audio, !isAudioTabVisible {
                     selectedSection = .overview
                 }
-                if selectedSection == .temperatures, !isRealMac {
+                if selectedSection == .temperatures, !isTemperaturesTabVisible {
                     selectedSection = .overview
                 }
                 if !shouldShowAudioTab, isRealMac {
@@ -223,8 +227,8 @@ class AppState: ObservableObject {
         return false
     }
 
-    /// True on a real Mac, where the Temperatures tab and the Mac version of the
-    /// Audio tab are shown: Apple iBoot (Apple
+    /// True on a real Mac, where the Mac versions of the Temperatures and Audio
+    /// tabs are shown: Apple iBoot (Apple
     /// Silicon) always; Apple UEFI (Intel without OpenCore, Clover or VirtualSMC)
     /// from the start, unless `isHackintosh` finds a Hackintosh-only audio driver
     /// once data has loaded; OpenCore with OCLP when `isHackintosh` says it is a
@@ -247,6 +251,11 @@ class AppState: ObservableObject {
         }
         return false
     }
+
+    /// True when the sidebar and the Window menu show the Temperatures tab: real
+    /// Macs, and Hackintoshes, where it is called Sensors. False while OpenCore +
+    /// OCLP is not settled yet, so the tab does not change its name and content.
+    var isTemperaturesTabVisible: Bool { isRealMac || isHackintoshEarly }
 
     /// True when the sidebar and the Window menu show an Audio tab: the Hackintosh
     /// one (`shouldShowAudioTab`, `AudioView`) or that of real Macs (`MacAudioView`).
