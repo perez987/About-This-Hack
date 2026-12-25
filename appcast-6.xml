@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.7.0</title>
+            <title>Version 5.7.1</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.7.1</h3>
+				<ul>
+					<li>Show missing battery level of Bluetooth devices (e.g. Apple Magic Mouse 2)</li>
+				</ul>
 				<h3>What's New in About This Hack 5.7.0</h3>
 				<ul>
 					<li>Add Sensors tab on Hackintosh machines with temperature chart</li>
@@ -188,14 +192,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1720</sparkle:version>
-            <sparkle:shortVersionString>5.7.0</sparkle:shortVersionString>
+            <sparkle:version>1721</sparkle:version>
+            <sparkle:shortVersionString>5.7.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Thu, 24 Dec 2026 19:14:06 +0100</pubDate>
+            <pubDate>Fri, 25 Dec 2026 22:35:25 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.7.0/About.This.Hack.5.7.0.dmg"
-                length="8814354"
-                sparkle:edSignature="vUf58nOC7P/1aV+ttWlVCuQkr7N1GPSIr4Q8FEKG7AdhS795E35ZYhUeWIQo9ckFU6bgLLIVSIaAuiaVmOnUCw=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.7.1/About.This.Hack.5.7.1.dmg"
+                length="8750587"
+                sparkle:edSignature="frUPeeOiIYB3vsLMx/QFr6juyJQnZArq6oydVq1ykC3MlLU9Xj0d4wGuiAwE6LtYAIJFkR1wxccU64NA0DrVCA=="
                 type="application/octet-stream"
             />
         </item>

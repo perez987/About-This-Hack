@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.7.1 - Dec 25, 2026
+
+- Show missing battery level of Bluetooth devices (e.g. Apple Magic Mouse 2)
+
 ## 5.7.0 - Dec 24, 2026
 
 - Add Sensors tab on Hackintosh machines with temperature chart
