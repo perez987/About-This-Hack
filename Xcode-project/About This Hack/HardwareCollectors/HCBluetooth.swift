@@ -8,7 +8,8 @@
 //  (IntelBluetoothFirmware, IntelBTUnified), read from the loaded kext list.
 //  For a USB controller, also the name of the XHC root port it hangs from
 //  (e.g. HS07), read from the IORegistry. The connected devices come from the
-//  same report (device_connected).
+//  same report (device_connected); battery levels missing there (some Magic Mouse
+//  units) come from the IORegistry.
 //
 
 import AppKit
@@ -72,6 +73,11 @@ struct BluetoothDevice: Sendable, Equatable, Identifiable {
     /// Level shown on the card: the main battery, or the lowest earphone.
     var batteryLevel: Int? {
         batteryMain ?? [batteryLeft, batteryRight].compactMap { $0 }.min()
+    }
+
+    /// true when no battery level at all is known.
+    var lacksBattery: Bool {
+        batteryLevel == nil && batteryCase == nil
     }
 }
 
@@ -209,6 +215,12 @@ final class HCBluetooth: @unchecked Sendable {
         if info.transport.caseInsensitiveCompare("USB") == .orderedSame {
             info.usbPort = Self.xhciRootPortName()
         }
+        if info.devices.contains(where: \.lacksBattery) {
+            info.devices = Self.fillingBatteries(
+                of: info.devices,
+                from: Self.registryBatteryLevels()
+            )
+        }
         #if DEBUG
         if BluetoothDemo.isEnabled { BluetoothDemo.addDevices(to: &info) }
         #endif
@@ -318,6 +330,69 @@ final class HCBluetooth: @unchecked Sendable {
             batteryRight: battery("Right"),
             batteryCase: battery("Case")
         )
+    }
+
+    // MARK: - Battery Fallback
+
+    /// Sets the main battery of the devices that have no level, from `levels`
+    /// (keys as returned by `addressKey`).
+    static func fillingBatteries(
+        of devices: [BluetoothDevice],
+        from levels: [String: Int]
+    ) -> [BluetoothDevice] {
+        devices.map { device in
+            guard device.lacksBattery, !device.macAddress.isEmpty else {
+                return device
+            }
+            var device = device
+            device.batteryMain = levels[addressKey(device.macAddress)]
+            return device
+        }
+    }
+
+    /// "AC:BC:32:00:00:01" and "ac-bc-32-00-00-01" → "acbc32000001"
+    private static func addressKey(_ address: String) -> String {
+        address.lowercased().filter(\.isHexDigit)
+    }
+
+    /// Battery levels published in the IORegistry by the drivers of the connected
+    /// HID devices, by address. system_profiler leaves some of them out (seen with
+    /// a Magic Mouse 2), though the Bluetooth menu of macOS shows them.
+    private static func registryBatteryLevels() -> [String: Int] {
+        guard
+            let matching = IOServiceMatching("IOService")
+                as NSMutableDictionary?
+        else { return [:] }
+        matching["IOPropertyExistsMatch"] = "BatteryPercent"
+        var iterator: io_iterator_t = 0
+        guard
+            IOServiceGetMatchingServices(
+                kIOMainPortDefault,
+                matching,
+                &iterator
+            ) == KERN_SUCCESS
+        else { return [:] }
+        defer { IOObjectRelease(iterator) }
+
+        var levels: [String: Int] = [:]
+        while case let service = IOIteratorNext(iterator), service != 0 {
+            defer { IOObjectRelease(service) }
+            func property(_ key: String) -> Any? {
+                IORegistryEntryCreateCFProperty(
+                    service,
+                    key as CFString,
+                    kCFAllocatorDefault,
+                    0
+                )?.takeRetainedValue()
+            }
+            // 0 is what a driver holds before the device has reported its level.
+            guard let level = property("BatteryPercent") as? Int,
+                (1...100).contains(level),
+                let address = property("DeviceAddress") as? String
+            else { continue }
+            levels[addressKey(address)] = level
+        }
+        return levels
     }
 
     /// "IntelBluetoothFirmware 2.4.0" when one of the Intel kexts is loaded, else "".

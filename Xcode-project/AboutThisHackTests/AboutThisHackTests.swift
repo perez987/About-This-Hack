@@ -547,6 +547,23 @@ final class AudioManufacturerTests: XCTestCase {
 }
 
 final class BluetoothParsingTests: XCTestCase {
+    func testMissingBatteryIsFilledByAddress() {
+        let devices = HCBluetooth.fillingBatteries(
+            of: [
+                BluetoothDevice(id: "1", macAddress: "AC:BC:32:00:00:01"),
+                BluetoothDevice(
+                    id: "2", macAddress: "AC:BC:32:00:00:02", batteryMain: 100
+                ),
+                BluetoothDevice(
+                    id: "3", macAddress: "AC:BC:32:00:00:03", batteryLeft: 80
+                ),
+                BluetoothDevice(id: "4", macAddress: "AC:BC:32:00:00:04"),
+            ],
+            from: ["acbc32000001": 29, "acbc32000002": 50, "acbc32000003": 50]
+        )
+        XCTAssertEqual(devices.map(\.batteryMain), [29, 100, nil, nil])
+    }
+
     private let json = """
         {"SPBluetoothDataType":[{"controller_properties":{
           "controller_address":"D0:03:4B:CE:69:F8","controller_chipset":"BCM_20702B0",
