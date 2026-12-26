@@ -711,6 +711,21 @@ final class LiveHardwareTests: XCTestCase {
         XCTAssertFalse(HCVersion.shared.osNumber.isEmpty)
     }
 
+    @MainActor
+    func testDisplaysAndOverviewShowTheSameResolution() throws {
+        try XCTSkipUnless(
+            NSScreen.screens.count == 1
+                && HardwareCollector.shared.displayRes.count == 1,
+            "Single display only"
+        )
+        let resolution = try XCTUnwrap(
+            DisplaysViewModel.buildDisplayList().first?.resolution
+        )
+        let overview = OverviewSnapshot.screenSummary()
+        print("Displays: \(resolution) | Overview: \(overview)")
+        XCTAssertTrue(overview.hasSuffix("(\(resolution))"))
+    }
+
     func testRealMacAudioDevicesHaveManufacturer() throws {
         try XCTSkipUnless(AppState.shared.isRealMac, "Real Macs only")
         XCTAssertTrue(AppState.shared.isAudioTabVisible)

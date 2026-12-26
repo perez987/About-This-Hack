@@ -196,7 +196,7 @@ class HardwareCollector {
     private func updateDisplayData() {
         hasBuiltInDisplay = checkForBuiltInDisplay()
         let snapshots = getDisplaySnapshots()
-        displayRes = snapshots.map(\.resolution)
+        displayRes = interfaceResolutions(for: snapshots)
         displayRefreshRates = snapshots.map(\.refreshRate)
         displayNames = snapshots.map(\.name)
         displayConnections = getDisplayConnections(for: snapshots)
@@ -208,6 +208,53 @@ class HardwareCollector {
         // lists them.  Taking the max ensures neither source causes a display to be
         // silently dropped.
         numberOfDisplays = max(displayNames.count, NSScreen.screens.count)
+    }
+
+    /// Interface ("UI Looks like") resolution of every display, in the same order
+    /// as `snapshots`. system_profiler leaves that line out for some displays
+    /// (e.g. the built-in one on Apple Silicon) and only gives the panel pixels;
+    /// those take the size of their NSScreen, the value shown in Overview.
+    private func interfaceResolutions(for snapshots: [DisplaySnapshot])
+        -> [String]
+    {
+        var screens = NSScreen.screens
+        var matches: [Int: NSScreen] = [:]
+
+        for (index, snapshot) in snapshots.enumerated() {
+            let name = normalized(snapshot.name)
+            // The built-in display has another name in system_profiler ("Color LCD").
+            if let match = screens.firstIndex(where: {
+                isBuiltIn($0)
+                    ? snapshot.connectionHint == "builtin"
+                    : normalized($0.localizedName) == name
+            }) {
+                matches[index] = screens.remove(at: match)
+            }
+        }
+
+        // A single display left on each side: they are the same one.
+        let unmatched = snapshots.indices.filter { matches[$0] == nil }
+        if unmatched.count == 1, screens.count == 1 {
+            matches[unmatched[0]] = screens[0]
+        }
+
+        return snapshots.enumerated().map { index, snapshot in
+            let hasInterfaceResolution = snapshot.details.contains {
+                $0.hasPrefix("UI Looks like:")
+            }
+            guard !hasInterfaceResolution, let frame = matches[index]?.frame
+            else { return snapshot.resolution }
+            return "\(Int(frame.width)) x \(Int(frame.height))"
+        }
+    }
+
+    private func isBuiltIn(_ screen: NSScreen) -> Bool {
+        guard
+            let number = screen.deviceDescription[
+                NSDeviceDescriptionKey("NSScreenNumber")
+            ] as? NSNumber
+        else { return false }
+        return CGDisplayIsBuiltin(number.uint32Value) != 0
     }
 
     /// Extracts the pixel-dimensions portion from a resolution field value string,
