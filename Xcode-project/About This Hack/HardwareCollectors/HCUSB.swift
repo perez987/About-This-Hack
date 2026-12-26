@@ -500,6 +500,14 @@ enum USBVendors {
         0x248A: "Maxxter", 0x26CE: "ASRock", 0x2717: "Xiaomi", 0x8087: "Intel",
         0x0403: "FTDI", 0x067B: "Prolific", 0x0B95: "ASIX", 0x1A86: "QinHeng",
         0x0E8D: "MediaTek", 0x13D3: "AzureWave", 0x2C7C: "Quectel",
+        0x047D: "Kensington", 0x047F: "Plantronics", 0x0489: "Foxconn",
+        0x04B4: "Cypress", 0x050D: "Belkin", 0x056E: "Elecom", 0x057E: "Nintendo",
+        0x05A7: "Bose", 0x05FC: "Harman", 0x0B0E: "Jabra", 0x0BB4: "HTC",
+        0x0FD9: "Elgato", 0x1038: "SteelSeries", 0x12D1: "Huawei",
+        0x1395: "Sennheiser", 0x2001: "D-Link", 0x22B8: "Motorola", 0x22D9: "OPPO",
+        0x24AE: "Rapoo", 0x2833: "Oculus", 0x28DE: "Valve", 0x2A70: "OnePlus",
+        0x2DC8: "8BitDo", 0x3434: "Keychron", 0x413C: "Dell", 0x7392: "Edimax",
+        0x8086: "Intel",
     ]
 
     static func name(for vendorID: Int) -> String? {

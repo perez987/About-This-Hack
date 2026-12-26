@@ -2,9 +2,9 @@
 //  HCAudioDevices.swift
 //  About This Hack
 //
-//  Sound output and input devices of real Macs, read from CoreAudio (no shell
-//  command): name, transport, manufacturer, volume and mute. Hackintoshes use
-//  HCAudio (codec, driver, layout ID...) instead.
+//  Sound output and input devices, read from CoreAudio (no shell command): name,
+//  transport, manufacturer, volume and mute. Hackintoshes also show the data of
+//  HCAudio (codec, driver, layout ID...).
 //
 
 import AudioToolbox

@@ -5,8 +5,9 @@
 //  SwiftUI Bluetooth tab, in the style of the Network tab: first the card of the
 //  Bluetooth controller, with its power switch and the restart and settings
 //  buttons, then one small card per connected device. Cards expand with their
-//  chevron. Followed while the tab is shown: devices that connect or disconnect
-//  come and go by themselves.
+//  chevron; the controller starts expanded. Followed while the tab is shown:
+//  devices that connect or disconnect come and go by themselves, and a refresh
+//  button reads them again at once.
 //
 
 import SwiftUI
@@ -19,7 +20,11 @@ struct BluetoothView: View {
     /// background thread every few seconds while the tab is shown.
     @State private var info: BluetoothInfo? = HCBluetooth.shared
         .cachedBluetoothInfo()
+    /// The controller starts expanded each time the tab is shown, the devices
+    /// collapsed.
+    @State private var isControllerExpanded = true
     @State private var expandedID: String?
+    @State private var isRefreshing = false
     @State private var isChangingPower = false
     @State private var isRestartingDaemon = false
 
@@ -69,7 +74,7 @@ struct BluetoothView: View {
         }
         withAnimation(.easeInOut(duration: 0.25)) {
             info = fresh
-            if let expandedID, expandedID != Self.controllerID,
+            if let expandedID,
                 !fresh.devices.contains(where: { $0.id == expandedID })
             {
                 self.expandedID = nil
@@ -84,10 +89,10 @@ struct BluetoothView: View {
                     if info.hasData {
                         BluetoothControllerCard(
                             info: info,
-                            isExpanded: expandedID == Self.controllerID,
+                            isExpanded: isControllerExpanded,
                             isChangingPower: isChangingPower,
                             isRestartingDaemon: isRestartingDaemon,
-                            onToggle: { toggle(Self.controllerID, proxy: proxy) },
+                            onToggle: { toggleController(proxy: proxy) },
                             onSetPower: setPower,
                             onRestart: restartDaemon
                         )
@@ -98,17 +103,9 @@ struct BluetoothView: View {
                     }
 
                     if info.hasData && info.isOn != false {
-                        Text(
-                            NSLocalizedString(
-                                "bluetooth.devices",
-                                comment: "Header of the connected devices"
-                            )
-                        )
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.leading, 12)
-                        .padding(.top, 8)
+                        devicesHeader
+                            .padding(.horizontal, 12)
+                            .padding(.top, 8)
 
                         if info.devices.isEmpty {
                             message("bluetooth.devices.none")
@@ -141,18 +138,64 @@ struct BluetoothView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    private var devicesHeader: some View {
+        HStack(spacing: 8) {
+            Text(
+                NSLocalizedString(
+                    "bluetooth.devices",
+                    comment: "Header of the connected devices"
+                )
+            )
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundColor(.secondary)
+
+            Spacer(minLength: 8)
+
+            Button(action: refreshDevices) {
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(.secondary)
+                    .opacity(isRefreshing ? 0 : 1)
+                    .overlay {
+                        if isRefreshing { ProgressView().controlSize(.mini) }
+                    }
+                    .frame(width: 18, height: 18)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(isRefreshing || isChangingPower || isRestartingDaemon)
+            .help(refreshTitle)
+            .accessibilityLabel(refreshTitle)
+        }
+    }
+
+    private var refreshTitle: String {
+        NSLocalizedString("bluetooth.refresh", comment: "Refresh button of the device list")
+    }
+
     private func message(_ key: String) -> some View {
         Text(NSLocalizedString(key, comment: "Nothing to show in the Bluetooth tab"))
             .font(.system(size: 13))
             .foregroundColor(.secondary)
     }
 
-    /// One card expanded at a time, scrolled into view when it does not fit.
+    /// Independent of the devices: opening one does not collapse the controller.
+    private func toggleController(proxy: ScrollViewProxy) {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            isControllerExpanded.toggle()
+        }
+        if isControllerExpanded { scroll(to: Self.controllerID, proxy: proxy) }
+    }
+
+    /// One device expanded at a time, scrolled into view when it does not fit.
     private func toggle(_ id: String, proxy: ScrollViewProxy) {
         withAnimation(.easeInOut(duration: 0.2)) {
             expandedID = expandedID == id ? nil : id
         }
-        guard expandedID == id else { return }
+        if expandedID == id { scroll(to: id, proxy: proxy) }
+    }
+
+    private func scroll(to id: String, proxy: ScrollViewProxy) {
         Task {
             // Once the card has its final height.
             try? await Task.sleep(nanoseconds: 220_000_000)
@@ -163,6 +206,17 @@ struct BluetoothView: View {
     }
 
     // MARK: - Controls
+
+    /// The reading takes under 0.1 s: the spinner is kept long enough to be seen.
+    private func refreshDevices() {
+        guard !isRefreshing else { return }
+        isRefreshing = true
+        Task {
+            await reload()
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            isRefreshing = false
+        }
+    }
 
     private func setPower(_ on: Bool) {
         guard !isChangingPower else { return }
@@ -318,10 +372,11 @@ private struct BluetoothControllerCard: View {
             BluetoothDetailRow("bluetooth.spec.state", stateText)
             BluetoothDetailRow("bluetooth.spec.chipset", chipsetText)
             BluetoothDetailRow("bluetooth.spec.firmware", info.firmware)
-            BluetoothDetailRow("bluetooth.spec.vendor", info.vendor)
+            BluetoothDetailRow("bluetooth.spec.manufacturer", info.vendor)
+            BluetoothDetailRow("bluetooth.spec.ids", info.idString)
             BluetoothDetailRow("bluetooth.spec.transport", transportText)
             BluetoothDetailRow("bluetooth.spec.driver", info.driver)
-            BluetoothDetailRow("bluetooth.spec.services", info.services)
+            BluetoothServicesRow(services: info.services)
             BluetoothMACRow(value: info.macAddress)
         }
     }
@@ -480,7 +535,7 @@ private struct BluetoothDeviceRow: View {
             BluetoothDetailRow("bluetooth.spec.manufacturer", device.vendor)
             BluetoothDetailRow("bluetooth.spec.battery", batteryText)
             BluetoothDetailRow("bluetooth.spec.firmware", device.firmware)
-            BluetoothDetailRow("bluetooth.spec.services", device.services)
+            BluetoothServicesRow(services: device.services)
             BluetoothDetailRow("bluetooth.spec.ids", device.idString)
             BluetoothMACRow(value: device.macAddress)
         }
@@ -569,6 +624,88 @@ private struct BluetoothDetailRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+}
+
+/// Each service in its own rounded box, as inline code in Markdown.
+private struct BluetoothServicesRow: View {
+    let services: [String]
+
+    var body: some View {
+        if !services.isEmpty {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(NSLocalizedString("bluetooth.spec.services", comment: "Bluetooth detail"))
+                    .foregroundColor(.secondary)
+                    .frame(width: detailLabelWidth, alignment: .leading)
+                WrappingLayout(spacing: 4) {
+                    ForEach(services, id: \.self) { service in
+                        Text(service)
+                            .font(.system(size: 11, design: .monospaced))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1.5)
+                            .background(
+                                Color.primary.opacity(0.08),
+                                in: RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            )
+                            .help(BluetoothServices.explanation(of: service))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+}
+
+/// Places its views one after another, on as many lines as needed.
+private struct WrappingLayout: Layout {
+    let spacing: CGFloat
+
+    func sizeThatFits(
+        proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+    ) -> CGSize {
+        arrange(subviews, width: proposal.width ?? .infinity).size
+    }
+
+    func placeSubviews(
+        in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews,
+        cache: inout ()
+    ) {
+        let origins = arrange(subviews, width: bounds.width).origins
+        for (subview, origin) in zip(subviews, origins) {
+            subview.place(
+                at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
+                proposal: .unspecified
+            )
+        }
+    }
+
+    /// Aligns the first line with the label of the row.
+    func explicitAlignment(
+        of guide: VerticalAlignment, in bounds: CGRect,
+        proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+    ) -> CGFloat? {
+        guard guide == .firstTextBaseline, let first = subviews.first else { return nil }
+        return bounds.minY + first.dimensions(in: .unspecified)[.firstTextBaseline]
+    }
+
+    private func arrange(_ subviews: Subviews, width: CGFloat)
+        -> (origins: [CGPoint], size: CGSize)
+    {
+        var origins: [CGPoint] = []
+        var size = CGSize.zero
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        for item in subviews.map({ $0.sizeThatFits(.unspecified) }) {
+            if x > 0, x + item.width > width {
+                x = 0
+                y = size.height + spacing
+            }
+            origins.append(CGPoint(x: x, y: y))
+            size.width = max(size.width, x + item.width)
+            size.height = max(size.height, y + item.height)
+            x += item.width + spacing
+        }
+        return (origins, size)
     }
 }
 

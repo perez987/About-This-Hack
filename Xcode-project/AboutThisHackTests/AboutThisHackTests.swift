@@ -569,7 +569,8 @@ final class BluetoothParsingTests: XCTestCase {
           "controller_address":"D0:03:4B:CE:69:F8","controller_chipset":"BCM_20702B0",
           "controller_firmwareVersion":"v150 c9317","controller_state":"attrib_on",
           "controller_supportedServices":"0x392039 < HFP AVRCP A2DP >",
-          "controller_transport":"USB","controller_vendorID":"0x004C (Apple)"}}]}
+          "controller_transport":"USB","controller_productID":"0x828D",
+          "controller_vendorID":"0x004C (Apple)"}}]}
         """
 
     func testControllerProperties() {
@@ -581,10 +582,36 @@ final class BluetoothParsingTests: XCTestCase {
         XCTAssertEqual(info.chipset, "BCM_20702B0")
         XCTAssertEqual(info.firmware, "v150 c9317")
         XCTAssertEqual(info.transport, "USB")
-        XCTAssertEqual(info.vendor, "0x004C (Apple)")
+        XCTAssertEqual(info.vendor, "Apple")
+        XCTAssertEqual(info.idString, "004C:828D")
         XCTAssertEqual(info.macAddress, "D0:03:4B:CE:69:F8")
-        XCTAssertEqual(info.services, "HFP, AVRCP, A2DP")
+        XCTAssertEqual(info.services, ["HFP", "AVRCP", "A2DP"])
         XCTAssertEqual(info.driver, "")
+    }
+
+    func testControllerVendorWithoutNameOrProduct() {
+        let info = HCBluetooth.parse(
+            profilerJSON: """
+                {"SPBluetoothDataType":[{"controller_properties":{
+                  "controller_chipset":"X","controller_vendorID":"0x8087"}}]}
+                """,
+            loadedKexts: [:]
+        )
+        XCTAssertEqual(info.vendor, "Intel")
+        XCTAssertEqual(info.idString, "8087")
+    }
+
+    func testServicesHaveAnExplanation() {
+        for service in ["HFP", "AVRCP", "A2DP", "HID", "LEA", "AACP", "GATT", "SerialPort", "SCO", "BLE", "ACL"] {
+            XCTAssertFalse(BluetoothServices.explanation(of: service).isEmpty, service)
+        }
+        XCTAssertEqual(BluetoothServices.explanation(of: "XYZ"), "")
+    }
+
+    func testVendorNamesFromBothLists() {
+        XCTAssertEqual(BluetoothVendors.name(for: 0x0553), "Nintendo")
+        XCTAssertEqual(BluetoothVendors.name(for: 0x057E), "Nintendo")
+        XCTAssertNil(BluetoothVendors.name(for: 0x022B))
     }
 
     func testIntelKextsAreShownAsDriver() {
@@ -636,7 +663,7 @@ final class BluetoothParsingTests: XCTestCase {
         XCTAssertEqual(mouse.kind, .mouse)
         XCTAssertEqual(mouse.vendor, "Microsoft")
         XCTAssertEqual(mouse.batteryLevel, 100)
-        XCTAssertEqual(mouse.services, "HID, BLE")
+        XCTAssertEqual(mouse.services, ["HID", "BLE"])
         XCTAssertEqual(mouse.idString, "045E:082F")
     }
 }

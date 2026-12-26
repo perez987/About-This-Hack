@@ -6,8 +6,8 @@
 //  one small card per sound output and input device, with its volume and mute
 //  controls. Cards expand with their chevron. Follows the changes made elsewhere
 //  (volume keys, System Settings, devices plugged in) while the tab is shown.
-//  The content comes from the Audio tab of AboutThisMac. Hackintoshes keep
-//  AudioView (ViewControllerAudio.swift).
+//  The content comes from the Audio tab of AboutThisMac. Hackintoshes show the
+//  same list below their audio codec, in AudioView (ViewControllerAudio.swift).
 //
 
 import SwiftUI
@@ -15,6 +15,17 @@ import SwiftUI
 // MARK: - Mac Audio View
 
 struct MacAudioView: View {
+    var body: some View {
+        AudioDevicesView { EmptyView() }
+    }
+}
+
+// MARK: - Devices View
+
+/// Output and input devices, below an optional header.
+struct AudioDevicesView<Header: View>: View {
+    @ViewBuilder let header: Header
+
     @State private var devices: [AudioDevice]? = HCAudioDevices.shared.cachedDevices()
     @State private var expandedID: String?
 
@@ -54,6 +65,7 @@ struct MacAudioView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 10) {
+                    header
                     section(
                         "audio.output",
                         noneKey: "audio.output.none",

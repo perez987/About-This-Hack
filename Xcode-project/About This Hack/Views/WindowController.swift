@@ -132,7 +132,7 @@ class AppState: ObservableObject {
                 if selectedSection == .temperatures, !isTemperaturesTabVisible {
                     selectedSection = .overview
                 }
-                if !shouldShowAudioTab, isRealMac {
+                if isAudioTabVisible {
                     HCAudioDevices.shared.prewarmInBackground()
                 }
             }

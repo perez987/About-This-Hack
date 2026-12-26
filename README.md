@@ -99,7 +99,7 @@ The tab lists the sound output and input devices, one small card per device, as 
 
 ### Hackintosh
 
-Check audio codec information. Macs with OpenCore / OCLP are treated as Hackintosh when their sound output is one of those listed below.
+The first card shows what gives sound to the Hackintosh: driver, codec, manufacturer, device and layout ID. Below it, the sound output and input devices are listed as on real Macs, with their volume and mute controls. Macs with OpenCore / OCLP are treated as Hackintosh when their sound output is one of those listed below.
 
 The Audio tab is displayed in these situations:
 
@@ -139,9 +139,9 @@ The network tab shows the network traffic (download and upload speed, with a cha
 
 The Bluetooth tab lists the Bluetooth controller of the Mac and the connected devices, one small card per device, as in the Network tab. The chevron on the right expands a card to show its details.
 
-- The controller always comes first, with a switch to turn Bluetooth on or off, a button to restart the service and a button that opens Bluetooth settings
-- Connected devices show their type, manufacturer and battery level and, when expanded, firmware, services, vendor:product ID and MAC address
-- The list follows the devices that connect or disconnect while the tab is open
+- The controller always comes first, with a switch to turn Bluetooth on or off, a button to restart the service and a button that opens Bluetooth settings; its card starts expanded
+- Connected devices show their type, manufacturer and battery level and, when expanded, firmware, services (hover over one to see what it is for), device ID (vendor:product, e.g. `045E:082F`) and MAC address
+- The list follows the devices that connect or disconnect while the tab is open; the refresh button reads them again at once
 - The Bluetooth tab displays the driver if it is an Intel chipset: `IntelBluetoothFirmware` or `IntelBTUnified`
 - Co-Authored-By: Claude Opus 5.5.
 

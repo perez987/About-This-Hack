@@ -22,7 +22,7 @@
 "segment.tooltip.overview" = "Общее предоставление технических характеристик системы";
 "segment.tooltip.displays" = "Экраны и разрешения";
 "segment.tooltip.storage" = "Загрузочный диск, тип подключения и доступное пространство";
-"segment.tooltip.audio" = "Информация об аудиокодеке";
+"segment.tooltip.audio" = "Аудиокодек, устройства вывода и ввода звука";
 "segment.tooltip.audio.mac" = "Устройства вывода и ввода звука";
 "segment.tooltip.support" = "Представление ссылок на поддержку для помощи по вашему хакинтошу или Mac";
 
@@ -84,6 +84,7 @@
 "displays.connection.sidecar" = "Sidecar";
 
 /* Audio tab */
+"audio.system" = "Аудиосистема";
 "audio.none" = "Информация об аудиокодеке отсутствует";
 "audio.spec.driver" = "Драйвер";
 "audio.spec.codec" = "Кодек";
@@ -96,7 +97,7 @@
 "audio.spec.graphics_card" = "Видеокарта";
 "audio.spec.developer" = "Разработчик";
 
-/* Audio tab of real Macs */
+/* Audio devices */
 "audio.output" = "Выход";
 "audio.output.none" = "Нет устройств вывода";
 "audio.input" = "Вход";
@@ -207,7 +208,6 @@
 "bluetooth.spec.state" = "Состояние";
 "bluetooth.spec.chipset" = "Чипсет";
 "bluetooth.spec.firmware" = "Версия прошивки";
-"bluetooth.spec.vendor" = "ID производителя";
 "bluetooth.spec.transport" = "Интерфейс";
 "bluetooth.spec.driver" = "Драйвер";
 "bluetooth.spec.mac" = "MAC-адрес";
@@ -218,11 +218,28 @@
 "bluetooth.controller" = "Контроллер Bluetooth";
 "bluetooth.devices" = "Подключённые устройства";
 "bluetooth.devices.none" = "Нет подключённых устройств";
+"bluetooth.refresh" = "Обновить список устройств";
 "bluetooth.spec.kind" = "Тип устройства";
 "bluetooth.spec.manufacturer" = "Производитель";
 "bluetooth.spec.battery" = "Аккумулятор";
 "bluetooth.spec.services" = "Службы";
-"bluetooth.spec.ids" = "ID производителя:продукта";
+"bluetooth.service.a2dp" = "Advanced Audio Distribution Profile: стереозвук высокого качества";
+"bluetooth.service.aacp" = "Протокол Apple для AirPods и других аксессуаров";
+"bluetooth.service.acl" = "Asynchronous Connection-Less: канал передачи данных с устройством";
+"bluetooth.service.avrcp" = "Audio/Video Remote Control Profile: управление воспроизведением и громкостью";
+"bluetooth.service.ble" = "Bluetooth Low Energy: соединение с низким энергопотреблением";
+"bluetooth.service.braille" = "Дисплеи Брайля";
+"bluetooth.service.gatt" = "Generic Attribute Profile: обмен данными с устройствами с низким энергопотреблением";
+"bluetooth.service.hfp" = "Hands-Free Profile: звонки и микрофон гарнитуры";
+"bluetooth.service.hid" = "Human Interface Device: клавиатуры, мыши, трекпады и игровые контроллеры";
+"bluetooth.service.lea" = "LE Audio: звук с низким энергопотреблением";
+"bluetooth.service.map" = "Message Access Profile: доступ к сообщениям";
+"bluetooth.service.opp" = "Object Push Profile: отправка файлов и визитных карточек";
+"bluetooth.service.pan" = "Personal Area Networking: общий доступ к сети";
+"bluetooth.service.pbap" = "Phone Book Access Profile: доступ к контактам и журналу вызовов";
+"bluetooth.service.sco" = "Synchronous Connection-Oriented: голосовой канал для звонков";
+"bluetooth.service.serialport" = "Передача данных через виртуальный последовательный порт";
+"bluetooth.spec.ids" = "ID устройства";
 "bluetooth.battery.left" = "Левый %@";
 "bluetooth.battery.right" = "Правый %@";
 "bluetooth.battery.case" = "Футляр %@";

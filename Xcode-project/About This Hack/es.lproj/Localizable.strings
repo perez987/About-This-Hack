@@ -21,7 +21,7 @@
 "segment.tooltip.overview" = "Presentación general de las especificaciones del sistema";
 "segment.tooltip.displays" = "Pantallas y resoluciones";
 "segment.tooltip.storage" = "Disco de arranque, tipo de conexión y espacio disponible";
-"segment.tooltip.audio" = "Información sobre el codec de audio de la placa base";
+"segment.tooltip.audio" = "Codec de audio, dispositivos de salida y entrada de sonido";
 "segment.tooltip.audio.mac" = "Dispositivos de salida y entrada de sonido";
 "segment.tooltip.support" = "Presentación de enlaces de soporte para ayuda con tu hackintosh o mac";
 
@@ -83,6 +83,7 @@
 "displays.connection.sidecar" = "Sidecar";
 
 /* Pestaña Audio */
+"audio.system" = "Sistema de audio";
 "audio.none" = "No hay información disponible de codec de audio";
 "audio.spec.driver" = "Controlador";
 "audio.spec.codec" = "Codec";
@@ -95,7 +96,7 @@
 "audio.spec.graphics_card" = "Tarjeta gráfica";
 "audio.spec.developer" = "Desarrollador";
 
-/* Pestaña Audio de los Mac reales */
+/* Dispositivos de audio */
 "audio.output" = "Salida";
 "audio.output.none" = "No hay dispositivos de salida";
 "audio.input" = "Entrada";
@@ -206,7 +207,6 @@
 "bluetooth.spec.state" = "Estado";
 "bluetooth.spec.chipset" = "Chipset";
 "bluetooth.spec.firmware" = "Versión de firmware";
-"bluetooth.spec.vendor" = "ID de fabricante";
 "bluetooth.spec.transport" = "Transporte";
 "bluetooth.spec.driver" = "Driver";
 "bluetooth.spec.mac" = "Dirección MAC";
@@ -217,11 +217,28 @@
 "bluetooth.controller" = "Controlador Bluetooth";
 "bluetooth.devices" = "Dispositivos conectados";
 "bluetooth.devices.none" = "No hay dispositivos conectados";
+"bluetooth.refresh" = "Actualizar la lista de dispositivos";
 "bluetooth.spec.kind" = "Tipo de dispositivo";
 "bluetooth.spec.manufacturer" = "Fabricante";
 "bluetooth.spec.battery" = "Batería";
 "bluetooth.spec.services" = "Servicios";
-"bluetooth.spec.ids" = "ID fabricante:producto";
+"bluetooth.service.a2dp" = "Advanced Audio Distribution Profile: sonido estéreo de alta calidad";
+"bluetooth.service.aacp" = "Protocolo de Apple para los AirPods y otros accesorios";
+"bluetooth.service.acl" = "Asynchronous Connection-Less: enlace de datos con el dispositivo";
+"bluetooth.service.avrcp" = "Audio/Video Remote Control Profile: control de reproducción y volumen";
+"bluetooth.service.ble" = "Bluetooth Low Energy: conexión de bajo consumo";
+"bluetooth.service.braille" = "Pantallas braille";
+"bluetooth.service.gatt" = "Generic Attribute Profile: intercambio de datos con dispositivos de bajo consumo";
+"bluetooth.service.hfp" = "Hands-Free Profile: llamadas y micrófono de los auriculares";
+"bluetooth.service.hid" = "Human Interface Device: teclados, ratones, trackpads y mandos de juegos";
+"bluetooth.service.lea" = "LE Audio: sonido de bajo consumo";
+"bluetooth.service.map" = "Message Access Profile: acceso a los mensajes";
+"bluetooth.service.opp" = "Object Push Profile: envío de archivos y tarjetas de contacto";
+"bluetooth.service.pan" = "Personal Area Networking: conexión de red compartida";
+"bluetooth.service.pbap" = "Phone Book Access Profile: acceso a los contactos y al registro de llamadas";
+"bluetooth.service.sco" = "Synchronous Connection-Oriented: enlace de voz para llamadas";
+"bluetooth.service.serialport" = "Transferencia de datos por un puerto serie virtual";
+"bluetooth.spec.ids" = "ID de dispositivo";
 "bluetooth.battery.left" = "Izquierdo %@";
 "bluetooth.battery.right" = "Derecho %@";
 "bluetooth.battery.case" = "Estuche %@";

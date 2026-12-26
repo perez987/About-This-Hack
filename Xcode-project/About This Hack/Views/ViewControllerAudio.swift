@@ -2,7 +2,9 @@
 //  ViewControllerAudio.swift
 //  About This Hack
 //
-//  SwiftUI Audio tab: motherboard audio codec information retrieved from the IORegistry.
+//  SwiftUI Audio tab of Hackintoshes: first the card of the audio system (driver,
+//  codec, layout ID...), retrieved from the IORegistry, then the sound output and
+//  input devices, as on real Macs (ViewControllerMacAudio.swift).
 //
 
 import SwiftUI
@@ -10,48 +12,104 @@ import SwiftUI
 // MARK: - Audio View
 
 struct AudioView: View {
-    @EnvironmentObject private var appState: AppState
+    var body: some View {
+        AudioDevicesView {
+            AudioSystemCard()
+                .padding(.bottom, 8)
+        }
+    }
+}
+
+// MARK: - Audio System Card
+
+/// What gives sound to the Hackintosh, as the controller card of the Bluetooth
+/// tab: starts expanded, and collapses with its chevron.
+private struct AudioSystemCard: View {
     private let viewModel = AudioViewModel()
 
-    var body: some View {
-        VStack(spacing: 0) {
-            Spacer()
-            VStack(spacing: 10) {
-                Image(systemName: "speaker.wave.2")
-                    .resizable()
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(Color.accentColor)
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 110, height: 110)
-                    .fontWeight(.semibold)
-                    .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
-                    .padding(.bottom, 40)
+    @State private var isExpanded = true
+    @State private var isHovered = false
 
-                if viewModel.hasData {
-                    specsSection
-                } else {
-                    Text(
-                        NSLocalizedString(
-                            "audio.none",
-                            comment: "No audio codec info"
-                        )
-                    )
-                    .font(.system(size: 13))
-                    .foregroundColor(.secondary)
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { isExpanded.toggle() }
+            } label: {
+                header
+            }
+            .buttonStyle(.plain)
+            if isExpanded {
+                Divider()
+                    .opacity(0.5)
+                    .padding(.horizontal, 12)
+                details
+                    .font(.system(size: 12))
+                    .padding(.leading, 48)  // aligned with the title
+                    .padding(.trailing, 12)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .transition(.opacity)
+            }
+        }
+        .clipped()
+        .networkCardBackground(isHovered: isHovered)
+        .onHover { hovering in
+            withAnimation(.easeInOut(duration: 0.15)) {
+                isHovered = hovering
+            }
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: "waveform")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(.accentColor)
+                .frame(width: 24, height: 24, alignment: .center)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(NSLocalizedString("audio.system", comment: "Title of the audio system card"))
+                    .font(.system(size: 13, weight: .medium))
+                    .lineLimit(1)
+
+                // "AppleALC · Realtek ALC1220"
+                let summary = [viewModel.driver, viewModel.codecName]
+                    .filter { !$0.isEmpty }
+                    .joined(separator: " · ")
+                if !summary.isEmpty {
+                    Text(summary)
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
                 }
             }
-            Spacer()
+
+            Spacer(minLength: 8)
+
+            Image(systemName: "chevron.right")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundColor(.secondary)
+                .rotationEffect(.degrees(isExpanded ? 90 : 0))
         }
-        // Raise the speaker image: the extra bottom padding moves the whole
-        // group up and the larger gap under the image keeps the specs in place.
-        .padding(.bottom, 20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+    }
+
+    @ViewBuilder
+    private var details: some View {
+        if viewModel.hasData {
+            specsSection
+        } else {
+            Text(NSLocalizedString("audio.none", comment: "No audio codec info"))
+                .foregroundColor(.secondary)
+        }
     }
 
     // MARK: - Specs Section
 
     private var specsSection: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: 6) {
             if !viewModel.driver.isEmpty {
                 AudioSpecRow(
                     label: isExternalDevice
@@ -152,21 +210,16 @@ private struct AudioSpecRow: View {
     let value: String
     var tooltip: String = ""
 
-    private let labelWidth: CGFloat = 154
-
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(label)
-                .font(.system(size: 13))
                 .foregroundColor(.secondary)
-                .frame(width: labelWidth, alignment: .trailing)
-                .padding(.trailing, 8)
+                .frame(width: 150, alignment: .leading)
             Text(value)
-                .font(.system(size: 13))
-                .frame(minWidth: labelWidth + 8, alignment: .leading)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
                 .help(tooltip)
         }
-        .padding(.trailing, 50)
     }
 }
 

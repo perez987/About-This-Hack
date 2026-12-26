@@ -24,8 +24,11 @@ struct BluetoothInfo: Sendable, Equatable {
     var chipset = ""
     var firmware = ""
     var transport = ""
+    /// Manufacturer name, "" when neither the report nor the tables know it.
     var vendor = ""
-    var services = ""
+    /// "004C:4A42", or "004C" when no product ID is reported.
+    var idString = ""
+    var services: [String] = []
     var driver = ""
     var macAddress = ""
     /// Name of the XHC root port of a USB controller (e.g. "HS07"), else "".
@@ -50,7 +53,7 @@ struct BluetoothDevice: Sendable, Equatable, Identifiable {
     var vendorID = ""
     var productID = ""
     var firmware = ""
-    var services = ""
+    var services: [String] = []
     /// Battery levels in percent, nil when not reported. Earphones report the
     /// left, right and case ones instead of the main one.
     var batteryMain: Int?
@@ -146,13 +149,31 @@ enum BluetoothDeviceKind: String, Sendable {
 /// 0x004C) or a USB vendor ID (Microsoft is 0x045E).
 enum BluetoothVendors {
     private static let sigNames: [Int: String] = [
-        0x0006: "Microsoft", 0x004C: "Apple", 0x0057: "Harman",
-        0x0075: "Samsung", 0x0087: "Garmin", 0x009E: "Bose", 0x00E0: "Google",
-        0x012D: "Sony", 0x01DA: "Logitech",
+        0x0002: "Intel", 0x0006: "Microsoft", 0x000A: "Qualcomm",
+        0x000D: "Texas Instruments", 0x000F: "Broadcom", 0x001D: "Qualcomm",
+        0x0046: "MediaTek", 0x004C: "Apple", 0x0055: "Plantronics",
+        0x0057: "Harman", 0x0059: "Nordic Semiconductor", 0x005D: "Realtek",
+        0x0067: "Jabra", 0x006B: "Polar", 0x0075: "Samsung", 0x0087: "Garmin",
+        0x009E: "Bose", 0x00E0: "Google", 0x0103: "Bang & Olufsen",
+        0x0111: "SteelSeries", 0x012D: "Sony", 0x0171: "Amazon",
+        0x01DA: "Logitech", 0x027D: "Huawei", 0x038F: "Xiaomi",
+        0x0494: "Sennheiser", 0x0553: "Nintendo", 0x055D: "Valve",
+        0x065A: "Marshall", 0x068E: "Razer", 0x072F: "OnePlus", 0x079A: "OPPO",
+        0x0CC2: "Anker", 0x0CCB: "Nothing",
     ]
 
     static func name(for id: Int) -> String? {
         sigNames[id] ?? USBVendors.name(for: id)
+    }
+}
+
+/// What each service of the report is for, shown as its tooltip.
+enum BluetoothServices {
+    /// "" for a service that has no explanation.
+    static func explanation(of service: String) -> String {
+        let key = "bluetooth.service.\(service.lowercased())"
+        let text = NSLocalizedString(key, comment: "What a Bluetooth service is for")
+        return text == key ? "" : text
     }
 }
 
@@ -270,20 +291,39 @@ final class HCBluetooth: @unchecked Sendable {
         info.chipset = value("controller_chipset")
         info.firmware = value("controller_firmwareVersion")
         info.transport = value("controller_transport")
-        info.vendor = value("controller_vendorID")
+        let vendor = vendor(from: value("controller_vendorID"))
+        info.vendor = vendor.name
+        info.idString = [vendor.id, hexDigits(value("controller_productID"))]
+            .filter { !$0.isEmpty }.joined(separator: ":")
         info.macAddress = value("controller_address")
 
         info.services = serviceList(value("controller_supportedServices"))
         return info
     }
 
-    /// "0x392039 < HFP AVRCP A2DP HID … >" → "HFP, AVRCP, A2DP, HID, …"
-    private static func serviceList(_ services: String) -> String {
+    /// "0x004C (Apple)" → ("004C", "Apple"). Without a name in the report, the one
+    /// of the tables.
+    private static func vendor(from text: String) -> (id: String, name: String) {
+        let parts = text.split(separator: " ", maxSplits: 1)
+        let id = hexDigits(parts.first.map(String.init) ?? "")
+        let reported = parts.dropFirst().first?
+            .trimmingCharacters(in: CharacterSet(charactersIn: "() ")) ?? ""
+        guard reported.isEmpty else { return (id, reported) }
+        return (id, Int(id, radix: 16).flatMap(BluetoothVendors.name) ?? "")
+    }
+
+    /// "0x4A42" → "4A42", "" when it is not a hexadecimal number.
+    private static func hexDigits(_ text: String) -> String {
+        text.hasPrefix("0x") ? String(text.dropFirst(2)) : ""
+    }
+
+    /// "0x392039 < HFP AVRCP A2DP HID … >" → ["HFP", "AVRCP", "A2DP", "HID", …]
+    private static func serviceList(_ services: String) -> [String] {
         guard let open = services.firstIndex(of: "<"),
             let close = services.lastIndex(of: ">"), open < close
-        else { return "" }
+        else { return [] }
         return services[services.index(after: open)..<close]
-            .split(separator: " ").joined(separator: ", ")
+            .split(separator: " ").map(String.init)
     }
 
     /// `device_connected` is a list of one-entry dictionaries, name → properties.
@@ -593,19 +633,19 @@ enum BluetoothDemo {
     private static let headphones = BluetoothDevice(
         id: "bt-demo-headphones", name: "AirPods Pro", kind: .headphones,
         macAddress: "02:00:00:AA:BB:01", vendorID: "0x004C", productID: "0x2014",
-        firmware: "7A305", services: "HFP, AVRCP, A2DP, AACP, GATT",
+        firmware: "7A305", services: ["HFP", "AVRCP", "A2DP", "AACP", "GATT"],
         batteryLeft: 85, batteryRight: 80, batteryCase: 60
     )
     private static let keyboard = BluetoothDevice(
         id: "bt-demo-keyboard", name: "Magic Keyboard", kind: .keyboard,
         macAddress: "02:00:00:AA:BB:02", vendorID: "0x004C", productID: "0x029C",
-        firmware: "2.0.6", services: "HID, ACL", batteryMain: 45
+        firmware: "2.0.6", services: ["HID", "ACL"], batteryMain: 45
     )
     private static let gameController = BluetoothDevice(
         id: "bt-demo-controller", name: "DualSense Wireless Controller",
         kind: .gameController, macAddress: "02:00:00:AA:BB:03",
         vendorID: "0x054C", productID: "0x0CE6", firmware: "1.0.0",
-        services: "HID", batteryMain: 15
+        services: ["HID"], batteryMain: 15
     )
 }
 #endif
