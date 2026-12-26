@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.7.3 - Dec 26, 2026
+
+- Add sound devices to Hackintosh Audio tab and improve Bluetooth tab
+
 ## 5.7.2 - Dec 26, 2026
 
 - Show the same display resolution in Displays and Overview
