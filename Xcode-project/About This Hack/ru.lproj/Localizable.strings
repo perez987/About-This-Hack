@@ -116,6 +116,17 @@
 "audio.device.microphone" = "Микрофон %@";
 "audio.device.headphones" = "Внешние наушники";
 "audio.device.external_microphone" = "Внешний микрофон";
+"audio.hda.output" = "Встроенный выход";
+"audio.hda.line_output" = "Встроенный линейный выход";
+"audio.hda.digital_output" = "Встроенный цифровой выход";
+"audio.hda.headphones" = "Выход для наушников";
+"audio.hda.speaker" = "Встроенный динамик";
+"audio.hda.input" = "Встроенный вход";
+"audio.hda.line_input" = "Встроенный линейный вход";
+"audio.hda.digital_input" = "Встроенный цифровой вход";
+"audio.hda.aux_input" = "Встроенный дополнительный вход";
+"audio.hda.microphone" = "Встроенный микрофон";
+"audio.hda.external_microphone" = "Вход для внешнего микрофона";
 
 /* Support tab – link titles */
 "support.macos_user_guide" = "Руководство пользователя macOS";

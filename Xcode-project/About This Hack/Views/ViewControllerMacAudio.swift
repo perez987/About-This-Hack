@@ -7,7 +7,8 @@
 //  controls. Cards expand with their chevron. Follows the changes made elsewhere
 //  (volume keys, System Settings, devices plugged in) while the tab is shown.
 //  The content comes from the Audio tab of AboutThisMac. Hackintoshes show the
-//  same list below their audio codec, in AudioView (ViewControllerAudio.swift).
+//  default output and input below their audio codec, in AudioView
+//  (ViewControllerAudio.swift).
 //
 
 import SwiftUI
@@ -24,6 +25,8 @@ struct MacAudioView: View {
 
 /// Output and input devices, below an optional header.
 struct AudioDevicesView<Header: View>: View {
+    /// Only the output and the input macOS uses now, without the other devices.
+    var showsOnlyDefault = false
     @ViewBuilder let header: Header
 
     @State private var devices: [AudioDevice]? = HCAudioDevices.shared.cachedDevices()
@@ -61,8 +64,9 @@ struct AudioDevicesView<Header: View>: View {
         }
     }
 
-    private func content(_ devices: [AudioDevice]) -> some View {
-        ScrollViewReader { proxy in
+    private func content(_ allDevices: [AudioDevice]) -> some View {
+        let devices = showsOnlyDefault ? allDevices.filter(\.isDefault) : allDevices
+        return ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 10) {
                     header

@@ -100,9 +100,8 @@ enum SystemReportExporter {
     static func presentSavePanel(parentWindow: NSWindow? = nil) {
         let panel = NSSavePanel()
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd_HH-mm"
-        let fileBase = appName.replacingOccurrences(of: " ", with: "")
-        panel.nameFieldStringValue = "\(fileBase)-Report-\(formatter.string(from: Date())).md"
+        formatter.dateFormat = "yyyy-MM-dd_HH'h'mm"
+        panel.nameFieldStringValue = "ATH-Report-\(formatter.string(from: Date())).md"
         panel.allowedContentTypes = [ReportExportFormat.markdown.contentType]
         panel.canCreateDirectories = true
         let accessory = ReportExportAccessory(panel: panel)
@@ -112,9 +111,14 @@ enum SystemReportExporter {
             guard response == .OK, let url = panel.url else { return }
             let format = accessory.format
             let redact = accessory.redact
+            // As in the Audio tab: Hackintoshes show the driver and only the default devices.
+            let isHackintoshAudio = AppState.shared.shouldShowAudioTab
             Task {
                 let result: Result<Void, Error> = await Task.detached(priority: .userInitiated) {
-                    Result { try generateReport(format: format, redact: redact).write(to: url, atomically: true, encoding: .utf8) }
+                    Result {
+                        try generateReport(format: format, redact: redact, isHackintoshAudio: isHackintoshAudio)
+                            .write(to: url, atomically: true, encoding: .utf8)
+                    }
                 }.value
                 switch result {
                 case .success:
@@ -134,10 +138,12 @@ enum SystemReportExporter {
 
     // MARK: Report
 
-    private typealias Row = (key: String, value: String)
+    typealias Row = (key: String, value: String)
     private typealias Section = (title: String, rows: [Row])
 
-    nonisolated static func generateReport(format: ReportExportFormat, redact: Bool) -> String {
+    nonisolated static func generateReport(
+        format: ReportExportFormat, redact: Bool, isHackintoshAudio: Bool
+    ) -> String {
         let profiler = profilerJSON([
             "SPHardwareDataType", "SPSoftwareDataType", "SPDisplaysDataType",
             "SPAudioDataType", "SPBluetoothDataType", "SPNetworkDataType",
@@ -145,7 +151,8 @@ enum SystemReportExporter {
         let sections: [Section] = [
             ("Hardware & OS", hardwareRows(profiler, redact: redact)),
             ("Displays", displayRows(profiler)),
-            ("Audio", audioRows(profiler)),
+            ("Audio", (isHackintoshAudio ? audioDriverRows(HCAudio.shared.getAudioInfo()) : [])
+                + audioRows(profiler, onlyDefault: isHackintoshAudio)),
             ("Bluetooth", bluetoothRows(profiler, redact: redact)),
             ("Network", networkRows(profiler, redact: redact)),
             ("Storage", storageRows()),
@@ -238,21 +245,33 @@ enum SystemReportExporter {
         }
     }
 
-    nonisolated private static func audioRows(_ root: [String: Any]) -> [Row] {
+    /// "SimpleHDA · Realtek ALC1220", as the first card of the Hackintosh Audio tab.
+    nonisolated static func audioDriverRows(_ info: AudioInfo) -> [Row] {
+        guard !info.driver.isEmpty else { return [] }
+        return [("Driver", [info.driver, info.codecName].filter { !$0.isEmpty }.joined(separator: " · "))]
+    }
+
+    /// `onlyDefault` leaves out the devices that are not the output or input in use.
+    nonisolated static func audioRows(_ root: [String: Any], onlyDefault: Bool) -> [Row] {
         ((root["SPAudioDataType"] as? [[String: Any]]) ?? [])
             .flatMap { ($0["_items"] as? [[String: Any]]) ?? [] }
             .compactMap { device in
                 guard let name = device["_name"] as? String else { return nil }
+                let isOutput = device["coreaudio_default_audio_output_device"] != nil
+                let isInput = device["coreaudio_default_audio_input_device"] != nil
+                guard isOutput || isInput || !onlyDefault else { return nil }
                 var parts: [String] = []
                 if let maker = device["coreaudio_device_manufacturer"] as? String { parts.append(maker) }
                 if let rate = device["coreaudio_device_srate"] { parts.append("\(rate) Hz") }
-                if device["coreaudio_default_audio_output_device"] != nil { parts.append("Default output") }
-                if device["coreaudio_default_audio_input_device"] != nil { parts.append("Default input") }
-                return (name, parts.isEmpty ? "—" : parts.joined(separator: " · "))
+                if isOutput { parts.append("Default output") }
+                if isInput { parts.append("Default input") }
+                return (AppleHDAAudioName.localized(name), parts.isEmpty ? "—" : parts.joined(separator: " · "))
             }
     }
 
-    nonisolated private static func bluetoothRows(_ root: [String: Any], redact: Bool) -> [Row] {
+    /// The controller and the connected devices, as in the Bluetooth tab; those only
+    /// paired are left out.
+    nonisolated static func bluetoothRows(_ root: [String: Any], redact: Bool) -> [Row] {
         var rows: [Row] = []
         for entry in (root["SPBluetoothDataType"] as? [[String: Any]]) ?? [] {
             if let controller = entry["controller_properties"] as? [String: Any] {
@@ -263,15 +282,13 @@ enum SystemReportExporter {
                 if !redact, let address = controller["controller_address"] as? String { parts.append(address) }
                 rows.append(("Controller", parts.joined(separator: " · ")))
             }
-            for (key, status) in [("device_connected", "Connected"), ("device_not_connected", "Paired")] {
-                for device in (entry[key] as? [[String: Any]]) ?? [] {
-                    for (name, raw) in device {
-                        let props = raw as? [String: Any] ?? [:]
-                        var parts = [status]
-                        if let battery = props["device_batteryLevelMain"] as? String { parts.append("Battery \(battery)") }
-                        if !redact, let address = props["device_address"] as? String { parts.append(address) }
-                        rows.append((name, parts.joined(separator: " · ")))
-                    }
+            for device in (entry["device_connected"] as? [[String: Any]]) ?? [] {
+                for (name, raw) in device {
+                    let props = raw as? [String: Any] ?? [:]
+                    var parts = ["Connected"]
+                    if let battery = props["device_batteryLevelMain"] as? String { parts.append("Battery \(battery)") }
+                    if !redact, let address = props["device_address"] as? String { parts.append(address) }
+                    rows.append((name, parts.joined(separator: " · ")))
                 }
             }
         }

@@ -115,6 +115,40 @@ enum BuiltInAudioName {
     }
 }
 
+/// AppleHDA (Hackintoshes, older Intel Macs) also names its devices in the system
+/// language, and their UIDs do not tell a line output from a digital one. The name
+/// itself is recognized, in any of the languages of the app, and given in the one
+/// in use. The `audio.hda.*` strings are those of AppleHDA.kext, word for word.
+enum AppleHDAAudioName {
+    private static let keys = [
+        "audio.hda.output", "audio.hda.line_output", "audio.hda.digital_output",
+        "audio.hda.headphones", "audio.hda.speaker",
+        "audio.hda.input", "audio.hda.line_input", "audio.hda.digital_input",
+        "audio.hda.aux_input", "audio.hda.microphone", "audio.hda.external_microphone",
+    ]
+
+    /// Name in any language of the app → key of its string.
+    private static let keysByName: [String: String] = {
+        var result: [String: String] = [:]
+        for language in Bundle.main.localizations {
+            guard let path = Bundle.main.path(forResource: language, ofType: "lproj"),
+                let bundle = Bundle(path: path)
+            else { continue }
+            for key in keys {
+                result[bundle.localizedString(forKey: key, value: nil, table: nil).lowercased()] = key
+            }
+        }
+        return result
+    }()
+
+    /// The same name when it is not one of AppleHDA.
+    static func localized(_ name: String) -> String {
+        keysByName[name.lowercased()].map {
+            NSLocalizedString($0, comment: "Name of a built-in audio device given by AppleHDA")
+        } ?? name
+    }
+}
+
 // MARK: - Manufacturer
 
 /// Name of the manufacturer of an audio device. It never depends on words of the
@@ -242,7 +276,7 @@ final class HCAudioDevices: @unchecked Sendable {
         let uid = AudioObjects.string(id, kAudioDevicePropertyDeviceUID)
         let name =
             BuiltInAudioName.name(uid: uid, macName: HCMacModel.shared.macName)
-            ?? AudioObjects.string(id, kAudioObjectPropertyName)
+            ?? AppleHDAAudioName.localized(AudioObjects.string(id, kAudioObjectPropertyName))
         let transport = AudioTransport(
             AudioObjects.uint32(id, kAudioDevicePropertyTransportType) ?? 0
         )

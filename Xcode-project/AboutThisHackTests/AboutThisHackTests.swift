@@ -477,6 +477,44 @@ final class AudioDriverTests: XCTestCase {
     }
 }
 
+final class SystemReportTests: XCTestCase {
+    func testAudioListsOnlyDefaultDevicesOnRequest() {
+        let root: [String: Any] = ["SPAudioDataType": [["_items": [
+            ["_name": "LEN L28u-30"],
+            ["_name": "Speakers", "coreaudio_default_audio_output_device": "spaudio_yes"],
+            ["_name": "Mic", "coreaudio_default_audio_input_device": "spaudio_yes"],
+        ]]]]
+        func names(_ onlyDefault: Bool) -> [String] {
+            SystemReportExporter.audioRows(root, onlyDefault: onlyDefault).map(\.key)
+        }
+        XCTAssertEqual(names(true), ["Speakers", "Mic"])
+        XCTAssertEqual(names(false), ["LEN L28u-30", "Speakers", "Mic"])
+    }
+
+    func testAudioDriverRow() {
+        func value(_ driver: String, _ codec: String) -> String? {
+            SystemReportExporter.audioDriverRows(AudioInfo(
+                codecName: codec, vendorName: "", deviceName: "", layoutId: "",
+                driver: driver, codecHex: "", vendorHex: "", deviceHex: ""
+            )).first?.value
+        }
+        XCTAssertEqual(value("SimpleHDA", "Realtek ALC1220"), "SimpleHDA · Realtek ALC1220")
+        XCTAssertEqual(value("AppleALC", ""), "AppleALC")
+        XCTAssertNil(value("", ""))
+    }
+
+    func testBluetoothLeavesOutDevicesNotConnected() {
+        let root: [String: Any] = ["SPBluetoothDataType": [[
+            "controller_properties": ["controller_state": "attrib_on"],
+            "device_connected": [["Mouse": ["device_batteryLevelMain": "80 %"]]],
+            "device_not_connected": [["Old phone": [String: String]()]],
+        ]]]
+        let rows = SystemReportExporter.bluetoothRows(root, redact: true)
+        XCTAssertEqual(rows.map(\.key), ["Controller", "Mouse"])
+        XCTAssertEqual(rows.last?.value, "Connected · Battery 80 %")
+    }
+}
+
 final class AudioManufacturerTests: XCTestCase {
     func testBuiltInMicrophoneIsAppleInAnyLanguage() {
         for name in ["MacBook Air Microphone", "Micrófono del MacBook Air", "Микрофон MacBook Air"] {
@@ -502,6 +540,23 @@ final class AudioManufacturerTests: XCTestCase {
         }
         XCTAssertNotNil(name("BuiltInHeadphoneOutputDevice", "Unknown"))
         XCTAssertNil(name("AppleUSBAudioEngine:Creative Technology Ltd:1", "MacBook Air"))
+    }
+
+    func testAppleHDANamesAreTranslatedFromAnyLanguage() {
+        let names = [
+            "audio.hda.output": ["Built-in Output", "Salida integrada", "Ausgang (integriert)"],
+            "audio.hda.line_output": ["Built-in Line Output", "Salida de línea integrada"],
+            "audio.hda.digital_output": ["Built-in Digital Output", "Salida digital integrada"],
+            "audio.hda.input": ["Built-in Input", "Entrada integrada", "Встроенный вход"],
+        ]
+        for (key, variants) in names {
+            let expected = NSLocalizedString(key, comment: "")
+            XCTAssertNotEqual(expected, key)
+            for name in variants {
+                XCTAssertEqual(AppleHDAAudioName.localized(name), expected)
+            }
+        }
+        XCTAssertEqual(AppleHDAAudioName.localized("LG ULTRAWIDE"), "LG ULTRAWIDE")
     }
 
     func testUSBDeviceWithoutManufacturerUsesItsVendorID() {

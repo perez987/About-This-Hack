@@ -3,8 +3,8 @@
 //  About This Hack
 //
 //  SwiftUI Audio tab of Hackintoshes: first the card of the audio system (driver,
-//  codec, layout ID...), retrieved from the IORegistry, then the sound output and
-//  input devices, as on real Macs (ViewControllerMacAudio.swift).
+//  codec, layout ID...), retrieved from the IORegistry, then the default sound
+//  output and input, with the cards of real Macs (ViewControllerMacAudio.swift).
 //
 
 import SwiftUI
@@ -13,7 +13,7 @@ import SwiftUI
 
 struct AudioView: View {
     var body: some View {
-        AudioDevicesView {
+        AudioDevicesView(showsOnlyDefault: true) {
             AudioSystemCard()
                 .padding(.bottom, 8)
         }

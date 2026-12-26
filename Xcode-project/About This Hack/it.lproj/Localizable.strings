@@ -116,6 +116,17 @@
 "audio.device.microphone" = "Microfono %@";
 "audio.device.headphones" = "Cuffie esterne";
 "audio.device.external_microphone" = "Microfono esterno";
+"audio.hda.output" = "Uscita integrata";
+"audio.hda.line_output" = "Uscita linea integrata";
+"audio.hda.digital_output" = "Uscita digitale integrata";
+"audio.hda.headphones" = "Cuffie integrate";
+"audio.hda.speaker" = "Altoparlante integrato";
+"audio.hda.input" = "Ingresso integrato";
+"audio.hda.line_input" = "Ingresso linea integrato";
+"audio.hda.digital_input" = "Ingresso digitale integrato";
+"audio.hda.aux_input" = "Ingresso aux integrato";
+"audio.hda.microphone" = "Microfono integrato";
+"audio.hda.external_microphone" = "Microfono esterno integrato";
 
 /* Scheda Supporto – titoli dei link */
 "support.macos_user_guide" = "Guida utente macOS";

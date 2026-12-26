@@ -115,6 +115,17 @@
 "audio.device.microphone" = "%@ Microphone";
 "audio.device.headphones" = "External Headphones";
 "audio.device.external_microphone" = "External Microphone";
+"audio.hda.output" = "Built-in Output";
+"audio.hda.line_output" = "Built-in Line Output";
+"audio.hda.digital_output" = "Built-in Digital Output";
+"audio.hda.headphones" = "Built-in Headphone";
+"audio.hda.speaker" = "Built-in Speaker";
+"audio.hda.input" = "Built-in Input";
+"audio.hda.line_input" = "Built-in Line Input";
+"audio.hda.digital_input" = "Built-in Digital Input";
+"audio.hda.aux_input" = "Built-in Aux Input";
+"audio.hda.microphone" = "Built-in Microphone";
+"audio.hda.external_microphone" = "Built-in External Microphone";
 
 /* Support tab – link titles */
 "support.macos_user_guide" = "macOS User Guide";

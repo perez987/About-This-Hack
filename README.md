@@ -99,7 +99,7 @@ The tab lists the sound output and input devices, one small card per device, as 
 
 ### Hackintosh
 
-The first card shows what gives sound to the Hackintosh: driver, codec, manufacturer, device and layout ID. Below it, the sound output and input devices are listed as on real Macs, with their volume and mute controls. Macs with OpenCore / OCLP are treated as Hackintosh when their sound output is one of those listed below.
+The first card shows what gives sound to the Hackintosh: driver, codec, manufacturer, device and layout ID. Below it, the default sound output and input (those macOS is using now) are shown as on real Macs, with their volume and mute controls. Macs with OpenCore / OCLP are treated as Hackintosh when their sound output is one of those listed below.
 
 The Audio tab is displayed in these situations:
 
@@ -215,7 +215,7 @@ The Thunderbolt tab shows the Thunderbolt / USB4 buses first, with or without de
 
 ## Support
 
-Access a list of support resources for both Mac and Hackintosh users. It also displays a button to generate a system report in various formats, with sensitive data hidden.
+Access a list of support resources for both Mac and Hackintosh users. It also displays a button to generate a system report in various formats, with sensitive data hidden. Like the tabs of the app, it lists only the connected Bluetooth devices and, on Hackintoshes, the audio driver with the default sound output and input.
 
 | |
 | --- |
