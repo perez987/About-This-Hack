@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.7.2 - Dec 26, 2026
+
+- Show the same display resolution in Displays and Overview
+
 ## 5.7.1 - Dec 25, 2026
 
 - Show missing battery level of Bluetooth devices (e.g. Apple Magic Mouse 2)
