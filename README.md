@@ -118,7 +118,7 @@ When SimpleHDA is active alongside AppleALC, the integrated audio driver is show
 
 | |
 | --- |
-| ![Audio](Images/Audio.png) | 
+| ![Audio](Images/Audio-hack.png) | 
 
 ## Network
 
