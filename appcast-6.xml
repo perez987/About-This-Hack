@@ -2,8 +2,14 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.7.3</title>
+            <title>Version 5.7.4</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.7.4</h3>
+				<ul>
+					<li>Show only the default audio devices on Hackintoshes</li>
+					<li>Show the names of built-in audio devices in the language of the app</li>
+					<li>Improve audio and Bluetooth sections of the system report</li>
+				</ul>
 				<h3>What's New in About This Hack 5.7.3</h3>
 				<ul>
 					<li>Add sound devices to Hackintosh Audio tab and improve Bluetooth tab</li>
@@ -200,14 +206,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1723</sparkle:version>
-            <sparkle:shortVersionString>5.7.3</sparkle:shortVersionString>
+            <sparkle:version>1724</sparkle:version>
+            <sparkle:shortVersionString>5.7.4</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Sat, 26 Dec 2026 19:15:44 +0100</pubDate>
+            <pubDate>Sat, 26 Dec 2026 22:00:22 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.7.3/About.This.Hack.5.7.3.dmg"
-                length="8880087"
-                sparkle:edSignature="X46aC+PXa2sNu6EHwID7DacfpVt0Qy130sMR24m6pGXeVHC7OHc81D8caGQ2VEG8W/3GQ6WRvdCVe3g/9icqBQ=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.7.4/About.This.Hack.5.7.4.dmg"
+                length="8883645"
+                sparkle:edSignature="du4EKwYoMv4JmPCAaDCkeFP3xEMm590w4i5qpNO9VXGBQnFSp76rcGVrYgCkC9bapjElV+qsR4F75Fbb3vZKBQ=="
                 type="application/octet-stream"
             />
         </item>

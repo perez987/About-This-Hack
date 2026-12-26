@@ -1,5 +1,11 @@
 # Releases Changelog
 
+## 5.7.4 - Dec 26, 2026
+
+- Show only the default audio devices on Hackintoshes
+- Show the names of built-in audio devices in the language of the app
+- Improve audio and Bluetooth sections of the system report
+
 ## 5.7.3 - Dec 26, 2026
 
 - Add sound devices to Hackintosh Audio tab and improve Bluetooth tab
