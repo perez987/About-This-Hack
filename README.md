@@ -215,7 +215,7 @@ The Thunderbolt tab shows the Thunderbolt / USB4 buses first, with or without de
 
 ## Support
 
-Access a list of support resources for both Mac and Hackintosh users. It also displays a button to generate a system report in various formats, with sensitive data hidden. Like the tabs of the app, it lists only the connected Bluetooth devices and, on Hackintoshes, the audio driver with the default sound output and input.
+Access a list of support resources for both Mac and Hackintosh users.
 
 | |
 | --- |

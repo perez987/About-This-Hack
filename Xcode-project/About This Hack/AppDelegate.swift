@@ -191,10 +191,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         updaterController?.checkForUpdates()
     }
 
-    @objc @IBAction func exportSystemReport(_: Any) {
-        SystemReportExporter.presentSavePanel(parentWindow: mainWindow)
-    }
-
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         switch menuItem.action {
         case #selector(checkForUpdates(_:)):
@@ -255,16 +251,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             accessibilityDescription: nil
         )
         appMenu.addItem(checkForUpdatesItem)
-
-        let exportReportItem = NSMenuItem(
-            title: NSLocalizedString("menu.app.export_report", value: "Export System Report…", comment: ""),
-            action: #selector(exportSystemReport(_:)),
-            keyEquivalent: "E"
-        )
-        exportReportItem.keyEquivalentModifierMask = [.command, .shift]
-        exportReportItem.target = self
-        exportReportItem.image = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: nil)
-        appMenu.addItem(exportReportItem)
         appMenu.addItem(.separator())
 
         let prefsItem = NSMenuItem(
