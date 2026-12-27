@@ -1,5 +1,10 @@
 # Releases Changelog
 
+## 5.7.7 - Dec 27, 2026
+
+- Remove the Export Report button from the Support tab and its menu item
+- Remove unused code
+
 ## 5.7.5 - Dec 27, 2026
 
 - Add a large waveform symbol to the Audio tab of real Macs, above the output and input devices
