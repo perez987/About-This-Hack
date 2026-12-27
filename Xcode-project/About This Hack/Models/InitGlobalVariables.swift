@@ -30,12 +30,6 @@ class InitGlobVar {
         "/System/Library/CoreServices/OpenCore-Legacy-Patcher.plist"
     static let bdmesgExecID = "/usr/local/bin/bdmesg"
 
-    // Tool locations
-    static let whichLocation = "/usr/bin/which"
-    static let curlLocation: String = run(
-        whichLocation + " curl  | /usr/bin/tr -d '\n'"
-    )
-
     // Files with Overview, Displays and Storage detailed Datas
     static let hwFilePath = athDirectory + "/hw.txt"
     static let scrFilePath = athDirectory + "/scr.txt"
