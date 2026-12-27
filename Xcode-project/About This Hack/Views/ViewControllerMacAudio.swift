@@ -4,7 +4,7 @@
 //
 //  SwiftUI Audio tab of real Macs, in the style of the Bluetooth and USB tabs:
 //  one small card per sound output and input device, with its volume and mute
-//  controls. Cards expand with their chevron. Follows the changes made elsewhere
+//  controls, below a large symbol. Cards expand with their chevron. Follows the changes made elsewhere
 //  (volume keys, System Settings, devices plugged in) while the tab is shown.
 //  The content comes from the Audio tab of AboutThisMac. Hackintoshes show the
 //  default output and input below their audio codec, in AudioView
@@ -17,7 +17,22 @@ import SwiftUI
 
 struct MacAudioView: View {
     var body: some View {
-        AudioDevicesView { EmptyView() }
+        AudioDevicesView { AudioTabIcon() }
+    }
+}
+
+/// The symbol of the tab in large, above the devices: real Macs have no audio
+/// system card, and often just one output and one input.
+private struct AudioTabIcon: View {
+    var body: some View {
+        Image(systemName: "waveform.circle.fill")
+            .font(.system(size: 72))
+            .symbolRenderingMode(.hierarchical)
+            .foregroundColor(.accentColor)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 4)
+            .padding(.bottom, 8)
+            .accessibilityHidden(true)
     }
 }
 
