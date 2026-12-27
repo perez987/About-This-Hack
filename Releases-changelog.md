@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.7.5 - Dec 27, 2026
+
+- Add a large waveform symbol to the Audio tab of real Macs, above the output and input devices
+
 ## 5.7.4 - Dec 26, 2026
 
 - Show only the default audio devices on Hackintoshes
