@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.7.4</title>
+            <title>Version 5.7.5</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack-glass 5.7.5</h3>
+				<ul>
+					<li>Add a large waveform symbol to the Audio tab of real Macs, above the output and input devices</li>
+				</ul>
 				<h3>What's New in About This Hack-glass 5.7.4</h3>
 				<ul>
 					<li>Show only the default audio devices on Hackintoshes</li>
@@ -207,14 +211,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1724</sparkle:version>
-            <sparkle:shortVersionString>5.7.4</sparkle:shortVersionString>
+            <sparkle:version>1725</sparkle:version>
+            <sparkle:shortVersionString>5.7.5</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Sat, 26 Dec 2026 22:00:50 +0100</pubDate>
+            <pubDate>Sun, 27 Dec 2026 18:58:01 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.7.4/About.This.Hack-glass.5.7.4.dmg"
-                length="8919393"
-                sparkle:edSignature="EgIIKHLUQU/twiQgo5Y1WOQPZfykNMeuDqTnwXU1EB2Yrfxf+kUkY9U+7lKUcccskukXWD44CkcyfnRkxnbyDg=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.7.5/About.This.Hack-glass.5.7.5.dmg"
+                length="8858786"
+                sparkle:edSignature="PCIXPdkjgnUCY7kY350GwgA5w6YsB2MHm2GR8rCkfg0bMwA9asfVvLb5XARN6uxCjFkxxaLSZdCf7EqSbOm5Cw=="
                 type="application/octet-stream"
             />
         </item>
