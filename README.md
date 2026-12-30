@@ -145,9 +145,9 @@ The Bluetooth tab lists the Bluetooth controller of the Mac and the connected de
 - The Bluetooth tab displays the driver if it is an Intel chipset: `IntelBluetoothFirmware` or `IntelBTUnified`
 - Co-Authored-By: Claude Opus 5.5.
 
-| |
-| --- |
-| ![Storage](Images/Bluetooth.png) |
+| | |
+| --- | --- |
+| ![Bluetooth](Images/Bluetooth1.png) | ![Bluetooth](Images/Bluetooth2.png) |
 
 ## USB
 
@@ -163,8 +163,8 @@ The list is refreshed when a device is connected or disconnected while the tab i
 
 | | |
 | --- | --- |
-| ![Storage](Images/USB1.png) | ![Storage](Images/USB2.png) |
-| ![Storage](Images/USB3.png) | ![Storage](Images/USB4.png) |
+| ![USB](Images/USB1.png) | ![USB](Images/USB2.png) |
+| ![USB](Images/USB3.png) | ![USB](Images/USB4.png) |
 
 ## Sensors
 
