@@ -342,7 +342,7 @@
 "storage.val.tray" = "Bandeja";
 "storage.val.slot" = "Ranura";
 
-/* Thunderbolt buses, Bluetooth controls, report export */
+/* Thunderbolt buses, Bluetooth controls */
 "thunderbolt.bus_name" = "%@ · Bus %d";
 "thunderbolt.no_devices" = "No hay dispositivos conectados";
 "thunderbolt.devices_count" = "%d dispositivos conectados";
@@ -356,14 +356,8 @@
 "bluetooth.restart_service" = "Reiniciar servicio";
 "bluetooth.restart_service_help" = "Reinicia bluetoothd (requiere contraseña de administrador)";
 "bluetooth.open_settings" = "Ajustes de Bluetooth";
-"support.export_report" = "Exportar informe…";
-"support.export_report_help" = "Guarda un informe del sistema en Markdown, JSON o texto";
-"menu.app.export_report" = "Exportar informe del sistema…";
-"report.format_label" = "Formato del informe:";
-"report.format_text" = "Texto sin formato (.txt)";
-"report.redact_sensitive" = "Ocultar números de serie, direcciones MAC e IP";
 
-/* Thunderbolt buses, Bluetooth controls, report export */
+/* Thunderbolt buses, Bluetooth controls */
 "thunderbolt.speed_up_to" = "Hasta %@ Gb/s";
 "thunderbolt.speed_gbps" = "%@ Gb/s";
 
