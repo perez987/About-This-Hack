@@ -2,8 +2,12 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.7.7</title>
+            <title>Version 5.7.8</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.7.8</h3>
+				<ul>
+					<li>Show both display resolutions in Overview and Displays (resolution in pixels and the one the interface looks like)</li>
+				</ul>
 				<h3>What's New in About This Hack 5.7.7</h3>
 				<ul>
 					<li>Remove the Export Report button from the Support tab and its menu item</li>
@@ -215,14 +219,14 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1727</sparkle:version>
-            <sparkle:shortVersionString>5.7.7</sparkle:shortVersionString>
+            <sparkle:version>1728</sparkle:version>
+            <sparkle:shortVersionString>5.7.8</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Sun, 27 Dec 2026 23:28:22 +0100</pubDate>
+            <pubDate>Thu, 31 Dec 2026 17:06:07 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.7.7/About.This.Hack.5.7.7.dmg"
-                length="8758433"
-                sparkle:edSignature="Mlfq6G8wTeU1GhpevxGg1DVD/FQ4tKFzlSHGQGV8JUlsR/S6i+RqHq1UHs3WNA3lvT4bMB9ZRnVYq9rHS7aKAw=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.7.8/About.This.Hack.5.7.8.dmg"
+                length="8836310"
+                sparkle:edSignature="9qFZPdlbN29kgQyK3moRdkbl99UzxAcjjLv6W/y1YzG3MC9A8BlRGy6nwUgacXuboVW/hLvVzI3MQS+E3dOTDg=="
                 type="application/octet-stream"
             />
         </item>

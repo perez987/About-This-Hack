@@ -1,5 +1,9 @@
 # Releases Changelog
 
+## 5.7.8 - Dec 31, 2026
+
+- Show both display resolutions in Overview and Displays (resolution in pixels and the one the interface looks like)
+
 ## 5.7.7 - Dec 27, 2026
 
 - Remove the Export Report button from the Support tab and its menu item
