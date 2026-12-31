@@ -109,12 +109,15 @@ private struct DisplayCard: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .frame(maxWidth: 120)
-            Text(info.resolution)
-                .font(.system(size: 11))
-                .foregroundColor(.primary)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .frame(maxWidth: 120)
+            if !info.resolution.lines.isEmpty {
+                Text(info.resolution.lines.joined(separator: "\n"))
+                    .font(.system(size: 11))
+                    .foregroundColor(.primary)
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(3)
+                    .lineLimit(2)
+                    .frame(maxWidth: 230)
+            }
 
             if !info.refreshRate.isEmpty {
                 Text(info.refreshRate)
@@ -267,7 +270,7 @@ private struct LinkPointerModifier: ViewModifier {
 struct DisplayInfo: Identifiable {
     let id: UUID
     let name: String
-    let resolution: String
+    let resolution: DisplayResolution
     let refreshRate: String
     /// Localized connection type ("HDMI", "Built-in Display"…), empty when unknown.
     let connection: String
@@ -279,7 +282,7 @@ struct DisplayInfo: Identifiable {
     init(
         id: UUID = UUID(),
         name: String,
-        resolution: String,
+        resolution: DisplayResolution,
         refreshRate: String,
         connection: String = "",
         image: NSImage,
@@ -325,14 +328,10 @@ enum DisplaysViewModel {
                 ?? screen?.localizedName
                 ?? "Display \(i + 1)"
 
-            let rawRes: String
-            if let res = element(collector.displayRes, at: i) {
-                rawRes = res
-            } else if let frame = screen?.frame {
-                rawRes = "\(Int(frame.width)) x \(Int(frame.height))"
-            } else {
-                rawRes = ""
-            }
+            let resolution =
+                element(collector.displayRes, at: i)
+                ?? screen.map(DisplayResolution.init(screen:))
+                ?? DisplayResolution(pixels: "", interface: "", isRetina: false)
 
             let rawRefreshRate: String
             if let rate = element(collector.displayRefreshRates, at: i) {
@@ -348,7 +347,7 @@ enum DisplaysViewModel {
             result.append(
                 DisplayInfo(
                     name: trimName,
-                    resolution: removeParentheses(rawRes),
+                    resolution: resolution,
                     refreshRate: rawRefreshRate,
                     connection: localizedConnection(
                         element(collector.displayConnections, at: i) ?? ""

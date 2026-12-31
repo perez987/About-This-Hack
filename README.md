@@ -59,7 +59,7 @@ A throwback to the (better) About This Mac view from pre-Ventura. Get instant ac
 
 ## Displays
 
-Visualize your connected displays with their respective resolutions.
+Visualize your connected displays with their respective resolutions. As in System Information, both the resolution in pixels and the one the interface looks like are shown when they differ, here and in Overview, and Retina displays are marked as such.
 
 | | |
 | --- | --- |

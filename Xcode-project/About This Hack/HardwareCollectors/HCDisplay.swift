@@ -3,7 +3,102 @@
 //  About This Hack
 //
 
+import AppKit
 import Foundation
+import IOKit.graphics
+
+/// Resolutions of a display, as System Information gives them: "Resolution" is
+/// the image macOS draws (external displays) or the pixels of the panel
+/// (built-in ones), "UI Looks like" the size chosen by the user.
+struct DisplayResolution: Equatable, Sendable {
+    /// "6016 x 3384"
+    let pixels: String
+    /// "3008 x 1692"
+    let interface: String
+    /// Apple display drawn at 2x. Displays of other brands are not Retina, even
+    /// in a HiDPI mode.
+    let isRetina: Bool
+
+    init(pixels: String, interface: String, isRetina: Bool) {
+        self.pixels = pixels
+        self.interface = interface
+        self.isRetina = isRetina
+    }
+
+    init(screen: NSScreen) {
+        let size = screen.frame.size
+        let scale = screen.backingScaleFactor
+        interface = Self.text(Int(size.width), Int(size.height))
+
+        let drawn = Self.text(
+            Int(size.width * scale),
+            Int(size.height * scale)
+        )
+        guard let id = screen.displayID else {
+            pixels = drawn
+            isRetina = false
+            return
+        }
+        pixels =
+            CGDisplayIsBuiltin(id) != 0
+            ? Self.nativePixels(of: id) ?? drawn : drawn
+        // 0x610: Apple in the EDID.
+        isRetina = scale > 1 && CGDisplayVendorNumber(id) == 0x610
+    }
+
+    /// Lines to show: both resolutions with their labels, or only one, without
+    /// label, when they are the same.
+    var lines: [String] {
+        let suffix = isRetina ? " Retina" : ""
+        guard !pixels.isEmpty, pixels != interface else {
+            return interface.isEmpty ? [] : [interface + suffix]
+        }
+        let pixelsLabel = NSLocalizedString(
+            "display.key.resolution",
+            comment: "Resolution in pixels"
+        )
+        let interfaceLabel = NSLocalizedString(
+            "display.key.ui_looks_like",
+            comment: "Resolution the interface looks like"
+        )
+        return [
+            "\(pixelsLabel): \(pixels)\(suffix)",
+            "\(interfaceLabel): \(interface)",
+        ]
+    }
+
+    /// Overview value: "Name (1920 x 1080)", or the name and one line per
+    /// resolution.
+    func summary(name: String) -> String {
+        let lines = lines
+        return lines.count == 1
+            ? "\(name) (\(lines[0]))"
+            : ([name] + lines).joined(separator: "\n")
+    }
+
+    private static func text(_ width: Int, _ height: Int) -> String {
+        "\(width) x \(height)"
+    }
+
+    /// Pixels of the panel, from its largest mode flagged as native. A scaled
+    /// mode of a built-in display draws more (or fewer) pixels than it has.
+    private static func nativePixels(of id: CGDirectDisplayID) -> String? {
+        let options =
+            [kCGDisplayShowDuplicateLowResolutionModes: true] as CFDictionary
+        let modes = CGDisplayCopyAllDisplayModes(id, options) as? [CGDisplayMode]
+        return modes?
+            .filter { $0.ioFlags & UInt32(kDisplayModeNativeFlag) != 0 }
+            .max { $0.pixelWidth * $0.pixelHeight < $1.pixelWidth * $1.pixelHeight }
+            .map { text($0.pixelWidth, $0.pixelHeight) }
+    }
+}
+
+extension NSScreen {
+    var displayID: CGDirectDisplayID? {
+        (deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")]
+            as? NSNumber)?.uint32Value
+    }
+}
 
 final class HCDisplay: @unchecked Sendable {
     static let shared = HCDisplay()

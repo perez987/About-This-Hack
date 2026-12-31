@@ -29,14 +29,14 @@ struct OverviewView: View {
 
             specsSection
                 .padding(.horizontal, 24)
-                .padding(.vertical, 14)
+                .padding(.vertical, 10)
                 .frame(maxWidth: .infinity, alignment: sectionAlignment)
 
             //            Divider()
 
             footerSection
                 .padding(.horizontal, 24)
-                .padding(.vertical, 32)
+                .padding(.vertical, 16)
         }
         .frame(
             maxWidth: .infinity,
@@ -202,6 +202,8 @@ private struct SpecRow: View {
             SpecLabel(text: label)
             Text(value)
                 .font(.system(size: 13))
+                // The display takes several lines: never cut them.
+                .fixedSize(horizontal: false, vertical: true)
                 .help(tooltip)
         }
     }
@@ -273,9 +275,8 @@ struct OverviewSnapshot {
     @MainActor
     static func screenSummary() -> String {
         guard let screen = NSScreen.screens.first else { return "⎯" }
-        // Use logical dimensions, matching the existing "UI Looks like" preference.
-        return
-            "\(screen.localizedName) (\(Int(screen.frame.width)) x \(Int(screen.frame.height)))"
+        return DisplayResolution(screen: screen)
+            .summary(name: screen.localizedName)
     }
 
     static func initial(displaySummary: String) -> OverviewSnapshot {

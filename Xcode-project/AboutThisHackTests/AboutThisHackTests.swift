@@ -767,7 +767,35 @@ final class LiveHardwareTests: XCTestCase {
         )
         let overview = OverviewSnapshot.screenSummary()
         print("Displays: \(resolution) | Overview: \(overview)")
-        XCTAssertTrue(overview.hasSuffix("(\(resolution))"))
+        for line in resolution.lines {
+            XCTAssertTrue(overview.contains(line), "\(line) not in \(overview)")
+        }
+    }
+
+    func testDisplayResolutionText() {
+        let same = DisplayResolution(
+            pixels: "1920 x 1080",
+            interface: "1920 x 1080",
+            isRetina: false
+        )
+        XCTAssertEqual(same.summary(name: "LG"), "LG (1920 x 1080)")
+
+        let hiDPI = DisplayResolution(
+            pixels: "6016 x 3384",
+            interface: "3008 x 1692",
+            isRetina: false
+        )
+        XCTAssertEqual(hiDPI.lines.count, 2)
+        XCTAssertTrue(hiDPI.lines[0].hasSuffix(": 6016 x 3384"))
+        XCTAssertTrue(hiDPI.lines[1].hasSuffix(": 3008 x 1692"))
+
+        let retina = DisplayResolution(
+            pixels: "5120 x 2880",
+            interface: "2560 x 1440",
+            isRetina: true
+        )
+        XCTAssertTrue(retina.lines[0].hasSuffix(": 5120 x 2880 Retina"))
+        XCTAssertFalse(retina.lines[1].contains("Retina"))
     }
 
     func testRealMacAudioDevicesHaveManufacturer() throws {

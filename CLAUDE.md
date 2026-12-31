@@ -143,7 +143,7 @@ AppState receives DataFilesCreatedNotification
 | `HCCPU.shared` | CPU brand string and info. |
 | `HCRAM.shared` | RAM size string. |
 | `HCGPU.shared` | GPU name and info (lazy, reset-able). |
-| `HCDisplay.shared` | Primary display summary string (lazy, reset-able). |
+| `HCDisplay.shared` | Primary display summary string (lazy, reset-able). `DisplayResolution` (same file) holds the two resolutions shown in Overview and Displays, as in System Information: `pixels` ("Resolution": the image macOS draws on external displays, the native panel mode on built-in ones) and `interface` ("UI Looks like"). Only one is shown, without label, when they are the same. `isRetina` adds "Retina": Apple displays (EDID vendor `0x610`) drawn at 2x, not other brands in HiDPI. |
 | `HCMacModel.shared` | Mac model name + model identifier. |
 | `HCSerialNumber.shared` | Serial number + hardware info tooltip. |
 | `HCStartupDisk.shared` | Boot volume name + info. |

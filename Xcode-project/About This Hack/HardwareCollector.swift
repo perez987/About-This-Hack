@@ -13,7 +13,6 @@ class HardwareCollector {
 
     private struct DisplaySnapshot {
         let name: String
-        let resolution: String
         let refreshRate: String
         /// Connection token derived from the system_profiler block itself
         /// ("builtin", "airplay", "sidecar", "hdmi"…), empty when not reported.
@@ -60,7 +59,7 @@ class HardwareCollector {
     }
 
     var numberOfDisplays = NSScreen.screens.count
-    var displayRes: [String] = []
+    var displayRes: [DisplayResolution] = []
     var displayRefreshRates: [String] = []
     var displayNames: [String] = []
     /// Connection token per display ("builtin", "hdmi", "displayport", "dvi", "vga",
@@ -196,7 +195,7 @@ class HardwareCollector {
     private func updateDisplayData() {
         hasBuiltInDisplay = checkForBuiltInDisplay()
         let snapshots = getDisplaySnapshots()
-        displayRes = interfaceResolutions(for: snapshots)
+        displayRes = resolutions(for: snapshots)
         displayRefreshRates = snapshots.map(\.refreshRate)
         displayNames = snapshots.map(\.name)
         displayConnections = getDisplayConnections(for: snapshots)
@@ -210,12 +209,12 @@ class HardwareCollector {
         numberOfDisplays = max(displayNames.count, NSScreen.screens.count)
     }
 
-    /// Interface ("UI Looks like") resolution of every display, in the same order
-    /// as `snapshots`. system_profiler leaves that line out for some displays
-    /// (e.g. the built-in one on Apple Silicon) and only gives the panel pixels;
-    /// those take the size of their NSScreen, the value shown in Overview.
-    private func interfaceResolutions(for snapshots: [DisplaySnapshot])
-        -> [String]
+    /// Resolutions of every display, in the same order as `snapshots`.
+    /// system_profiler leaves the "UI Looks like" line out for some displays
+    /// (e.g. the built-in one on Apple Silicon); those take the values of
+    /// their NSScreen, the ones shown in Overview.
+    private func resolutions(for snapshots: [DisplaySnapshot])
+        -> [DisplayResolution]
     {
         var screens = NSScreen.screens
         var matches: [Int: NSScreen] = [:]
@@ -239,40 +238,35 @@ class HardwareCollector {
         }
 
         return snapshots.enumerated().map { index, snapshot in
-            let hasInterfaceResolution = snapshot.details.contains {
-                $0.hasPrefix("UI Looks like:")
-            }
-            guard !hasInterfaceResolution, let frame = matches[index]?.frame
-            else { return snapshot.resolution }
-            return "\(Int(frame.width)) x \(Int(frame.height))"
+            let screen = matches[index].map(DisplayResolution.init(screen:))
+            let pixels = dimensions(of: "Resolution:", in: snapshot.details)
+            let interface = dimensions(
+                of: "UI Looks like:",
+                in: snapshot.details
+            )
+            if interface == nil, let screen { return screen }
+            return DisplayResolution(
+                pixels: pixels ?? "",
+                interface: interface ?? pixels ?? "",
+                isRetina: screen?.isRetina
+                    ?? snapshot.details.contains { $0.contains("Retina") }
+            )
         }
+    }
+
+    /// "6016 x 3384" from the system_profiler line starting with `key`.
+    private func dimensions(of key: String, in details: [String]) -> String? {
+        guard let line = details.first(where: { $0.hasPrefix(key) }),
+            let range = line.range(
+                of: #"\d+ x \d+"#,
+                options: .regularExpression
+            )
+        else { return nil }
+        return String(line[range])
     }
 
     private func isBuiltIn(_ screen: NSScreen) -> Bool {
-        guard
-            let number = screen.deviceDescription[
-                NSDeviceDescriptionKey("NSScreenNumber")
-            ] as? NSNumber
-        else { return false }
-        return CGDisplayIsBuiltin(number.uint32Value) != 0
-    }
-
-    /// Extracts the pixel-dimensions portion from a resolution field value string,
-    /// stripping any trailing "(…)" parenthesised annotations and "@ XX Hz" refresh-rate suffix.
-    private func extractDimensions(from fieldValue: String) -> String {
-        var value =
-            fieldValue
-            .components(separatedBy: "(").first?
-            .trimmingCharacters(in: .whitespaces) ?? ""
-        if let atRange = value.range(
-            of: #"\s*@\s*[\d.]+ ?Hz"#,
-            options: .regularExpression
-        ) {
-            value = String(value[..<atRange.lowerBound]).trimmingCharacters(
-                in: .whitespaces
-            )
-        }
-        return value
+        screen.displayID.map { CGDisplayIsBuiltin($0) != 0 } ?? false
     }
 
     // MARK: - Display connection type
@@ -690,7 +684,6 @@ class HardwareCollector {
                     snapshots.append(
                         DisplaySnapshot(
                             name: displayName,
-                            resolution: displayResolution(from: blockLines),
                             refreshRate: displayRefreshRate(from: blockLines),
                             connectionHint: displayConnectionHint(
                                 name: displayName,
@@ -718,34 +711,6 @@ class HardwareCollector {
 
     private func indentation(of line: String) -> Int {
         line.prefix(while: { $0 == " " || $0 == "\t" }).count
-    }
-
-    private func displayResolution(from lines: [String]) -> String {
-        var resolutionValue = ""
-        var scaledResolution = ""
-
-        for line in lines {
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-
-            if resolutionValue.isEmpty,
-                let resRange = trimmed.range(of: "Resolution:")
-            {
-                resolutionValue = extractDimensions(
-                    from: String(trimmed[resRange.upperBound...])
-                )
-                continue
-            }
-
-            if scaledResolution.isEmpty,
-                let uiRange = trimmed.range(of: "UI Looks like:")
-            {
-                scaledResolution = extractDimensions(
-                    from: String(trimmed[uiRange.upperBound...])
-                )
-            }
-        }
-
-        return scaledResolution.isEmpty ? resolutionValue : scaledResolution
     }
 
     private func displayRefreshRate(from lines: [String]) -> String {
