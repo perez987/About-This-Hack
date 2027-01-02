@@ -1,5 +1,11 @@
 # Releases Changelog
 
+## 5.7.9 - Jan 2, 2027
+
+- Show the app version in Overview
+- Add release notes in Spanish to the update dialog
+- Update copyright year
+
 ## 5.7.8 - Dec 31, 2026
 
 - Show both display resolutions in Overview and Displays (resolution in pixels and the one the interface looks like)

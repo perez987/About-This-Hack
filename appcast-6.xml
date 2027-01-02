@@ -2,8 +2,14 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>   
        <item>
-            <title>Version 5.7.8</title>
+            <title>Version 5.7.9</title>
             <description xml:lang="en"><![CDATA[
+				<h3>What's New in About This Hack 5.7.9</h3>
+				<ul>
+					<li>Show the app version in Overview</li>
+					<li>Add release notes in Spanish to the update dialog</li>
+					<li>Update copyright year</li>
+				</ul>
 				<h3>What's New in About This Hack 5.7.8</h3>
 				<ul>
 					<li>Show both display resolutions in Overview and Displays (resolution in pixels and the one the interface looks like)</li>
@@ -220,6 +226,12 @@
 				</ul>
 			]]></description>
             <description xml:lang="es"><![CDATA[
+				<h3>Novedades de About This Hack 5.7.9</h3>
+				<ul>
+					<li>Mostrar la versión de la app en General</li>
+					<li>Añadir notas de versión en español al diálogo de actualización</li>
+					<li>Actualizar el año del copyright</li>
+				</ul>
 				<h3>Novedades de About This Hack 5.7.8</h3>
 				<ul>
 					<li>Mostrar las dos resoluciones de pantalla en General y Pantallas (resolución en píxeles y la que aparenta la interfaz)</li>
@@ -435,14 +447,14 @@
 					<li>Añadir scripts para crear y publicar la versión y el DMG, actualizando el archivo appcast.xml</li>
 				</ul>
 			]]></description>
-            <sparkle:version>1728</sparkle:version>
-            <sparkle:shortVersionString>5.7.8</sparkle:shortVersionString>
+            <sparkle:version>1729</sparkle:version>
+            <sparkle:shortVersionString>5.7.9</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>
-            <pubDate>Thu, 31 Dec 2026 17:06:07 +0100</pubDate>
+            <pubDate>Sat, 02 Jan 2027 14:27:46 +0100</pubDate>
             <enclosure
-                url="https://github.com/perez987/About-This-Hack/releases/download/5.7.8/About.This.Hack.5.7.8.dmg"
-                length="8836310"
-                sparkle:edSignature="9qFZPdlbN29kgQyK3moRdkbl99UzxAcjjLv6W/y1YzG3MC9A8BlRGy6nwUgacXuboVW/hLvVzI3MQS+E3dOTDg=="
+                url="https://github.com/perez987/About-This-Hack/releases/download/5.7.9/About.This.Hack.5.7.9.dmg"
+                length="8773542"
+                sparkle:edSignature="B9G6JxRtORNXaGW4qA+uz+8BaLqWoGlBv2vTD1WNSXwJ5guk7AZ5BWgedrnM7jpM/aqTMwYX3OxgGer1WNIXCA=="
                 type="application/octet-stream"
             />
         </item>
