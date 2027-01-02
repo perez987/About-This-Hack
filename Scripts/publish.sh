@@ -15,13 +15,17 @@
 #      repository (../About-This-Hack, on main), pointing at that DMG
 # Then it checks that the DMG URL in the feed can be downloaded.
 #
-# Usage (from anywhere), one change per line:
-#   RELEASE_NOTES=$'First change\nSecond change' ./Scripts/publish.sh
-#   RELEASE_TITLE='Short summary' RELEASE_NOTES=$'…' ./Scripts/publish.sh
-# The notes are listed on the GitHub Release, added at the top of the feed's description as
-# "What's New in <app> <version>" (any earlier history in the description is kept) and in
-# Releases-changelog.md. HTML such as <i>…</i> is allowed. RELEASE_TITLE (optional) is the bold
-# line of the changelog entry. The glass variant uses the notes only for its feed.
+# Usage (from anywhere), one change per line, in English and in Spanish:
+#   RELEASE_NOTES=$'First change\nSecond change' \
+#   RELEASE_NOTES_ES=$'Primer cambio\nSegundo cambio' ./Scripts/publish.sh
+#   RELEASE_TITLE='Short summary' RELEASE_NOTES=$'…' RELEASE_NOTES_ES=$'…' ./Scripts/publish.sh
+# The notes are listed on the GitHub Release, added at the top of the feed's English description
+# as "What's New in <app> <version>" (any earlier history in the description is kept) and in
+# Releases-changelog.md. RELEASE_NOTES_ES goes only to the feed, at the top of its
+# <description xml:lang="es"> as "Novedades de <app> <version>": Sparkle shows that one to
+# users whose app runs in Spanish, and the English one to the rest. HTML such as
+# <i>…</i> is allowed. RELEASE_TITLE (optional) is the bold line of the changelog entry. The
+# glass variant uses the notes only for its feed.
 #
 # If an earlier run stopped half way (the DMG is on the release but the feed wasn't updated),
 # running it again finishes the job instead of uploading the DMG a second time.
@@ -178,11 +182,15 @@ if (( asset_uploaded )); then
 fi
 
 # --- Release notes --------------------------------------------------------------------------
-[[ "${RELEASE_NOTES:-}" != *']]>'* ]] || { echo "The release notes can't contain ]]>."; exit 1; }
+[[ "${RELEASE_NOTES:-}${RELEASE_NOTES_ES:-}" != *']]>'* ]] || { echo "The release notes can't contain ]]>."; exit 1; }
 changes=("${(@f)${RELEASE_NOTES:-}}")
 changes=(${changes:#})                       # drop empty lines
 # Every version in the feed gets its own "What's New" list, so notes are required.
 (( ${#changes} )) || { echo "Set RELEASE_NOTES, e.g. RELEASE_NOTES=\$'First change\\nSecond change' $0"; exit 1; }
+changes_es=("${(@f)${RELEASE_NOTES_ES:-}}")
+changes_es=(${changes_es:#})
+# Required too: without them Spanish-speaking users would not see what is new in this version.
+(( ${#changes_es} )) || { echo "Set RELEASE_NOTES_ES too (the same notes in Spanish), e.g. RELEASE_NOTES_ES=\$'Primer cambio\\nSegundo cambio'"; exit 1; }
 notes=$(printf -- '- %s\n' "${changes[@]}")
 
 echo "==> $APP $VERSION ($BUILD) → $REPO $TAG, built from ${SOURCE_COMMIT:0:7}"
@@ -214,7 +222,7 @@ APPCAST="$APPCAST" CHANGELOG="$changelog_path" APPNAME="$APP" VERSION="$VERSION"
 BUILD="$BUILD" MINIMUM="$MINIMUM" SIGNATURE="$signature" \
 PUBDATE="$(LC_ALL=C date "+%a, %d %b %Y %H:%M:%S %z")" \
 LOGDATE="$(LC_ALL=C date "+%b %-d, %Y")" \
-URL="$URL" CHANGES="${(pj:\n:)changes}" TITLE="${RELEASE_TITLE:-}" \
+URL="$URL" CHANGES="${(pj:\n:)changes}" CHANGES_ES="${(pj:\n:)changes_es}" TITLE="${RELEASE_TITLE:-}" \
 /usr/bin/python3 - <<'PY'
 import os, re, sys
 
@@ -257,23 +265,27 @@ replace(r"<enclosure\b.*?/>",
         "                type=\"application/octet-stream\"\n"
         "            />")
 
-changes = [c.strip() for c in e.get("CHANGES", "").split("\n") if c.strip()]
-heading = f"<h3>What's New in {name} {v}</h3>"
-if heading in item:
-    # An earlier run already listed this version's changes: don't list them twice.
-    print(f"    {feed} already has \"What's New in {name} {v}\"; its list is kept as it is.")
-else:
-    block = (f"\n\t\t\t\t{heading}\n\t\t\t\t<ul>\n"
-             + "".join(f"\t\t\t\t\t<li>{c}</li>\n" for c in changes)
+def lines(key):
+    return [c.strip() for c in e.get(key, "").split("\n") if c.strip()]
+
+def add_notes(lang, title, notes):
+    """Adds this version's list on top of the history in <description xml:lang="lang">."""
+    global item
+    if f"<h3>{title}</h3>" in item:
+        # An earlier run already listed this version's changes: don't list them twice.
+        print(f"    {feed} already has \"{title}\"; its list is kept as it is.")
+        return
+    block = (f"\n\t\t\t\t<h3>{title}</h3>\n\t\t\t\t<ul>\n"
+             + "".join(f"\t\t\t\t\t<li>{c}</li>\n" for c in notes)
              + "\t\t\t\t</ul>")
-    # Add on top of an existing CDATA history, or turn an empty/plain <description> into one.
-    item, n = re.subn(r"(<description[^>]*><!\[CDATA\[)", lambda m: m.group(1) + block, item, count=1)
+    item, n = re.subn(rf'(<description xml:lang="{lang}"><!\[CDATA\[)',
+                      lambda m: m.group(1) + block, item, count=1)
     if n != 1:
-        item, n = re.subn(r"<description\b[^>]*?(?:/>|>.*?</description>)",
-                          lambda m: f'<description xml:lang="en"><![CDATA[{block}\n\t\t\t]]></description>',
-                          item, count=1, flags=re.S)
-    if n != 1:
-        sys.exit(f"{feed}: no <description> found in <item>")
+        sys.exit(f'{feed}: no <description xml:lang="{lang}"><![CDATA[ found in <item>')
+
+changes = lines("CHANGES")
+add_notes("en", f"What's New in {name} {v}", changes)
+add_notes("es", f"Novedades de {name} {v}", lines("CHANGES_ES"))
 
 with open(path, "w", encoding="utf-8") as f:
     f.write(xml[:start] + item + xml[end:])

@@ -285,7 +285,7 @@ Steps:
 
 1. Raise `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in the project (Sparkle compares the build number, e.g. `5.1.5` → `1665`).
 2. `./Scripts/release.sh`
-3. `RELEASE_NOTES=$'First change\nSecond change' ./Scripts/publish.sh`
+3. `RELEASE_NOTES=$'First change\nSecond change' RELEASE_NOTES_ES=$'Primer cambio\nSegundo cambio' ./Scripts/publish.sh` (the update dialog shows the Spanish notes when the app runs in Spanish, the English ones otherwise)
 
 Options for `release.sh`:
 

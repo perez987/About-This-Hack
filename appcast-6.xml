@@ -219,6 +219,222 @@
 					<li>Add scripts to create and publish release and DMG, updating appcast.xml file</li>
 				</ul>
 			]]></description>
+            <description xml:lang="es"><![CDATA[
+				<h3>Novedades de About This Hack 5.7.8</h3>
+				<ul>
+					<li>Mostrar las dos resoluciones de pantalla en General y Pantallas (resolución en píxeles y la que aparenta la interfaz)</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.7.7</h3>
+				<ul>
+					<li>Eliminar el botón Exportar informe de la pestaña Soporte y su opción de menú</li>
+					<li>Eliminar código sin uso</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.7.5</h3>
+				<ul>
+					<li>Añadir un símbolo grande de onda de sonido a la pestaña Audio de los Mac reales, encima de los dispositivos de salida y entrada</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.7.4</h3>
+				<ul>
+					<li>Mostrar solo los dispositivos de audio predeterminados en los Hackintosh</li>
+					<li>Mostrar los nombres de los dispositivos de audio integrados en el idioma de la app</li>
+					<li>Mejorar las secciones de audio y Bluetooth del informe del sistema</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.7.3</h3>
+				<ul>
+					<li>Añadir los dispositivos de sonido a la pestaña Audio de los Hackintosh y mejorar la pestaña Bluetooth</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.7.2</h3>
+				<ul>
+					<li>Mostrar la misma resolución de pantalla en Pantallas y General</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.7.1</h3>
+				<ul>
+					<li>Mostrar el nivel de batería que faltaba en algunos dispositivos Bluetooth (p. ej., Apple Magic Mouse 2)</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.7.0</h3>
+				<ul>
+					<li>Añadir la pestaña Sensores en los Hackintosh, con gráfico de temperaturas</li>
+					<li>Añadir un gráfico de temperaturas a la pestaña Temperaturas de los Mac reales</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.6.9</h3>
+				<ul>
+					<li>Mostrar los nombres de los dispositivos de audio integrados en el idioma de la app (Mac reales)</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.6.8</h3>
+				<ul>
+					<li>Añadir la pestaña Audio en los Mac reales: una tarjeta desplegable por cada dispositivo de salida y entrada de sonido.</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.6.7</h3>
+				<ul>
+					<li>Mejorar la legibilidad de los iconos en la versión glass cuando hay un fondo claro detrás de la app</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.6.6</h3>
+				<ul>
+					<li>Rediseñar la pestaña Bluetooth con el controlador y los dispositivos conectados</li>
+					<li>Actualizar la lista cuando un dispositivo se conecta o se desconecta</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.6.5</h3>
+				<ul>
+					<li>Añadir la pestaña USB con información sobre los dispositivos conectados</li>
+					<li>Mostrar los nombres de los puertos USB-C físicos en la pestaña USB en Apple Silicon</li>
+					<li>Mover la pestaña Thunderbolt al último lugar antes de Soporte</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.6.3</h3>
+				<ul>
+					<li>Ocultar los servicios de red que macOS marca como ocultos</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.6.2</h3>
+				<ul>
+					<li>Rediseñar la pestaña Red con gráfico de tráfico y lista de conexiones</li>
+					<li>Diseño basado en la pestaña Red de iTGower/AboutThisMac</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.6.1</h3>
+				<ul>
+					<li>Thunderbolt: corregidos los nombres de dos controladores Intel Alpine Ridge (JHL6540 y JHL6340 estaban intercambiados)</li>
+					<li>Thunderbolt: en los controladores sin bus de macOS, un dock ya no toma el nombre de un disco USB conectado a él</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.6.0</h3>
+				<ul>
+					<li>Thunderbolt: ahora se muestran los controladores Intel para los que macOS no tiene bus (tarjetas de Hackintosh en modo asistido por firmware)</li>
+					<li>Las cajas externas conectadas a esos controladores tienen su propia tarjeta, con el nombre de sus discos y su chip</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.5.8</h3>
+				<ul>
+					<li>Corregir la información de audio de IOAudioHDA, que mostraba el controlador HDMI en lugar del códec analógico</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.5.7</h3>
+				<ul>
+					<li>Pestaña Temperaturas solo en los Mac reales</li>
+					<li>Corregir la pestaña Audio en los Mac con audio USB/HDMI</li>
+					<li>Mostrar el modelo de CPU/GPU y el tipo de memoria en Sensores</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.5.5</h3>
+				<ul>
+					<li>Mover Thunderbolt a su propia pestaña</li>
+					<li>Una tarjeta por cada bus Thunderbolt / USB4 y, después, una por cada dispositivo conectado</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.5.4</h3>
+				<ul>
+					<li>Añadir soporte para IOAudioHDA en la pestaña Audio</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.5.3</h3>
+				<ul>
+					<li>Mostrar la velocidad de Thunderbolt 1 como 10 Gb/s x2 en versiones recientes de macOS</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.5.2</h3>
+				<ul>
+					<li>Pestaña Red: carrusel con una tarjeta por cada conexión activa</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.5.1</h3>
+				<ul>
+					<li>Mostrar la versión real de macOS con SYSTEM_VERSION_COMPAT=1, que configuran algunos usuarios de OCLP</li>
+					<li>Nuevos iconos de unidades ópticas internas/externas y de Thunderbolt</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.5.0</h3>
+				<ul>
+					<li>Los iconos de disco indican ahora cómo está conectado el disco, sea cual sea su tipo: los internos usan el dibujo de disco duro y los externos (e imágenes de disco) el de estado sólido</li>
+					<li>Corregir la tarjeta fantasma del bus Thunderbolt 0 que aparecía en sistemas sin Thunderbolt</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.4.8</h3>
+				<ul>
+					<li>Actualizar el logo de los buses Thunderbolt en la pestaña Almacenamiento</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.4.7</h3>
+				<ul>
+					<li>Añadir la detección de buses Thunderbolt, controles de Bluetooth y exportación del informe del sistema</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.4.6</h3>
+				<ul>
+					<li>Actualizar los iconos de unidades ópticas externas e internas</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.4.5</h3>
+				<ul>
+					<li>Usar iconos distintos para las unidades ópticas internas y externas</li>
+					<li>Actualizar los iconos que no seguían el estilo general, gracias a <a href="https://github.com/chris1111" target="_blank">chris1111</a></li>
+					<li>Añadir soporte para discos Thunderbolt en la pestaña Almacenamiento</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.4.4</h3>
+				<ul>
+					<li>Añadir soporte para unidades ópticas en la pestaña Almacenamiento</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.4.3</h3>
+				<ul>
+					<li>Actualizar los iconos genéricos de discos externos e internos</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.4.2</h3>
+				<ul>
+					<li>Usar iconos de disco genéricos para los volúmenes sin sistema operativo</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.4.1</h3>
+				<ul>
+					<li>Añadir iconos de disco de alta calidad, gracias a <a href="https://github.com/chris1111" target="_blank">chris1111</a></li>
+				</ul>
+				<h3>Novedades de About This Hack 5.4.0</h3>
+				<ul>
+					<li>Desplazamiento infinito en el carrusel de la pestaña Almacenamiento</li>
+					<li>Controles de la partición EFI en la ventana emergente de los discos</li>
+					<li>La lista de Almacenamiento se recarga al cambiar el nombre de un volumen</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.3.9</h3>
+				<ul>
+					<li>Actualizar los iconos de discos de Windows con alternativas de alta calidad</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.3.8</h3>
+				<ul>
+					<li>Mostrar en Almacenamiento el icono de disco del macOS instalado en otros volúmenes</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.3.7</h3>
+				<ul>
+					<li>Añadir un botón de expulsión a la pestaña Almacenamiento</li>
+					<li>La idea procede del proyecto original iTGower/AboutThisMac, con modificaciones</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.3.6</h3>
+				<ul>
+					<li>Añadir ventanas emergentes con detalles a las tarjetas de Pantallas y Almacenamiento</li>
+					<li>Corregir que el disco de arranque se mostrara siempre como HDD</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.3.5</h3>
+				<ul>
+					<li>Actualizar las traducciones de la pestaña de discos (Disco de sistema → Almacenamiento)</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.3.4</h3>
+				<ul>
+					<li>Carrusel en las pestañas Pantallas y Almacenamiento</li>
+					<li>Pantallas: sustituir la vista de desplazamiento horizontal por un carrusel paginado</li>
+					<li>Almacenamiento: mostrar todos los volúmenes locales montados (primero el disco de arranque) con el mismo estilo de carrusel</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.3.3</h3>
+				<ul>
+					<li>Reiniciar la app automáticamente tras cambiar el idioma</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.3.2</h3>
+				<ul>
+					<li>Detectar el tipo de conexión de la pantalla en GPU AMD Polaris</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.3.1</h3>
+				<ul>
+					<li>Añadir el puerto USB a la fila Transporte de la pestaña Bluetooth cuando el transporte es USB</li>
+					<li>Está desactivado en los Mac reales</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.3.0</h3>
+				<ul>
+					<li>Añadir la pestaña Bluetooth con información sobre el dispositivo activo</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.2.0</h3>
+				<ul>
+					<li>Carga más rápida de los datos de la pestaña Red</li>
+					<li>La dirección MAC está oculta de forma predeterminada</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.1.9</h3>
+				<ul>
+					<li>Añadir la pestaña Red, que muestra la conexión activa</li>
+				</ul>
+				<h3>Novedades de About This Hack 5.1.8</h3>
+				<ul>
+					<li>Mostrar el tipo de conexión de la pantalla (HDMI, DisplayPort, integrada, etc.) en las tarjetas de la pestaña Pantallas (en desarrollo)</li>
+					<li>Añadir scripts para crear y publicar la versión y el DMG, actualizando el archivo appcast.xml</li>
+				</ul>
+			]]></description>
             <sparkle:version>1728</sparkle:version>
             <sparkle:shortVersionString>5.7.8</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>13.5</sparkle:minimumSystemVersion>

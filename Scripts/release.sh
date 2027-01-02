@@ -260,4 +260,4 @@ spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG
 spctl --assess --type execute --verbose=2 "$APP_PATH"
 print -r -- "$SOURCE_COMMIT" > "$DMG.commit"
 echo "==> Done: $DMG (built from ${SOURCE_COMMIT:0:7})"
-echo "    Next: RELEASE_NOTES=\$'First line of the release notes\\nSecond line of the release notes' ./Scripts/publish.sh"
+echo "    Next: RELEASE_NOTES=\$'First line of the release notes\\nSecond line of the release notes' RELEASE_NOTES_ES=\$'The same lines in Spanish' ./Scripts/publish.sh"

@@ -143,7 +143,12 @@ struct OverviewView: View {
         }
     }
 
-    // MARK: - Footer (buttons + credits)
+    // MARK: - Footer (buttons + app version and credits)
+
+    /// "About This Hack", or "About This Hack-glass" in the glass variant.
+    private let appName =
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
+        ?? "About This Hack"
 
     private var footerSection: some View {
         HStack(spacing: 10) {
@@ -170,9 +175,13 @@ struct OverviewView: View {
                 .help(viewModel.softwareUpdateButtonTooltip)
             }
             Spacer()
-            Text(NSLocalizedString("credits.text", comment: "Credits text"))
-                .font(.system(size: 11))
-                .foregroundColor(.secondary)
+            // App name and version as the first line of the credits, in the same style.
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: "\(appName) \(thisApplicationVersion)")
+                Text(NSLocalizedString("credits.text", comment: "Credits text"))
+            }
+            .font(.system(size: 11))
+            .foregroundColor(.secondary)
         }
     }
 }
